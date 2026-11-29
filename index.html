@@ -3122,33 +3122,32 @@ window.UI_ACTIONS = {
         body.light-mode .craft-inv-name { color: #3a3f4a; }
         .craft-npc-tag { display: inline-block; vertical-align: 1px; margin-left: 6px; padding: 1px 6px; border-radius: 5px; border: 1px solid rgba(var(--accent-rgb), .55); background: rgba(var(--accent-rgb), .14); color: var(--accent-color); font: 700 10.5px/1.4 inherit; letter-spacing: .3px; cursor: pointer; white-space: nowrap; transition: background-color var(--duration-quick) var(--ease-smooth-out); }
         .craft-npc-tag:hover, .craft-npc-tag[aria-expanded="true"] { background: var(--accent-color); color: #fff; }
-        #craftNpcPop { position: fixed; z-index: 10002; width: 330px; max-height: calc(100vh - 16px); overflow-y: auto; box-sizing: border-box; padding: 12px; border-radius: 12px; background: var(--card-color); border: 1px solid var(--edit-border); box-shadow: 0 12px 32px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--text-color); animation: popIn var(--duration-fast) var(--ease-smooth-out); }
-        #craftNpcPop.cnp-sheet { left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 82vh; }
-        #craftNpcPop .cnp-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding-right: 26px; position: relative; }
-        #craftNpcPop .cnp-head b { font-size: 14px; }
-        #craftNpcPop .cnp-price { font-size: 12px; color: #e9c46a; font-weight: 700; }
-        body.light-mode #craftNpcPop .cnp-price { color: #9a6200; }
-        #craftNpcPop .cnp-price em { font-style: normal; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--success-color); color: #fff; font-size: 11px; }
+        #craftNpcPop { position: fixed; z-index: 10002; width: 600px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); box-sizing: border-box; padding: 12px; border-radius: 12px; background: var(--card-color); border: 1px solid var(--edit-border); box-shadow: 0 12px 32px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--text-color); animation: popIn var(--duration-fast) var(--ease-smooth-out); }
+        #craftNpcPop.cnp-sheet { left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 86vh; }
+        #craftNpcPop .cnp-head { display: flex; align-items: baseline; gap: 8px; padding-right: 26px; position: relative; }
+        #craftNpcPop .cnp-head b { font-size: 14.5px; }
+        #craftNpcPop .cnp-n { font-size: 11.5px; opacity: .6; }
         #craftNpcPop .cnp-x { position: absolute; right: -4px; top: -4px; width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent; color: inherit; opacity: .6; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
         #craftNpcPop .cnp-x:hover { opacity: 1; background: color-mix(in srgb, var(--text-color) 8%, transparent); }
-        #craftNpcPop .cnp-shops { display: flex; flex-direction: column; gap: 4px; }
-        #craftNpcPop .cnp-sec { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 2px; font-size: 12px; font-weight: 700; opacity: .9; }
-        #craftNpcPop .cnp-sec + .cnp-shops { margin-top: -2px; }
-        #craftNpcPop .cnp-cost { font-size: 12px; font-weight: 700; color: #e9c46a; }
-        #craftNpcPop .cnp-cost small { margin-left: 8px; font-weight: 500; color: var(--text-color); opacity: .65; font-size: 11px; }
+        #craftNpcPop .cnp-body { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 12px; min-height: 0; align-items: start; }
+        #craftNpcPop .cnp-list { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; padding-right: 2px; }
+        #craftNpcPop.cnp-sheet .cnp-body { grid-template-columns: 1fr; }
+        #craftNpcPop.cnp-sheet .cnp-list { max-height: 38vh; }
+        #craftNpcPop.cnp-sheet .cnp-map-wrap { max-width: 320px; width: 100%; justify-self: center; }
+        #craftNpcPop .cnp-grp { display: flex; flex-direction: column; gap: 3px; }
+        #craftNpcPop .cnp-ghead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; padding: 0 2px 2px; }
+        #craftNpcPop .cnp-k { font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 4px; background: color-mix(in srgb, var(--text-color) 10%, transparent); }
+        #craftNpcPop .cnp-cost { font-size: 12.5px; font-weight: 700; color: #e9c46a; }
         body.light-mode #craftNpcPop .cnp-cost { color: #9a6200; }
-        /* 欄位太窄時，NPC／兌換標籤換到名稱下一行，不撐寬欄位 */
-        .craft-mat-col { container-type: inline-size; }
-        @container (max-width: 400px) { .craft-inv-name:has(.craft-npc-tag) { white-space: normal; } .craft-inv-name .craft-npc-tag { margin-left: 0; margin-top: 2px; display: table; } }
-        .craft-npc-tag.ex { border-color: rgba(233,196,106,.6); background: rgba(233,196,106,.14); color: #e9c46a; }
-        .craft-npc-tag.ex:hover, .craft-npc-tag.ex[aria-expanded="true"] { background: #e9c46a; color: #222; }
-        body.light-mode .craft-npc-tag.ex { color: #9a6200; border-color: rgba(154,98,0,.5); }
-        #craftNpcPop .cnp-shop { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--edit-border); background: transparent; color: inherit; font: inherit; cursor: pointer; transition: border-color var(--duration-quick) var(--ease-smooth-out), background-color var(--duration-quick) var(--ease-smooth-out); }
+        #craftNpcPop .cnp-cheap { font-style: normal; padding: 0 6px; border-radius: 999px; background: var(--success-color); color: #fff; font-size: 11px; }
+        #craftNpcPop .cnp-req, #craftNpcPop .cnp-gnpc { font-size: 11.5px; opacity: .7; }
+        #craftNpcPop .cnp-gnpc { margin-left: auto; }
+        #craftNpcPop .cnp-shop { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; padding: 5px 9px; border-radius: 7px; border: 1px solid transparent; background: color-mix(in srgb, var(--text-color) 4%, transparent); color: inherit; font: inherit; font-size: 12.5px; cursor: pointer; transition: border-color var(--duration-quick) var(--ease-smooth-out), background-color var(--duration-quick) var(--ease-smooth-out); }
+        #craftNpcPop .cnp-shop:hover { background: color-mix(in srgb, var(--text-color) 8%, transparent); }
         #craftNpcPop .cnp-shop[aria-pressed="true"] { border-color: var(--accent-color); background: rgba(var(--accent-rgb), .12); }
-        #craftNpcPop .cnp-npc { font-weight: 700; }
-        #craftNpcPop .cnp-npc small { font-weight: 500; opacity: .6; margin-left: 6px; font-size: 11px; }
-        #craftNpcPop .cnp-loc { font-size: 12px; opacity: .85; }
-        #craftNpcPop .cnp-loc b { margin-left: 8px; color: var(--accent-color); font-variant-numeric: tabular-nums; }
+        #craftNpcPop .cnp-where small { margin-left: 6px; opacity: .6; font-size: 11px; }
+        #craftNpcPop .cnp-shop b { flex: none; color: var(--accent-color); font-variant-numeric: tabular-nums; font-size: 12px; }
+        @media (max-width: 760px) { #craftNpcPop:not(.cnp-sheet) .cnp-body { grid-template-columns: 1fr; } }
         #craftNpcPop .cnp-map { position: relative; width: 100%; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #c9b98f; }
         #craftNpcPop .cnp-map-in { position: absolute; inset: 0; }
         #craftNpcPop .cnp-map img { width: 100%; height: 100%; display: block; }
@@ -10003,47 +10002,53 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         const tip = g && x ? '可以向 NPC 購買或用道具兌換' : g ? '可以向 NPC 購買' : '可以用道具向 NPC 兌換';
         return `<button type="button" class="craft-npc-tag${x && !g ? ' ex' : ''}" data-name="${attrName}" data-on-click="a207" title="${tip}：看位置與地圖" aria-label="${label} ${tip}，查看位置">${txt}</button>`;
     }
-    function craftNpcEntries(name) {
-        const g = craftNpcOf(name), x = craftExOf(name) || [];
-        return [...(g ? g.shops.map(sh => ({ ...sh, kind: 'gil' })) : []), ...x.map(e => ({ ...e, kind: 'ex' }))];
-    }
+    let _cnpList = [];
     function craftNpcSelect(i) {
-        const list = craftNpcEntries(_craftNpcName), pop = document.getElementById('craftNpcPop');
-        if (!pop || !list[i]) return;
+        const pop = document.getElementById('craftNpcPop');
+        if (!pop || !_cnpList[i]) return;
         pop.querySelectorAll('.cnp-shop').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
-        pop.querySelector('.cnp-map-wrap').innerHTML = craftNpcMapHtml(list[i]);
+        pop.querySelector('.cnp-map-wrap').innerHTML = craftNpcMapHtml(_cnpList[i]);
+    }
+    // 依「怎麼買」分組：同一種價格／兌換比例只寫一次，下面列出全部地點
+    function craftNpcGroups(name) {
+        const g = craftNpcOf(name), x = craftExOf(name) || [], groups = [];
+        if (g && g.shops.length) groups.push({ kind: 'gil', price: g.price, rows: g.shops });
+        const by = new Map();
+        x.forEach(e => {
+            const k = [e.cost, e.costN, e.get, e.req || ''].join('|');
+            if (!by.has(k)) { const grp = { kind: 'ex', cost: e.cost, costN: e.costN, get: e.get, req: e.req || '', rows: [] }; by.set(k, grp); groups.push(grp); }
+            by.get(k).rows.push(e);
+        });
+        return groups;
     }
     function openCraftNpc(btn) {
         const name = btn.dataset.name;
         if (_craftNpcName === name) { closeCraftNpc(); return; }
         closeCraftNpc();
-        const g = craftNpcOf(name), list = craftNpcEntries(name);
-        if (!list.length) return;
-        _craftNpcName = name;
+        const groups = craftNpcGroups(name);
+        if (!groups.length) return;
+        _craftNpcName = name; _cnpList = [];
         const p = craftMktOn ? craftPriceOf(name) : null;
-        const cheaper = g && p && p.med && g.price && g.price < p.med;
         const fmtXY = v => Number(v).toFixed(1);
-        const row = (sh, i) => `<button type="button" class="cnp-shop" data-i="${i}" data-on-click="a208" aria-pressed="${i === 0}">
-                <span class="cnp-npc">${escapeHtml(sh.npc)}${sh.title ? `<small>${escapeHtml(sh.title)}</small>` : ''}</span>
-                ${sh.kind === 'ex' ? `<span class="cnp-cost">${escapeHtml(sh.cost)} ×${Number(sh.costN).toLocaleString()} → ${Number(sh.get).toLocaleString()} 個${sh.req ? `<small>${escapeHtml(sh.req)}</small>` : ''}</span>` : ''}
-                <span class="cnp-loc">${escapeHtml(sh.zone)}${sh.sub && sh.sub !== sh.zone ? '・' + escapeHtml(sh.sub) : ''}<b>X:${fmtXY(sh.x)} Y:${fmtXY(sh.y)}</b></span>
-            </button>`;
-        let html = '', i0 = 0;
-        if (g) {
-            html += `<div class="cnp-sec">金幣購買<span class="cnp-price">NPC 售價 ${Number(g.price || 0).toLocaleString()} gil${cheaper ? `<em>比市場便宜</em>` : ''}</span></div>`;
-            html += `<div class="cnp-shops">${list.filter(e => e.kind === 'gil').map((e, k) => row(e, k)).join('')}</div>`;
-            i0 = g.shops.length;
-        }
-        const ex = list.filter(e => e.kind === 'ex');
-        if (ex.length) {
-            html += `<div class="cnp-sec">道具兌換</div>`;
-            html += `<div class="cnp-shops">${ex.map((e, k) => row(e, i0 + k)).join('')}</div>`;
-        }
+        const where = sh => [sh.region, sh.zone].filter((v, k, a) => v && a.indexOf(v) === k).join(' › ') + (sh.sub && !String(sh.zone).includes(sh.sub) ? '・' + sh.sub : '');
+        let html = '';
+        groups.forEach(grp => {
+            const npcs = [...new Set(grp.rows.map(r => r.npc))], oneNpc = npcs.length === 1 ? npcs[0] : '';
+            const head = grp.kind === 'gil'
+                ? `<span class="cnp-k">金幣購買</span><span class="cnp-cost">${Number(grp.price || 0).toLocaleString()} gil</span>${p && p.med && grp.price && grp.price < p.med ? '<em class="cnp-cheap">比市場便宜</em>' : ''}`
+                : `<span class="cnp-k">兌換</span><span class="cnp-cost">${escapeHtml(grp.cost)} ×${Number(grp.costN).toLocaleString()} → ${Number(grp.get).toLocaleString()} 個</span>${grp.req ? `<small class="cnp-req">${escapeHtml(grp.req)}</small>` : ''}`;
+            html += `<div class="cnp-grp"><div class="cnp-ghead">${head}${oneNpc ? `<span class="cnp-gnpc">${escapeHtml(oneNpc)}</span>` : ''}</div>`;
+            grp.rows.forEach(sh => {
+                const i = _cnpList.push(sh) - 1;
+                html += `<button type="button" class="cnp-shop" data-i="${i}" data-on-click="a208" aria-pressed="${i === 0}">
+                    <span class="cnp-where">${escapeHtml(where(sh))}${oneNpc ? '' : `<small>${escapeHtml(sh.npc)}</small>`}</span><b>${fmtXY(sh.x)}, ${fmtXY(sh.y)}</b></button>`;
+            });
+            html += '</div>';
+        });
         const pop = document.createElement('div');
         pop.id = 'craftNpcPop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', name + ' 的 NPC 購買與兌換位置');
-        pop.innerHTML = `<div class="cnp-head"><b>${escapeHtml(name)}</b><button type="button" class="cnp-x" data-on-click="a209" aria-label="關閉">${IC('x')}</button></div>
-            ${html}
-            <div class="cnp-map-wrap">${craftNpcMapHtml(list[0])}</div>`;
+        pop.innerHTML = `<div class="cnp-head"><b>${escapeHtml(name)}</b><span class="cnp-n">${_cnpList.length} 個地點</span><button type="button" class="cnp-x" data-on-click="a209" aria-label="關閉">${IC('x')}</button></div>
+            <div class="cnp-body"><div class="cnp-list">${html}</div><div class="cnp-map-wrap">${craftNpcMapHtml(_cnpList[0])}</div></div>`;
         document.body.appendChild(pop);
         btn.setAttribute('aria-expanded', 'true');
         if (innerWidth > 640) {
