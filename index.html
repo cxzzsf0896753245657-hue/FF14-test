@@ -9967,26 +9967,40 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         craftRefreshGridHighlight();
 
         // ── 分類展開／收合事件綁定 ──
+        // 收合狀態記在 _craftCollapsed，切換伺服器、價格依據或重新計算後維持原樣
+        const catKey = row => (row.closest('[data-cost-col]')?.dataset.costCol || '') + '|' + row.dataset.cat;
+        const setCollapsed = (row, on) => {
+            row.classList.toggle('collapsed', on);
+            const arrowEl = row.querySelector('.craft-cat-arrow');
+            if (arrowEl) arrowEl.textContent = on ? '＋' : '－';
+            let sibling = row.nextElementSibling;
+            while (sibling && !sibling.classList.contains('craft-inv-cat-row')) {
+                sibling.classList.toggle('craft-inv-item-hidden', on);
+                sibling = sibling.nextElementSibling;
+            }
+        };
         box.querySelectorAll('.craft-inv-cat-row').forEach(catRow => {
+            if (_craftCollapsed.has(catKey(catRow))) setCollapsed(catRow, true);
             catRow.addEventListener('click', function() {
-                const isCollapsed = this.classList.toggle('collapsed');
-                const arrowEl = this.querySelector('.craft-cat-arrow');
-                if (arrowEl) arrowEl.textContent = isCollapsed ? '＋' : '－';
-                let sibling = this.nextElementSibling;
-                while (sibling && !sibling.classList.contains('craft-inv-cat-row')) {
-                    sibling.classList.toggle('craft-inv-item-hidden', isCollapsed);
-                    sibling = sibling.nextElementSibling;
-                }
+                const on = !this.classList.contains('collapsed');
+                setCollapsed(this, on);
+                if (on) _craftCollapsed.add(catKey(this)); else _craftCollapsed.delete(catKey(this));
+                try { localStorage.setItem('sub_craft_collapsed', JSON.stringify([..._craftCollapsed])); } catch (e) {}
             });
         });
+        // 手機版：維持目前看的那一欄
+        if (_craftMobIdx) { const t = box.querySelectorAll('.craft-mob-tab')[_craftMobIdx]; if (t) craftMobTab(t, _craftMobIdx); }
 
         // ── 計算並更新分類/欄位計數 ──
         craftUpdateColCounts(box);
         craftMktLoad();
     }
 
+    var _craftCollapsed = (() => { try { return new Set(JSON.parse(localStorage.getItem('sub_craft_collapsed') || '[]')); } catch (e) { return new Set(); } })();
+    var _craftMobIdx = 0;
     // ── 手機版製作 Tab 切換 ──
     window.craftMobTab = function(btn, idx) {
+        _craftMobIdx = idx;
         const wrap = btn.closest('.craft-mat-cols-wrap');
         wrap.querySelectorAll('.craft-mob-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
         wrap.querySelectorAll('.craft-mat-col').forEach((c,i) => c.classList.toggle('mob-col-active', i===idx));
