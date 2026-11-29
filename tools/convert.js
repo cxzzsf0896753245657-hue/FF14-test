@@ -7,7 +7,7 @@
     'loot.js': ['掉落物：層級、機率、數量', ['SUB_LOOT', 'SUB_LOOT_TIER', 'GP_TIER_PROC', 'GP_TIER_PROC_D', 'GP_ITEM_PROB', 'SECTOR_LOOT']],
     'items.js': ['物品名稱、分類、交易、高優先物品、常見材料', ['ITEM_DB', 'ITEM_DB_EN', 'ITEM_TYPE', 'ITEM_LOOT_CAT', 'ITEM_TRADE', 'PRIORITY_LOOT_GROUPS', 'COMMON_LOOT']],
     'presets.js': ['常用配件預設', ['GP_PRESETS', 'GP_PRESET_HINTS']],
-    'craft.js': ['配件製作配方、物品 ID', ['CRAFT_PARTS', 'CRAFT_MATS', 'CRAFT_BASE', 'CRAFT_ITEM_ID', 'CRAFT_TRADE', 'CRAFT_NPC']],
+    'craft.js': ['配件製作配方、物品 ID', ['CRAFT_PARTS', 'CRAFT_MATS', 'CRAFT_BASE', 'CRAFT_ITEM_ID', 'CRAFT_TRADE', 'CRAFT_NPC', 'CRAFT_EXCHANGE']],
   };
   const PART_KEY = { '船體': 'hull', '船尾': 'stern', '船首': 'bow', '艦橋': 'bridge' };
 
@@ -246,10 +246,21 @@
         e.shops.push({ npc: str(r['NPC']) || '', title: str(r['稱號']) || '', zone: str(r['地區']) || '', sub: str(r['子地區']) || '', x, y, map, sf });
       }
     }
+    // 可以用道具（工票、神典石、友好部族貨幣等）向 NPC 兌換的素材
+    const CRAFT_EXCHANGE = {};
+    if (wb.Sheets['道具兌換']) {
+      for (const r of table('道具兌換', ['名稱', '獲得數量', '兌換道具', '兌換數量', 'NPC', '地區', 'X', 'Y', '地圖', '縮放'])) {
+        const n = str(r['名稱']); if (!n) continue;
+        const x = num(r['X']), y = num(r['Y']), sf = num(r['縮放']), map = str(r['地圖']), cost = str(r['兌換道具']);
+        if (x === null || y === null || !map || !sf || !cost) { warn(`道具兌換 第${r._row}列：「${n}」兌換道具、座標、地圖或縮放不完整`); continue; }
+        (CRAFT_EXCHANGE[n] || (CRAFT_EXCHANGE[n] = [])).push({ get: num(r['獲得數量']) || 1, cost, costN: num(r['兌換數量']) || 1,
+          npc: str(r['NPC']) || '', title: str(r['稱號']) || '', zone: str(r['地區']) || '', sub: str(r['子地區']) || '', x, y, map, sf });
+      }
+    }
 
     const data = { MAP_NAMES, SUB_HOMES, SUB_SECTORS, SUB_PATCH, SUB_TANK, SUB_DIST, SUB_RANKS, SUB_CAP, PARTS, SUB_UNLOCK, SUB_MAP_XY,
       SUB_LOOT, SUB_LOOT_TIER, GP_TIER_PROC, GP_TIER_PROC_D, GP_ITEM_PROB, SECTOR_LOOT,
-      ITEM_DB, ITEM_DB_EN, ITEM_TYPE, ITEM_LOOT_CAT, ITEM_TRADE, PRIORITY_LOOT_GROUPS, COMMON_LOOT, GP_PRESETS, GP_PRESET_HINTS, CRAFT_PARTS, CRAFT_MATS, CRAFT_BASE, CRAFT_ITEM_ID, CRAFT_TRADE, CRAFT_NPC };
+      ITEM_DB, ITEM_DB_EN, ITEM_TYPE, ITEM_LOOT_CAT, ITEM_TRADE, PRIORITY_LOOT_GROUPS, COMMON_LOOT, GP_PRESETS, GP_PRESET_HINTS, CRAFT_PARTS, CRAFT_MATS, CRAFT_BASE, CRAFT_ITEM_ID, CRAFT_TRADE, CRAFT_NPC, CRAFT_EXCHANGE };
 
     const now = new Date(); const pad = n => String(n).padStart(2, '0');
     const version = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}`;
