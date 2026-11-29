@@ -253,7 +253,7 @@
         const n = str(r['名稱']); if (!n) continue;
         const x = num(r['X']), y = num(r['Y']), sf = num(r['縮放']), map = str(r['地圖']), cost = str(r['兌換道具']);
         if (x === null || y === null || !map || !sf || !cost) { warn(`道具兌換 第${r._row}列：「${n}」兌換道具、座標、地圖或縮放不完整`); continue; }
-        (CRAFT_EXCHANGE[n] || (CRAFT_EXCHANGE[n] = [])).push({ get: num(r['獲得數量']) || 1, cost, costN: num(r['兌換數量']) || 1,
+        (CRAFT_EXCHANGE[n] || (CRAFT_EXCHANGE[n] = [])).push({ get: num(r['獲得數量']) || 1, cost, costN: num(r['兌換數量']) || 1, req: str(r['條件']) || '',
           npc: str(r['NPC']) || '', title: str(r['稱號']) || '', zone: str(r['地區']) || '', sub: str(r['子地區']) || '', x, y, map, sf });
       }
     }

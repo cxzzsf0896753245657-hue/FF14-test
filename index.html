@@ -3135,6 +3135,7 @@ window.UI_ACTIONS = {
         #craftNpcPop .cnp-sec { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 2px; font-size: 12px; font-weight: 700; opacity: .9; }
         #craftNpcPop .cnp-sec + .cnp-shops { margin-top: -2px; }
         #craftNpcPop .cnp-cost { font-size: 12px; font-weight: 700; color: #e9c46a; }
+        #craftNpcPop .cnp-cost small { margin-left: 8px; font-weight: 500; color: var(--text-color); opacity: .65; font-size: 11px; }
         body.light-mode #craftNpcPop .cnp-cost { color: #9a6200; }
         /* 欄位太窄時，NPC／兌換標籤換到名稱下一行，不撐寬欄位 */
         .craft-mat-col { container-type: inline-size; }
@@ -10021,7 +10022,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         const fmtXY = v => Number(v).toFixed(1);
         const row = (sh, i) => `<button type="button" class="cnp-shop" data-i="${i}" data-on-click="a208" aria-pressed="${i === 0}">
                 <span class="cnp-npc">${escapeHtml(sh.npc)}${sh.title ? `<small>${escapeHtml(sh.title)}</small>` : ''}</span>
-                ${sh.kind === 'ex' ? `<span class="cnp-cost">${escapeHtml(sh.cost)} ×${Number(sh.costN).toLocaleString()} → ${Number(sh.get).toLocaleString()} 個</span>` : ''}
+                ${sh.kind === 'ex' ? `<span class="cnp-cost">${escapeHtml(sh.cost)} ×${Number(sh.costN).toLocaleString()} → ${Number(sh.get).toLocaleString()} 個${sh.req ? `<small>${escapeHtml(sh.req)}</small>` : ''}</span>` : ''}
                 <span class="cnp-loc">${escapeHtml(sh.zone)}${sh.sub && sh.sub !== sh.zone ? '・' + escapeHtml(sh.sub) : ''}<b>X:${fmtXY(sh.x)} Y:${fmtXY(sh.y)}</b></span>
             </button>`;
         let html = '', i0 = 0;
