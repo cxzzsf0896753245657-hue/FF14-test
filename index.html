@@ -2616,6 +2616,9 @@ window.UI_ACTIONS = {
         .rd-up { color: #4caf7d; font-weight: 800; opacity: 1; }
         .rd-eta { text-align: right; font-size: 15px; font-weight: 800; color: var(--accent-color); white-space: nowrap; font-variant-numeric: tabular-nums; }
         .rd-eta small { display: block; font-size: 11px; font-weight: 600; opacity: .7; color: var(--text-color); }
+        .rd-notes { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; opacity: .85; }
+        .rd-notes li.warn { color: #e0a040; opacity: 1; }
+        .rd-notes .ic { width: 14px; height: 14px; vertical-align: -2px; }
         .rd-skip { margin-top: 12px; padding: 9px 12px; border-radius: 10px; background: rgba(224,160,64,.1); border: 1px solid rgba(224,160,64,.35); font-size: 13px; }
         .rd-skip-t { font-weight: 800; color: #e0a040; margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
         body.light-mode .rd-skip-t { color: #a35f00; }
@@ -11745,7 +11748,9 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             if (p.level > oldLv) ls.push(`等級 ${oldLv} → ${p.level}${p.known ? '' : '（推算）'}`);
             ls.push(`回港 ${subFmtEta(now + Math.round(calc.timeMins * 60) * 1000)}`);
             if (now < t.endTime) ls.push('⚠️ 計時還沒結束，確定船已經回港並領取結果了嗎？');
-            showConfirm(ls.join('\n'), '再出發', 'primary').then(() => { subCommitRedepart(t, plan, Date.now()); subRebuildCards([t]); }).catch(() => {});
+            const notes = now < t.endTime ? [{ t: '計時還沒結束，確定船已經回港並領取結果了嗎？', warn: true }] : [];
+            const html = subRedepListHtml([{ t, plan }], [], '照設定的剩餘時間', now, { title: "1 艘船再出發", notes });
+            showConfirm(ls.join('\n'), '再出發', 'primary', { html }).then(() => { subCommitRedepart(t, plan, Date.now()); subRebuildCards([t]); }).catch(() => {});
             return;
         }
         const diff = r.timeMins ? Math.round(calc.timeMins) - Math.round(r.timeMins) : 0;
@@ -11759,7 +11764,17 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         ];
         if (now < t.endTime) lines.push('⚠️ 計時還沒結束，確定船已經回港並領取結果了嗎？');
         if (!p.known && p.level > oldLv) lines.push('等級是依經驗推算；若和遊戲不同，可在「船艇設定」修正等級與本級經驗。');
-        showConfirm(lines.join('\n'), '再出發', 'primary').then(() => {
+        // 和群組再出發同一種版面
+        const an = autoNavOf(t);
+        const how = plan.auto && !plan.auto.fallback ? `依自動導航（${AUTO_NAV_MODES[plan.auto.mode].label}）`
+            : plan.auto && plan.auto.fallback ? '照上次航線' : '照上次航線';
+        const notes = [];
+        if (plan.auto && plan.auto.fallback) notes.push({ t: `自動導航${plan.auto.res ? '：' + autoNavWhyText(plan.auto.res, an) : '還在規劃'}，改用上次航線`, warn: true });
+        else autoNavConfirmLines(t, plan).slice(1).forEach(l => notes.push({ t: l.replace(/^[⚠️\s]+/, ''), warn: /^⚠️/.test(l) }));
+        notes.push({ t: `耗時 ${subFmtMins(calc.timeMins)}${diffTxt}` });
+        if (now < t.endTime) notes.push({ t: '計時還沒結束，確定船已經回港並領取結果了嗎？', warn: true });
+        const html = subRedepListHtml([{ t, plan }], [], how, now, { title: "1 艘船再出發", notes });
+        showConfirm(lines.join('\n'), '再出發', 'primary', { html }).then(() => {
             subCommitRedepart(t, plan, Date.now());
             subRebuildCards([t]);
         }).catch(() => {});
@@ -11785,11 +11800,11 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         btn.title = activeGroup === GROUP_ALL ? '所有已回港、可以再出發的船一起出發' : `「${activeGroup}」裡已回港、可以再出發的船一起出發`;
     }
     // 群組再出發的確認內容：每艘船一列，名稱與回港時間最醒目
-    function subRedepListHtml(ok, bad, how, now) {
+    function subRedepListHtml(ok, bad, how, now, opts = {}) {
         const etaOf = ({ plan }) => subFmtEta(now + Math.round(plan.calc.timeMins * 60) * 1000);
         const etas = ok.map(etaOf), same = etas.length > 1 && etas.every(e => e === etas[0]);
         const who = activeGroup === GROUP_ALL ? '' : `「${escapeHtml(activeGroup)}」`;
-        let h = `<div class="rd-head"><div class="rd-title">${who}${ok.length} 艘船再出發</div>`
+        let h = `<div class="rd-head"><div class="rd-title">${opts.title != null ? escapeHtml(opts.title) : `${who}${ok.length} 艘船再出發`}</div>`
             + `<div class="rd-sub">${escapeHtml(how)}${same ? `<span class="rd-dot">・</span>全部約 <b>${etas[0]}</b> 回港` : ''}</div></div>`;
         h += '<ul class="rd-list">' + ok.map((x, i) => {
             const { t, plan } = x, { r, oldLv, p, calc } = plan;
@@ -11799,6 +11814,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             return `<li class="rd-row"><div class="rd-l"><div class="rd-name">${escapeHtml(t.name)}${auto}</div><div class="rd-meta">${where}${lv ? `<span class="rd-dot">・</span>${lv}` : ''}</div></div>`
                 + (same ? '' : `<div class="rd-eta"><small>回港</small>${etas[i]}</div>`) + '</li>';
         }).join('') + '</ul>';
+        if (opts.notes && opts.notes.length) h += '<ul class="rd-notes">' + opts.notes.map(n => `<li${n.warn ? ' class="warn"' : ''}>${n.warn ? IC('triangle-alert') + ' ' : ''}${escapeHtml(n.t)}</li>`).join('') + '</ul>';
         if (bad.length) h += `<div class="rd-skip"><div class="rd-skip-t">${IC('triangle-alert')} 跳過 ${bad.length} 艘</div><ul>`
             + bad.map(({ t, plan }) => `<li><b>${escapeHtml(t.name)}</b>：${escapeHtml(plan.err)}</li>`).join('') + '</ul></div>';
         if (ok.some(({ plan }) => !plan.p.known && plan.p.level > plan.oldLv)) h += '<div class="rd-note">* 等級是依經驗推算，和遊戲不同時可在「船艇設定」修正。</div>';
