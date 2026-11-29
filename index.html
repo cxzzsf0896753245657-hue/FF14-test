@@ -3051,7 +3051,7 @@ window.UI_ACTIONS = {
             .craft-mat-cols.craft-mkt-on .craft-mat-col:nth-child(2n) { border-right: none; }
             .craft-mat-cols.craft-mkt-on .craft-mat-col:first-child .craft-inv-name { max-width: 180px; }
         }
-        .craft-mat-cols.craft-mkt-dc .craft-mat-col:first-child .craft-inv-name { width: 66px; max-width: 66px; word-break: keep-all; font-size: 13.5px; white-space: normal; overflow: visible; text-overflow: clip; }
+        .craft-mat-cols.craft-mkt-dc .craft-mat-col:first-child .craft-inv-name { min-width: 66px; word-break: keep-all; overflow-wrap: anywhere; font-size: 13.5px; white-space: normal; overflow: visible; text-overflow: clip; }
         .craft-mat-cols.craft-mkt-dc .craft-inv-pu, .craft-mat-cols.craft-mkt-dc .craft-inv-pt { padding-left: 2px !important; font-size: 11.5px; }
         .craft-inv-th-pu, .craft-inv-th-pt { text-align: right !important; font-size: 11px !important; padding-left: 4px !important; padding-right: 2px !important; }
         .craft-mkt-on .craft-mat-col:first-child .craft-inv-name { max-width: 92px; }
@@ -3129,8 +3129,8 @@ window.UI_ACTIONS = {
         .craft-mat-col { container-type: inline-size; }
         /* 名稱不換行；只有整列真的放不下時，標籤才換到名稱下一行 */
         .craft-inv-name:has(.craft-npc-tag) { white-space: normal; }
-        .craft-inv-name .cin-t { white-space: nowrap; }
-        .craft-inv-name .craft-npc-tag { margin-top: 1px; margin-bottom: 1px; }
+        .craft-inv-name:has(.craft-npc-tag) .cin-t { white-space: nowrap; margin-right: 6px; }
+        .craft-inv-name .craft-npc-tag { margin: 1px 0; }   /* 間距放在名稱右邊，換行後標籤才會和名稱左側對齊 */
         .craft-npc-tag.ex { border-color: rgba(233,196,106,.6); background: rgba(233,196,106,.14); color: #e9c46a; }
         .craft-npc-tag.ex:hover, .craft-npc-tag.ex[aria-expanded="true"] { background: #e9c46a; color: #222; }
         body.light-mode .craft-npc-tag.ex { color: #9a6200; border-color: rgba(154,98,0,.5); }
