@@ -3127,7 +3127,10 @@ window.UI_ACTIONS = {
         .craft-npc-tag:hover, .craft-npc-tag[aria-expanded="true"] { background: var(--accent-color); color: #fff; }
         /* 欄位太窄時，NPC／兌換標籤換到名稱下一行，不撐寬欄位 */
         .craft-mat-col { container-type: inline-size; }
-        @container (max-width: 400px) { .craft-inv-name:has(.craft-npc-tag) { white-space: normal; } .craft-inv-name .craft-npc-tag { margin-left: 0; margin-top: 2px; display: table; } }
+        /* 名稱不換行；只有整列真的放不下時，標籤才換到名稱下一行 */
+        .craft-inv-name:has(.craft-npc-tag) { white-space: normal; }
+        .craft-inv-name .cin-t { white-space: nowrap; }
+        .craft-inv-name .craft-npc-tag { margin-top: 1px; margin-bottom: 1px; }
         .craft-npc-tag.ex { border-color: rgba(233,196,106,.6); background: rgba(233,196,106,.14); color: #e9c46a; }
         .craft-npc-tag.ex:hover, .craft-npc-tag.ex[aria-expanded="true"] { background: #e9c46a; color: #222; }
         body.light-mode .craft-npc-tag.ex { color: #9a6200; border-color: rgba(154,98,0,.5); }
@@ -9750,7 +9753,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
 
         return `<tr class="craft-inv-row${isDone ? ' craft-inv-row-done' : ''}"
                     data-mat="${attrName}" data-needed="${needed}" data-transition="${isTransition ? 1 : 0}">
-            <td class="craft-inv-name" data-name="${attrName}" data-on-click="a182" title="${label}（點擊複製）">${label}${craftNpcTagHtml(name, attrName, label)}</td>${craftPriceHtml(name, shortage)}
+            <td class="craft-inv-name" data-name="${attrName}" data-on-click="a182" title="${label}（點擊複製）"><span class="cin-t">${label}</span>${craftNpcTagHtml(name, attrName, label)}</td>${craftPriceHtml(name, shortage)}
             <td class="craft-inv-check-cell">
                 <input type="checkbox" class="craft-inv-check" ${isDone ? 'checked' : ''}
                     title="標記全部完成"
