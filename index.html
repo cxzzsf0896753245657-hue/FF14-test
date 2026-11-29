@@ -3021,6 +3021,9 @@ window.UI_ACTIONS = {
         .craft-inv-pu.na, .craft-inv-pt.na, body.light-mode .craft-inv-pu.na, body.light-mode .craft-inv-pt.na { color: #888; font-weight: 500; font-size: 11.5px; }
         .craft-inv-pw { white-space: nowrap; font-size: 11.5px; color: #999; padding-left: 5px !important; padding-right: 0 !important; }
         body.light-mode .craft-inv-pw { color: #666; }
+        .craft-inv-pw b { font-weight: 600; color: #d9b65e; margin-right: 2px; }
+        body.light-mode .craft-inv-pw b { color: #8a5a00; }
+        @container (max-width: 420px) { .craft-inv-pw .pw-w { display: none; } .craft-inv-pw { padding-left: 2px !important; } }
         .craft-inv-th-pw { text-align: left !important; font-size: 11px !important; padding-left: 6px !important; }
         /* 繁中服多一欄「最低」：名稱太長時換行（價格仍在同一列），欄距縮小 */
         .craft-mat-cols.craft-mkt-dc .craft-inv-name { white-space: normal; line-height: 1.25; word-break: keep-all; }
@@ -3038,10 +3041,10 @@ window.UI_ACTIONS = {
         @container craftwrap (max-width: 1379px) {
             .craft-mat-cols.craft-mkt-on { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; min-width: 0 !important; }
         }
-        @container craftwrap (max-width: 1479px) {
+        @container craftwrap (max-width: 1759px) {
             .craft-mat-cols.craft-mkt-dc { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; min-width: 0 !important; }
         }
-        @container craftwrap (min-width: 641px) and (max-width: 1479px) {
+        @container craftwrap (min-width: 641px) and (max-width: 1759px) {
             .craft-mat-cols.craft-mkt-dc .craft-mat-col:nth-child(-n+2) { border-bottom: 1px solid var(--edit-border); }
             .craft-mat-cols.craft-mkt-dc .craft-mat-col:nth-child(2n) { border-right: none; }
             .craft-mat-cols-wrap .craft-mat-cols.craft-mkt-dc .craft-mat-col:first-child .craft-inv-name { width: auto; max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: inherit; }
@@ -8452,7 +8455,7 @@ window.showConfirm = showConfirm;
     const smPrice = {};   // `${world}|${id}` → { med, n, min, max, low? } 或 { none: true } 或 { err: true }
     const smPriceLoading = new Set();
     // 價格存在本機 1 小時：重新整理、切換分頁都不用再等；超過 1 小時先顯示舊價格，同時在背景更新
-    const MKT_CACHE_KEY = 'sub_mkt_cache', MKT_FRESH = 3600e3, MKT_KEEP = 24 * 3600e3;
+    const MKT_CACHE_KEY = 'sub_mkt_cache2', MKT_FRESH = 3600e3, MKT_KEEP = 24 * 3600e3;
     const smPriceAt = {};   // 同上的 key → 取得時間
     try {
         const c = JSON.parse(localStorage.getItem(MKT_CACHE_KEY) || '{}'), now = Date.now();
@@ -8474,7 +8477,7 @@ window.showConfirm = showConfirm;
         if (!p) return `<span class="sm-pr ld" data-pid="${id}">…</span>`;
         if (p.err) return `<span class="sm-pr na" data-pid="${id}" title="價格讀取失敗">?</span>`;
         if (p.none) return `<span class="sm-pr na" data-pid="${id}" title="最近 7 天沒有成交">無成交</span>`;
-        const low = p.low ? `\n最便宜的伺服器：${p.low.w}（中位數 ${p.low.med.toLocaleString()} gil，${p.low.n} 筆；不算低於整體中位數一成的成交）` : '';
+        const low = p.ask ? `\n目前上架最便宜：${p.ask.w} ${p.ask.price.toLocaleString()} gil（${p.ask.q} 個）` : '';
         return `<span class="sm-pr" data-pid="${id}" title="${smMktWorld === '陸行鳥' ? '繁中服' : smMktWorld}・最近 7 天成交 ${p.n} 筆，中位數單價 ${p.med.toLocaleString()} gil（最低 ${p.min.toLocaleString()}、最高 ${p.max.toLocaleString()}）${low}">${p.med.toLocaleString()}<small>${p.low ? escapeHtml(SM_WORLD_ABBR[p.low.w] || p.low.w) : p.n + '筆'}</small></span>`;
     }
     // 價格更新後，海圖設定與配件製作都重畫價格
@@ -8509,9 +8512,16 @@ window.showConfirm = showConfirm;
         const median = a => a[Math.floor((a.length - 1) / 2)];
         const runChunk = async chunk => {
             try {
+                // 繁中服：同時查目前上架中最便宜的（各伺服器），用來顯示「最低」
+                const lstP = world === '陸行鳥'
+                    ? fetch(`https://universalis.app/api/v2/${encodeURIComponent(world)}/${chunk.join(',')}?listings=5&entries=0&fields=items.itemID%2Citems.listings.pricePerUnit%2Citems.listings.worldName%2Citems.listings.quantity%2CitemID%2Clistings.pricePerUnit%2Clistings.worldName%2Clistings.quantity`)
+                        .then(r => r.ok ? r.json() : null).catch(() => null)
+                    : Promise.resolve(null);
                 const r = await fetch(`https://universalis.app/api/v2/history/${encodeURIComponent(world)}/${chunk.join(',')}?entriesWithin=604800&entriesToReturn=999`);
                 if (!r.ok) throw new Error(r.status);
                 const d = await r.json();
+                const ld = await lstP;
+                const lItems = ld ? (ld.items || (ld.itemID ? { [ld.itemID]: ld } : {})) : {};
                 const items = d.items || (d.itemID ? { [d.itemID]: d } : {});
                 const at = Date.now();
                 chunk.forEach(id => {
@@ -8526,6 +8536,12 @@ window.showConfirm = showConfirm;
                         let best = null;
                         Object.entries(byW).forEach(([w, a]) => { a.sort((x, y) => x - y); const m = median(a); if (!best || m < best.med || (m === best.med && a.length > best.n)) best = { w, med: m, n: a.length }; });
                         if (best) p.low = best;
+                    }
+                    // 目前上架最便宜（排除低於成交中位數一成的異常掛單）
+                    if (world === '陸行鳥' && lItems[id]) {
+                        const floor = p.med ? p.med / 10 : 0;
+                        const L = (lItems[id].listings || []).filter(x => x.pricePerUnit > 0 && x.pricePerUnit >= floor).sort((a, b) => a.pricePerUnit - b.pricePerUnit)[0];
+                        if (L) p.ask = { w: L.worldName, price: L.pricePerUnit, q: L.quantity };
                     }
                     smPrice[world + '|' + id] = p;
                     smPriceAt[world + '|' + id] = at;
@@ -10130,7 +10146,9 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         if (p.none) return cells('無成交', '', true, '最近 7 天沒有成交');
         const w = craftMktWorld === '陸行鳥' ? '繁中服' : craftMktWorld;
         const title = `${w}・最近 7 天成交 ${p.n} 筆，中位數單價 ${p.med.toLocaleString()} gil（最低 ${p.min.toLocaleString()}、最高 ${p.max.toLocaleString()}）${short ? `\n缺少 ${short} × ${p.med.toLocaleString()} ＝ ${(short * p.med).toLocaleString()} gil` : ''}${p.low ? `\n最便宜的伺服器：${p.low.w}（中位數 ${p.low.med.toLocaleString()} gil，${p.low.n} 筆；不算低於整體中位數一成的成交）` : ''}`;
-        return cells(p.med.toLocaleString(), short ? (short * p.med).toLocaleString() : '—', false, title, p.low ? escapeHtml(ab(p.low.w)) : '');
+        const askT = p.ask ? `\n目前上架最便宜：${p.ask.w} ${p.ask.price.toLocaleString()} gil（${p.ask.q} 個）` : '';
+        const lowCell = p.ask ? `<b>${p.ask.price.toLocaleString()}</b><span class="pw-w"> ${escapeHtml(ab(p.ask.w))}</span>` : '';
+        return cells(p.med.toLocaleString(), short ? (short * p.med).toLocaleString() : '—', false, title + askT, lowCell);
     }
     // 把一列的兩個價格欄換成最新內容
     function craftSetRowPrice(r, short) {
