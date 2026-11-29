@@ -3145,7 +3145,7 @@ window.UI_ACTIONS = {
         #craftNpcPop .cnp-shop { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; padding: 5px 9px; border-radius: 7px; border: 1px solid transparent; background: color-mix(in srgb, var(--text-color) 4%, transparent); color: inherit; font: inherit; font-size: 12.5px; cursor: pointer; transition: border-color var(--duration-quick) var(--ease-smooth-out), background-color var(--duration-quick) var(--ease-smooth-out); }
         #craftNpcPop .cnp-shop:hover { background: color-mix(in srgb, var(--text-color) 8%, transparent); }
         #craftNpcPop .cnp-shop[aria-pressed="true"] { border-color: var(--accent-color); background: rgba(var(--accent-rgb), .12); }
-        #craftNpcPop .cnp-where small { margin-left: 6px; opacity: .6; font-size: 11px; }
+        #craftNpcPop .cnp-where small { margin-left: 6px; opacity: .6; font-size: 11px; white-space: nowrap; display: inline-block; }
         #craftNpcPop .cnp-shop b { flex: none; color: var(--accent-color); font-variant-numeric: tabular-nums; font-size: 12px; }
         @media (max-width: 760px) { #craftNpcPop:not(.cnp-sheet) .cnp-body { grid-template-columns: 1fr; } }
         #craftNpcPop .cnp-map { position: relative; width: 100%; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #c9b98f; }
@@ -10015,9 +10015,18 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         if (g && g.shops.length) groups.push({ kind: 'gil', price: g.price, rows: g.shops });
         const by = new Map();
         x.forEach(e => {
-            const k = [e.cost, e.costN, e.get, e.req || ''].join('|');
-            if (!by.has(k)) { const grp = { kind: 'ex', cost: e.cost, costN: e.costN, get: e.get, req: e.req || '', rows: [] }; by.set(k, grp); groups.push(grp); }
+            const cost = /軍票$/.test(e.cost) ? '軍票' : e.cost;   // 三個軍團的軍票合併成一組
+            const k = [cost, e.costN, e.get].join('|');
+            if (!by.has(k)) { const grp = { kind: 'ex', cost, costN: e.costN, get: e.get, rows: [] }; by.set(k, grp); groups.push(grp); }
             by.get(k).rows.push(e);
+        });
+        // 地點依區域、地區排序，同區域的放在一起
+        const col = (() => { try { return new Intl.Collator('zh-Hant-TW'); } catch (e) { return { compare: (a, b) => (a > b) - (a < b) }; } })();
+        groups.forEach(grp => {
+            grp.rows = grp.rows.slice().sort((a, b) => col.compare(a.region || '', b.region || '') || col.compare(a.zone || '', b.zone || '') || col.compare(a.npc || '', b.npc || ''));
+            const reqs = [...new Set(grp.rows.map(r => r.req || ''))];
+            grp.req = reqs.length === 1 ? reqs[0] : '';
+            grp.rowReq = reqs.length > 1;
         });
         return groups;
     }
@@ -10036,12 +10045,12 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             const npcs = [...new Set(grp.rows.map(r => r.npc))], oneNpc = npcs.length === 1 ? npcs[0] : '';
             const head = grp.kind === 'gil'
                 ? `<span class="cnp-k">金幣購買</span><span class="cnp-cost">${Number(grp.price || 0).toLocaleString()} gil</span>${p && p.med && grp.price && grp.price < p.med ? '<em class="cnp-cheap">比市場便宜</em>' : ''}`
-                : `<span class="cnp-k">兌換</span><span class="cnp-cost">${escapeHtml(grp.cost)} ×${Number(grp.costN).toLocaleString()} → ${Number(grp.get).toLocaleString()} 個</span>${grp.req ? `<small class="cnp-req">${escapeHtml(grp.req)}</small>` : ''}`;
+                : `<span class="cnp-k">兌換</span><span class="cnp-cost">${escapeHtml(grp.cost)} ×${Number(grp.costN).toLocaleString()} → ${Number(grp.get).toLocaleString()} 個</span>${grp.req ? `<small class="cnp-req">${escapeHtml(grp.req)}</small>` : grp.rowReq ? '<small class="cnp-req">需要軍階（見各地點）</small>' : ''}`;
             html += `<div class="cnp-grp"><div class="cnp-ghead">${head}${oneNpc ? `<span class="cnp-gnpc">${escapeHtml(oneNpc)}</span>` : ''}</div>`;
             grp.rows.forEach(sh => {
                 const i = _cnpList.push(sh) - 1;
                 html += `<button type="button" class="cnp-shop" data-i="${i}" data-on-click="a208" aria-pressed="${i === 0}">
-                    <span class="cnp-where">${escapeHtml(where(sh))}${oneNpc ? '' : `<small>${escapeHtml(sh.npc)}</small>`}</span><b>${fmtXY(sh.x)}, ${fmtXY(sh.y)}</b></button>`;
+                    <span class="cnp-where">${escapeHtml(where(sh))}${grp.rowReq && sh.req ? `<small>${escapeHtml(sh.req.replace(/^軍階：/, ''))}</small>` : oneNpc ? '' : `<small>${escapeHtml(sh.npc)}</small>`}</span><b>${fmtXY(sh.x)}, ${fmtXY(sh.y)}</b></button>`;
             });
             html += '</div>';
         });
