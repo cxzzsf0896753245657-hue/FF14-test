@@ -7014,8 +7014,9 @@ window.showConfirm = showConfirm;
 
             // 用原本正確的名字建立新計時，並帶回原本的配件設定與群組
             const keepLevel = level || matched.level || '';
-            const timerData = { id: matched.id, name: matchedName, level: keepLevel, startTime: now, endTime, totalSeconds, parts: prevParts, group: matchedGroup };
-            if (matched.expTrack) timerData.expTrack = matched.expTrack;
+            // 其他設定（自動導航、再出發方式、備註、顯示設定、經驗紀錄…）全部沿用，只更新這一趟的時間與等級
+            const timerData = { ...matched, id: matched.id, name: matchedName, level: keepLevel, startTime: now, endTime, totalSeconds, parts: prevParts, group: matchedGroup };
+            delete timerData.lastRoute;
             if (matched.lastRoute) {
                 // 截圖顯示「正在探索」：
                 //  ・剩餘時間和原本記錄的回港時間吻合（±10 分）→ 同一趟航行，航線紀錄不動
