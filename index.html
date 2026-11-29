@@ -1307,7 +1307,7 @@ window.UI_ACTIONS = {
         /* 平板寬度：維持一排，拿掉「出航」和「標籤」，欄距縮小 */
         @container fleet (max-width: 1209px) {
             #timerListHead, #timerList.list-mode .timer-card {
-                grid-template-columns: var(--lc-tab, minmax(130px,1fr) minmax(84px,.4fr) minmax(82px,.4fr) minmax(200px,1.4fr) minmax(126px,.6fr) max-content);
+                grid-template-columns: var(--lc-tab, minmax(130px,1fr) minmax(84px,.4fr) minmax(82px,.4fr) minmax(200px,1.4fr) minmax(126px,.6fr) 192px);
                 grid-template-areas: var(--la-tab, "name count ret route an act");
                 column-gap: 8px; padding-left: 10px; padding-right: 10px;
             }
@@ -7552,7 +7552,7 @@ window.showConfirm = showConfirm;
         route: { full: 'minmax(280px,1.5fr)', mid: 'minmax(280px,1.5fr)', tab: 'minmax(200px,1.4fr)', area: 'route' },
         an:    { full: 'minmax(160px,.7fr)', mid: 'minmax(150px,.6fr)', tab: 'minmax(126px,.6fr)', area: 'an' },
         group: { full: 'minmax(124px,.4fr)', mid: null, area: 'group' },
-        act:   { full: '246px', mid: '236px', tab: 'max-content', area: 'act' }
+        act:   { full: '246px', mid: '236px', tab: '192px', area: 'act' }
     };
     const LIST_DEFAULT = ['name', 'count', 'dep', 'ret', 'route', 'an', 'group', 'act'];
     function getListOrder() {
