@@ -240,10 +240,11 @@
       for (const r of table('NPC購買', ['名稱', 'NPC', '地區', 'X', 'Y', '地圖', '縮放', '價格'])) {
         const n = str(r['名稱']); if (!n) continue;
         const x = num(r['X']), y = num(r['Y']), sf = num(r['縮放']), price = num(r['價格']), map = str(r['地圖']);
-        if (x === null || y === null || !map || !sf) { warn(`NPC購買 第${r._row}列：「${n}」座標、地圖或縮放不完整`); continue; }
+        const home = str(r['區域']) === '住房';   // 可雇用在房屋內的 NPC：沒有固定座標
+        if (!home && (x === null || y === null || !map || !sf)) { warn(`NPC購買 第${r._row}列：「${n}」座標、地圖或縮放不完整`); continue; }
         const e = CRAFT_NPC[n] || (CRAFT_NPC[n] = { price: price || 0, shops: [] });
         if (price && !e.price) e.price = price;
-        e.shops.push({ npc: str(r['NPC']) || '', title: str(r['稱號']) || '', region: str(r['區域']) || '', zone: str(r['地區']) || '', sub: str(r['子地區']) || '', x, y, map, sf });
+        e.shops.push({ npc: str(r['NPC']) || '', title: str(r['稱號']) || '', region: str(r['區域']) || '', zone: str(r['地區']) || '', sub: str(r['子地區']) || '', x, y, map: map || '', sf: sf || 0 });
       }
     }
     // 可以用道具（工票、神典石、友好部族貨幣等）向 NPC 兌換的素材
@@ -252,9 +253,10 @@
       for (const r of table('道具兌換', ['名稱', '獲得數量', '兌換道具', '兌換數量', 'NPC', '地區', 'X', 'Y', '地圖', '縮放'])) {
         const n = str(r['名稱']); if (!n) continue;
         const x = num(r['X']), y = num(r['Y']), sf = num(r['縮放']), map = str(r['地圖']), cost = str(r['兌換道具']);
-        if (x === null || y === null || !map || !sf || !cost) { warn(`道具兌換 第${r._row}列：「${n}」兌換道具、座標、地圖或縮放不完整`); continue; }
+        const home = str(r['區域']) === '住房';
+        if (!cost || (!home && (x === null || y === null || !map || !sf))) { warn(`道具兌換 第${r._row}列：「${n}」兌換道具、座標、地圖或縮放不完整`); continue; }
         (CRAFT_EXCHANGE[n] || (CRAFT_EXCHANGE[n] = [])).push({ get: num(r['獲得數量']) || 1, cost, costN: num(r['兌換數量']) || 1, req: str(r['條件']) || '',
-          npc: str(r['NPC']) || '', title: str(r['稱號']) || '', region: str(r['區域']) || '', zone: str(r['地區']) || '', sub: str(r['子地區']) || '', x, y, map, sf });
+          npc: str(r['NPC']) || '', title: str(r['稱號']) || '', region: str(r['區域']) || '', zone: str(r['地區']) || '', sub: str(r['子地區']) || '', x, y, map: map || '', sf: sf || 0 });
       }
     }
 
