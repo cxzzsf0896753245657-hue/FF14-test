@@ -1304,8 +1304,32 @@ window.UI_ACTIONS = {
             #panelFleet.room-readonly #timerListHead, #panelFleet.room-readonly #timerList.list-mode .timer-card {
                 grid-template-columns: var(--lc-ro-mid); grid-template-areas: var(--la-ro-mid); }
         }
-        /* 窄畫面（手機）：兩行，點一下展開航線和操作 */
+        /* 平板寬度：維持一排，拿掉「出航」和「標籤」，欄距縮小 */
         @container fleet (max-width: 1209px) {
+            #timerListHead, #timerList.list-mode .timer-card {
+                grid-template-columns: var(--lc-tab, minmax(130px,1fr) minmax(84px,.4fr) minmax(82px,.4fr) minmax(200px,1.4fr) minmax(126px,.6fr) max-content);
+                grid-template-areas: var(--la-tab, "name count ret route an act");
+                column-gap: 8px; padding-left: 10px; padding-right: 10px;
+            }
+            #timerListHead > [data-col=dep], #timerList.list-mode .timer-footer > span:first-child { display: none; }
+            html[data-act-tab="last"] #timerListHead > [data-col=act], html[data-act-tab="last"] #timerList.list-mode .card-action-btns { justify-self: end; }
+            html[data-act-tab="mid"] #timerListHead > [data-col=act], html[data-act-tab="mid"] #timerList.list-mode .card-action-btns { justify-self: start; }
+            #panelFleet.room-readonly #timerListHead, #panelFleet.room-readonly #timerList.list-mode .timer-card {
+                grid-template-columns: var(--lc-ro-tab); grid-template-areas: var(--la-ro-tab); }
+            #timerList.list-mode .sub-route-line { gap: 8px; }
+            #timerList.list-mode .card-action-btns { gap: 2px; }
+            #timerList.list-mode .card-action-btns .card-icon-btn { padding: 4px 6px; }
+            #timerList.list-mode .timer-name { font-size: 14.5px; }
+            #timerList.list-mode .timer-name > span:first-child { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+        }
+        /* 平板偏窄：「再出發」移到航線下方，讓下次回港時間完整顯示 */
+        @container fleet (max-width: 1059px) {
+            #timerList.list-mode .sub-route-line { flex-wrap: wrap; row-gap: 5px; }
+            #timerList.list-mode .route-line-info { flex: 1 1 100%; }
+            #timerList.list-mode .sub-route-line .btn-redepart { padding: 3px 12px; }
+        }
+        /* 窄畫面（手機、直立平板）：兩行，點一下展開航線和操作 */
+        @container fleet (max-width: 879px) {
             #timerListHead.on { display: none; }
             #timerList.list-mode .timer-footer > span:first-child { display: none; }
             #timerList.list-mode { border-radius: 10px; }
@@ -1896,7 +1920,7 @@ window.UI_ACTIONS = {
         #timerList.list-mode .sub-an-line { grid-area: an; margin: 0 0 0 var(--col-ind); padding: 0; border: 0; background: none; min-width: 0; }
         #timerList.list-mode .an-mini-txt { display: none; }   /* 電腦版條列：欄位名稱已寫「自動導航」 */
         #timerList.list-mode .an-ctl { white-space: nowrap; }
-        @container fleet (max-width: 1209px) { #timerList.list-mode .sub-an-line { margin: 2px 0 0; } #timerList.list-mode .an-mini-txt { display: inline; } }
+        @container fleet (max-width: 879px) { #timerList.list-mode .sub-an-line { margin: 2px 0 0; } #timerList.list-mode .an-mini-txt { display: inline; } }
         #timerList.list-mode .route-auto { font-size: 11.5px; }
 
         .cfg-an { display: flex; flex-direction: column; gap: 10px; }
@@ -7521,14 +7545,14 @@ window.showConfirm = showConfirm;
     })();
     // ── 條列欄位順序（電腦版，可拖曳；只存在這台裝置）──
     const LIST_COLS = {
-        name:  { full: 'minmax(140px,1fr)', mid: 'minmax(130px,1fr)', area: 'name' },
-        count: { full: 'minmax(108px,.45fr)', mid: 'minmax(104px,.45fr)', area: 'count' },
+        name:  { full: 'minmax(140px,1fr)', mid: 'minmax(130px,1fr)', tab: 'minmax(130px,1fr)', area: 'name' },
+        count: { full: 'minmax(108px,.45fr)', mid: 'minmax(104px,.45fr)', tab: 'minmax(84px,.4fr)', area: 'count' },
         dep:   { full: 'minmax(102px,.45fr)', mid: 'minmax(100px,.45fr)', area: 'dep' },
-        ret:   { full: 'minmax(102px,.45fr)', mid: 'minmax(100px,.45fr)', area: 'ret' },
-        route: { full: 'minmax(280px,1.5fr)', mid: 'minmax(280px,1.5fr)', area: 'route' },
-        an:    { full: 'minmax(160px,.7fr)', mid: 'minmax(150px,.6fr)', area: 'an' },
+        ret:   { full: 'minmax(102px,.45fr)', mid: 'minmax(100px,.45fr)', tab: 'minmax(82px,.4fr)', area: 'ret' },
+        route: { full: 'minmax(280px,1.5fr)', mid: 'minmax(280px,1.5fr)', tab: 'minmax(200px,1.4fr)', area: 'route' },
+        an:    { full: 'minmax(160px,.7fr)', mid: 'minmax(150px,.6fr)', tab: 'minmax(126px,.6fr)', area: 'an' },
         group: { full: 'minmax(124px,.4fr)', mid: null, area: 'group' },
-        act:   { full: '246px', mid: '236px', area: 'act' }
+        act:   { full: '246px', mid: '236px', tab: 'max-content', area: 'act' }
     };
     const LIST_DEFAULT = ['name', 'count', 'dep', 'ret', 'route', 'an', 'group', 'act'];
     function getListOrder() {
@@ -7549,6 +7573,13 @@ window.showConfirm = showConfirm;
         st.setProperty('--la-full', '"' + o.map(k => LIST_COLS[k].area).join(' ') + '"');
         st.setProperty('--lc-mid', mid.map(k => LIST_COLS[k].mid).join(' '));
         st.setProperty('--la-mid', '"' + mid.map(k => LIST_COLS[k].area).join(' ') + '"');
+        const tab = o.filter(k => LIST_COLS[k].tab);
+        st.setProperty('--lc-tab', tab.map(k => LIST_COLS[k].tab).join(' '));
+        st.setProperty('--la-tab', '"' + tab.map(k => LIST_COLS[k].area).join(' ') + '"');
+        const roTab = tab.filter(k => k !== 'act');
+        st.setProperty('--lc-ro-tab', roTab.map(k => LIST_COLS[k].tab).join(' '));
+        st.setProperty('--la-ro-tab', '"' + roTab.map(k => LIST_COLS[k].area).join(' ') + '"');
+        document.documentElement.dataset.actTab = tab[tab.length - 1] === 'act' ? 'last' : 'mid';
         // 唯讀房間：沒有「操作」「標籤」「再出發」
         const ro = o.filter(k => k !== 'act' && k !== 'group'), C = LIST_COLS;
         st.setProperty('--lc-ro-full', ro.map(k => C[k].roFull || C[k].full).join(' '));
