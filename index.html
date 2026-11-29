@@ -3150,6 +3150,7 @@ window.UI_ACTIONS = {
         #craftNpcPop .cnp-loc { font-size: 12px; opacity: .85; }
         #craftNpcPop .cnp-loc b { margin-left: 8px; color: var(--accent-color); font-variant-numeric: tabular-nums; }
         #craftNpcPop .cnp-map { position: relative; width: 100%; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #c9b98f; }
+        #craftNpcPop .cnp-map-in { position: absolute; inset: 0; }
         #craftNpcPop .cnp-map img { width: 100%; height: 100%; display: block; }
         #craftNpcPop .cnp-pin { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #e63946; border: 2px solid #fff; box-shadow: 0 0 0 4px rgba(230,57,70,.35), 0 2px 6px rgba(0,0,0,.5); animation: cnpPulse 1.6s var(--ease-smooth-out) infinite; }
         @keyframes cnpPulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(230,57,70,.45), 0 2px 6px rgba(0,0,0,.5); } 50% { box-shadow: 0 0 0 9px rgba(230,57,70,0), 0 2px 6px rgba(0,0,0,.5); } }
@@ -9990,7 +9991,9 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
     function craftNpcMapHtml(sh) {
         const pct = v => Math.max(0, Math.min(100, (v - 1) * sh.sf / 100 / 41 * 100)).toFixed(2) + '%';
         const src = 'data/maps/npc/' + String(sh.map).replace('/', '_') + '.jpg';
-        return `<div class="cnp-map"><img src="${escAttr(src)}" alt="${escAttr(sh.zone)} 地圖" loading="lazy" decoding="async"><span class="cnp-pin" style="left:${pct(sh.x)};top:${pct(sh.y)}"></span></div>`;
+        // 室內地圖（例如公寓大廳）整張很空：放大到標記附近
+        const z = sh.sf >= 300 ? 2.5 : 1, px = pct(sh.x), py = pct(sh.y);
+        return `<div class="cnp-map"><div class="cnp-map-in" style="transform-origin:${px} ${py};transform:scale(${z})"><img src="${escAttr(src)}" alt="${escAttr(sh.zone)} 地圖" loading="lazy" decoding="async"><span class="cnp-pin" style="left:${px};top:${py};scale:${(1 / z).toFixed(3)}"></span></div></div>`;
     }
     function craftExOf(name) { return (SUB_DATA.CRAFT_EXCHANGE || {})[name] || null; }
     function craftNpcTagHtml(name, attrName, label) {
