@@ -3046,10 +3046,10 @@ window.UI_ACTIONS = {
         @container craftwrap (max-width: 1379px) {
             .craft-mat-cols.craft-mkt-on { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; min-width: 0 !important; }
         }
-        @container craftwrap (max-width: 1759px) {
+        @container craftwrap (max-width: 1479px) {
             .craft-mat-cols.craft-mkt-dc { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; min-width: 0 !important; }
         }
-        @container craftwrap (min-width: 641px) and (max-width: 1759px) {
+        @container craftwrap (min-width: 641px) and (max-width: 1479px) {
             .craft-mat-cols.craft-mkt-dc .craft-mat-col:nth-child(-n+2) { border-bottom: 1px solid var(--edit-border); }
             .craft-mat-cols.craft-mkt-dc .craft-mat-col:nth-child(2n) { border-right: none; }
             .craft-mat-cols-wrap .craft-mat-cols.craft-mkt-dc .craft-mat-col:first-child .craft-inv-name { width: auto; max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: inherit; }
@@ -9904,14 +9904,14 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         }).join('');
 
         const tableHead = `<thead><tr>
-            <th class="craft-inv-th-name"></th>${craftMktOn ? `<th class="craft-inv-th-pu">單價</th><th class="craft-inv-th-pt" title="缺少數量 × 單價">總價</th>` : ''}
+            <th class="craft-inv-th-name"></th>${craftMktOn ? `<th class="craft-inv-th-pu">單價</th><th class="craft-inv-th-pt" title="缺少數量 × 單價">總價</th>${craftMktWorld === '陸行鳥' ? `<th class="craft-inv-th-pw" title="${craftPriceBasis === 'ask' ? '目前上架最便宜的伺服器' : '各伺服器 7 天成交中位數最便宜的'}">最低</th>` : ''}` : ''}
             <th class="craft-inv-th-check" title="全部完成">✓</th>
             <th class="craft-inv-th-owned">數量</th>
             <th class="craft-inv-th-target">目標</th>
             <th class="craft-inv-th-short">缺少</th>
         </tr></thead>`;
         const tableHead4 = `<thead><tr>
-            <th class="craft-inv-th-name"></th>${craftMktOn ? `<th class="craft-inv-th-pu">單價</th><th class="craft-inv-th-pt" title="缺少數量 × 單價">總價</th>` : ''}
+            <th class="craft-inv-th-name"></th>${craftMktOn ? `<th class="craft-inv-th-pu">單價</th><th class="craft-inv-th-pt" title="缺少數量 × 單價">總價</th>${craftMktWorld === '陸行鳥' ? `<th class="craft-inv-th-pw" title="${craftPriceBasis === 'ask' ? '目前上架最便宜的伺服器' : '各伺服器 7 天成交中位數最便宜的'}">最低</th>` : ''}` : ''}
             <th class="craft-inv-th-check" title="全部完成">✓</th>
             <th class="craft-inv-th-owned">數量</th>
             <th class="craft-inv-th-short">缺少</th>
@@ -9937,7 +9937,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
                 <button class="craft-mob-tab" data-tab="2" data-on-click="a185">半成品</button>
                 <button class="craft-mob-tab" data-tab="3" data-on-click="a185">基礎素材</button>
             </div>
-            <div class="craft-mat-cols${craftMktOn ? ' craft-mkt-on' : ''}">
+            <div class="craft-mat-cols${craftMktOn ? ' craft-mkt-on' : ''}${craftMktOn && craftMktWorld === '陸行鳥' ? ' craft-mkt-dc' : ''}">
                 <div class="craft-mat-col mob-col-active" data-cost-col="col1">
                     <div class="craft-mat-col-header">配件<span class="craft-mat-col-cost"></span></div>
                     <div class="craft-mat-col-body">
@@ -10147,7 +10147,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         const id = craftItemId(name);
         const dc = craftMktWorld === '陸行鳥';
         const ab = w => SM_WORLD_ABBR[w] || w;
-        const cells = (u, t, na, title = '') => { const a = title ? ` title="${title}"` : ''; return `<td class="craft-inv-pu${na ? ' na' : ''}"${a}>${u}</td><td class="craft-inv-pt${na ? ' na' : ''}"${a}>${t}</td>`; };
+        const cells = (u, t, na, title = '', w = '') => { const a = title ? ` title="${title}"` : ''; return `<td class="craft-inv-pu${na ? ' na' : ''}"${a}>${u}</td><td class="craft-inv-pt${na ? ' na' : ''}"${a}>${t}</td>${dc ? `<td class="craft-inv-pw"${a}>${w}</td>` : ''}`; };
         if (!id) return cells('—', '', true, '沒有物品資料');
         if (craftTradeOf(name) !== 'market') return cells('不上市', '', true, '不能上市場板');
         const p = smPrice[craftMktWorld + '|' + id];
@@ -10159,8 +10159,9 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         const u = craftUnitOf(p);
         if (u == null) return craftPriceBasis === 'ask' ? cells('無上架', '', true, askT + '\n' + medT) : cells('無成交', '', true, medT + '\n' + askT);
         const title = (craftPriceBasis === 'ask' ? askT + '\n' + medT : medT + '\n' + askT) + (short ? `\n缺少 ${short} × ${u.toLocaleString()} ＝ ${(short * u).toLocaleString()} gil` : '');
-        const uHtml = craftPriceBasis === 'ask' && dc && p.ask ? `${u.toLocaleString()}<small class="pu-w">${escapeHtml(ab(p.ask.w))}</small>` : u.toLocaleString();
-        return cells(uHtml, short ? (short * u).toLocaleString() : '—', false, title);
+        const lowW = craftPriceBasis === 'ask' ? (p.ask && p.ask.w) : (p.low && p.low.w);
+        const lowT = craftPriceBasis === 'med' && p.low ? `\n成交中位數最便宜的伺服器：${p.low.w}（${p.low.med.toLocaleString()} gil，${p.low.n} 筆）` : '';
+        return cells(u.toLocaleString(), short ? (short * u).toLocaleString() : '—', false, title + lowT, lowW ? escapeHtml(ab(lowW)) : '');
     }
     // 把一列的兩個價格欄換成最新內容
     function craftSetRowPrice(r, short) {
