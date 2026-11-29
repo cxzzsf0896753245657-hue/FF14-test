@@ -9996,8 +9996,8 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
                 if (p.none || p.err) { miss++; return; }
                 sum += short * p.med;
             });
-            out.title = '缺少的數量 × 最近 7 天成交中位數；不能上市場或沒有成交的不算';
-            const html = wait ? '估價中…' : `缺少的部分約 ${sum.toLocaleString()} gil${miss ? `<small>（${miss} 項沒有價格）</small>` : ''}`;
+            out.title = '缺少的部分估價：缺少數量 × 最近 7 天成交中位數' + (miss ? `\n（${miss} 項沒有價格，未計入）` : '');
+            const html = wait ? '估價中…' : `${sum.toLocaleString()} gil`;
             if (out.innerHTML === html) return;
             const wasWait = out.classList.contains('mk-wait');
             out.innerHTML = html;
