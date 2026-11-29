@@ -4121,7 +4121,7 @@ window.icHtml = function (t) {
             <button type="button" class="drawer-close" id="drawerClose" aria-label="關閉面板" title="關閉（Esc）"><svg class="ic ic-x" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <div class="header-wrapper">
-            <h1><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器2.4.5 <span>阿緋@鳳凰</span></h1>
+            <h1><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器2.4.6 <span>阿緋@鳳凰</span></h1>
             <!-- 控制列 -->
             <div class="lp-controls">
                 <button type="button" class="lp-icon-btn u1" data-on-click="a11" title="使用說明" aria-label="使用說明"><svg class="ic ic-book-open" aria-hidden="true"><use href="#i-book-open"/></svg></button>
@@ -4314,6 +4314,22 @@ window.icHtml = function (t) {
             <button type="button" class="collapsible-btn" data-on-click="a36" aria-expanded="false" aria-controls="content4"><span>+</span> 開發日記</button>
             <div id="content4" class="content">
                 <div class="u38" style="color: var(--text-color);">
+                   <div class="u39" style="color: var(--accent-color);"><svg class="ic ic-calendar-days" aria-hidden="true"><use href="#i-calendar-days"/></svg> 2026/11/29　v2.4.6</div>
+                    <ul class="u40">
+                        <li>配件製作新增「市場估算價格」開關：顯示素材單價、缺少數量的總價，欄位標題顯示還差多少 gil</li>
+                        <li>配件製作：選繁中服時顯示最便宜的伺服器（排除異常低價）；伺服器選擇和海圖設定分開</li>
+                        <li>市場價格改為分批同時查詢並暫存，載入從約 5 秒縮短到約 1 秒，重新打開幾乎立刻顯示</li>
+                        <li>配件製作：標示可以向 NPC 購買或用道具兌換的素材，列出全部地點、區域、座標與地圖</li>
+                        <li>兌換來源包含軍票（含軍階條件）、工票、神典石、友好部族貨幣、阿爾基克薰衣草、虛無界風茄；住宅區與房屋內可雇用的商人也會列出</li>
+                        <li>船名旁新增編輯圖示：可設定是否顯示等級、配件，並寫備註</li>
+                        <li>自動導航「開圖」：開圖的來源地點等級不夠時，改走練級路線並提示需要的等級</li>
+                        <li>單艘再出發改用和群組再出發相同的確認畫面</li>
+                        <li>艦隊條列：平板橫向時維持一排顯示，標題與內容對齊</li>
+                        <li>船艇設定的等級旁加上上下箭頭</li>
+                        <li>參考 transitions.dev 調整整體轉場：視窗、分頁、提示訊息；價格欄位開關時高度與欄位平滑過渡、逐列出現</li>
+                        <li>修正：手機開海圖設定時頁面比螢幕寬、會左右晃動</li>
+                        <li>修正：推播開關在淺色配色下沒有顯示綠色</li>
+                    </ul>
                    <div class="u39" style="color: var(--accent-color);"><svg class="ic ic-calendar-days" aria-hidden="true"><use href="#i-calendar-days"/></svg> 2026/11/21　v2.4.5</div>
                     <ul class="u40">
                         <li>新增「海圖設定」分頁：在遊戲海圖上點海點開關，連線顯示解鎖順序</li>
@@ -4553,7 +4569,7 @@ window.icHtml = function (t) {
 
     <!-- ══ RIGHT PANEL ══ -->
     <div class="right-panel">
-        <div class="desk-brand" aria-hidden="true"><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器 <span>2.4.5・阿緋@鳳凰</span></div>
+        <div class="desk-brand" aria-hidden="true"><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器 <span>2.4.6・阿緋@鳳凰</span></div>
         <!-- 分頁切換列 -->
         <div class="rp-panel-tabs" id="rpPanelTabs" role="tablist" aria-label="主要功能">
             <button type="button" class="rp-panel-tab active" id="tabFleet" role="tab" aria-controls="panelFleet" aria-selected="true" data-on-click="a37"><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> 潛水艇艦隊 <span class="u43" id="fleetCount" style="background: rgba(var(--accent-rgb),0.2); color: var(--accent-color); border: 1px solid #555; border-radius: 6px; display: inline-block; min-width: 36px;">0 艘</span></button>
@@ -5803,29 +5819,36 @@ window.showConfirm = showConfirm;
     // ── 更新內容通知（每位使用者、每個瀏覽器只顯示一次）──
     // 之後要再通知：改 id 與 items，所有人就會再看到一次
     const UPDATE_NOTICE = {
-        id: '2.4.5',
-        title: '🆕 2.4.5 更新',
-        date: '2026/11/21',
+        id: '2.4.6',
+        title: '🆕 2.4.6 更新',
+        date: '2026/11/29',
         pages: [
-            { tab: '海圖設定', icon: 'map', title: '新增「海圖設定」分頁',
-              lead: '上方分頁「潛水艇艦隊」旁邊（手機在底部「海圖」）',
-              items: ['在遊戲海圖上直接點海點開關，連線顯示解鎖順序',
-                      '右側列出這張海圖撈得到的物品：遊戲分類、能不能交易、獲得機率',
-                      '選「指定船」就知道等級、探索性能夠不夠撈',
-                      '顯示繁中服近 7 天市場估算價格，可依價格排序'] },
-            { tab: '通知', icon: 'bell', title: '通知與音效合併',
-              lead: '左側工具列 →「通知」',
-              items: ['推播、音效各自一個開關，關掉音效就不會響',
-                      '回港音效增加到 10 種',
-                      '看共同艦隊時，自己的船回港一樣會提醒'] },
+            { tab: '材料價格', icon: 'coins', title: '配件製作：市場估算價格',
+              lead: '配件製作 → 素材清單上方「市場估算價格」開關',
+              items: ['顯示每種素材的單價，以及缺少數量的總價',
+                      '每一欄標題直接顯示還差多少 gil',
+                      '選「繁中服」會多一欄最便宜的伺服器',
+                      '伺服器選擇和海圖設定分開，價格會暫存，第二次打開幾乎立刻顯示'] },
+            { tab: 'NPC／兌換', icon: 'map-pin', title: '標示可以向 NPC 購買或兌換的素材',
+              lead: '素材名稱旁的「NPC」「兌換」標籤，點一下看位置',
+              items: ['列出全部賣家：主城、住宅區、田園郡、房屋內可雇用的商人',
+                      '可兌換：軍票（含軍階）、工票、神典石、友好部族貨幣、阿爾基克薰衣草等',
+                      '顯示 NPC 售價、兌換比例、區域與座標，附地圖標出位置',
+                      'NPC 售價比市場便宜時會特別標示'] },
+            { tab: '艦隊', icon: 'sub', title: '艦隊與自動導航',
+              lead: '潛水艇艦隊分頁',
+              items: ['船名旁的鉛筆圖示：可設定是否顯示等級、配件，也能寫備註',
+                      '自動導航「開圖」：等級不夠時先走練級路線，等級到了自動改回開圖',
+                      '單艘再出發改成和群組再出發相同的確認畫面',
+                      '平板橫向看條列時，每艘船維持一排顯示'] },
             { tab: '其他', icon: 'sparkles', title: '其他改進',
               lead: '完整內容請看左側「日記」。',
-              items: ['艦隊條列在等級後面顯示配件（例如 4改2改5改4改）',
-                      '截圖辨識引擎改成第一次用才下載，打開網頁更快',
-                      '淺色配色下看不清楚的文字已修正',
-                      '修正：配件規劃選「不套用」沒有還原配件、左側海圖和海圖設定不同步'] }
+              items: ['船艇設定的等級旁加上上下箭頭，可以直接調整',
+                      '整體轉場動畫更順，價格欄位開關會平滑展開與收合',
+                      '修正：手機開海圖設定時畫面會左右晃動'] }
         ]
     };
+
 
     let _unPage = 0;
     function renderUpdateNotice() {
