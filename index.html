@@ -11115,6 +11115,12 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         const best = ranked.sort((a, b) => a.need - b.need)[0];
         return { id, name, ok: false, reason: 'explore', needRank: 0, needExplore: best.need, msg: `探索性能不足：要 ${best.need}，目前 ${explore}（${secShort(best.sec)}）` };
     }
+    // 開圖需要的最低等級（來源地點裡等級最低的）
+    function autoChartNeedLv(chart) {
+        const ids = [...new Set([...(chart.blocked || []), ...[...(chart.next || new Map()).values()].flat()])];
+        const lvs = ids.map(id => (SECTOR_MAP.get(id) || [])[5]).filter(v => v > 0);
+        return lvs.length ? Math.min(...lvs) : 0;
+    }
     function autoNavWhyText(res, an) {
         const w = res && res.why;
         if (w === 'nomap') return '這個群組還沒設定海圖進度，請先到「海圖」勾選已開的地點';
@@ -11159,16 +11165,26 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             return Promise.resolve({ key: inp.key, res: { best: { mapId: 1, secIds: g.secIds, exp: g.calc.exp, timeMins: g.calc.timeMins, range: g.calc.range }, gold: g } });
         }
         const o = { mode: an.mode, depart, inc: [...rpHours.inc], exc: [...rpHours.exc] };
+        const allowed = ns.empty ? null : SUB_SECTORS.filter(s => ns.on(s[1], s[2])).map(s => s[1] + '|' + s[2]);
+        const shipArg = { spd: stats.speed, rng: stats.range, explore: stats.explore };
         let chart = null;
         if (an.mode === 'chart') {
             chart = autoChartPlan(inp.group, lv, an.mapId || 0, an.goal, { alsoOpen: !!an.alsoOpen });
             o.fill = !!an.alsoExp;
+            // 開圖的來源地點等級不夠：先走練級路線，等級到了再開圖
+            if (chart.why === 'rank') {
+                const need = autoChartNeedLv(chart);
+                return SubRouteWorker.runAuto([lv, shipArg, allowed, { mode: 'exp', depart, inc: o.inc, exc: o.exc }]).then(res => {
+                    res.chart = chart;
+                    if (res.best) res.levelFirst = { needLv: need, lv };
+                    else res.why = 'rank';
+                    return { key: inp.key, res };
+                });
+            }
             if (chart.why) return Promise.resolve({ key: inp.key, res: { best: null, why: chart.why, chart } });
             o.weights = chart.weights;
         }
         if (an.mode === 'loot') o.targets = (an.items || []).slice();
-        const allowed = ns.empty ? null : SUB_SECTORS.filter(s => ns.on(s[1], s[2])).map(s => s[1] + '|' + s[2]);
-        const shipArg = { spd: stats.speed, rng: stats.range, explore: stats.explore };
         // 開圖：回港時段只是偏好。守時段會撞不到要開的點時，改走撞得到的路線，並提醒回港時間
         if (an.mode === 'chart' && (o.inc.length || o.exc.length)) {
             return Promise.all([SubRouteWorker.runAuto([lv, shipArg, allowed, o]), SubRouteWorker.runAuto([lv, shipArg, allowed, { ...o, inc: [], exc: [] }])])
@@ -11245,7 +11261,10 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             if (sv && sv.need3 && sv.explore < sv.need3) out.push(pill(`上等沉船 探索差 ${sv.need3 - sv.explore}`, `每站都拿得到上等沉船需要探索 ${sv.need3}，目前 ${sv.explore}`, 'warn'));
             res.gold.rows.filter(r => !r.block && !r.ok && r.k !== '探索').forEach(r => out.push(pill(`${r.k}差 ${r.need - r.have}`, goldGapText(r) + '（建議值）', 'warn')));
         }
-        if (an.mode === 'chart' && res.chart) {
+        if (an.mode === 'chart' && res.levelFirst) {
+            const nl = res.levelFirst.needLv;
+            out.push(pill(`${IC('trending-up')} 先練等${nl ? `（開圖要 ${nl} 級）` : ''}`, `要開的地點需要 ${nl || '更高'} 級，目前 ${res.levelFirst.lv} 級。這趟先走經驗最多的練級路線，等級到了會自動改回開圖`, 'warn'));
+        } else if (an.mode === 'chart' && res.chart) {
             const vis = new Set(b.secIds);
             const hit = [...res.chart.next].filter(([, srcs]) => srcs.some(s => vis.has(s))).map(([id]) => res.chart.dest ? secShort(id) : (SECTOR_MAP.get(id) || [])[2]);
             if (res.hourOff != null) out.push(pill(`${warnIc} 回港時段外`, `守回港時段的話撞不到要開的點，這趟改走撞得到的路線，回港約 ${res.hourOff} 點`, 'warn'));
@@ -11296,7 +11315,8 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             if (miss.length) out.push('建議：' + miss.map(goldGapText).join('、'));
             if (res.gold.hourOff != null) out.push(`⚠️ 固定航線：回港 ${res.gold.hourOff} 點不在設定的回港時段`);
         }
-        if (an.mode === 'chart' && res.chart) {
+        if (an.mode === 'chart' && res.levelFirst) out.push(`開圖的來源地點需要 ${res.levelFirst.needLv || '更高'} 級（目前 ${res.levelFirst.lv} 級），這趟先走練級路線`);
+        else if (an.mode === 'chart' && res.chart) {
             const vis = new Set(res.best.secIds);
             const hit = [...res.chart.next].filter(([id, srcs]) => srcs.some(s => vis.has(s))).map(([id]) => secShort(id));
             if (hit.length) out.push(`有機會開出：${hit.join('、')}`);
@@ -11541,7 +11561,8 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
                 let extra = '';
                 if (an.mode === 'loot' && an.items.length) extra = `・目標 ${(b.covered || []).length}/${an.items.length}`;
                 if (an.mode === 'gold' && res.gold && res.gold.hourOff != null) extra = `・⚠️ 回港 ${res.gold.hourOff} 點不在設定時段（固定航線無法調整）`;
-                if (an.mode === 'chart' && res.chart) {
+                if (an.mode === 'chart' && res.levelFirst) extra = `・📈 開圖要 ${res.levelFirst.needLv || '更高'} 級，先走練級路線`;
+                else if (an.mode === 'chart' && res.chart) {
                     const vis = new Set(b.secIds);
                     const hit = [...res.chart.next].filter(([, srcs]) => srcs.some(s => vis.has(s))).map(([id]) => secShort(id));
                     extra = hit.length ? `・有機會開出 ${hit.join('、')}` : '・⚠️ 這趟撞不到要開的點';
