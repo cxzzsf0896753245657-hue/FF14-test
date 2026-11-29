@@ -268,6 +268,11 @@ window.UI_ACTIONS = {
     a199: function (event) { numSpinnerStep('cfg-level',-1,1,145) },
     a200: function (event) { craftToggleMkt() },
     a201: function (event) { craftSetMktWorld(this.value) },
+    a202: function (event) { event.stopPropagation(); openNameEdit(this) },
+    a203: function (event) { nameEditSetFlag(this) },
+    a204: function (event) { nameEditSetNote(this) },
+    a205: function (event) { nameEditApplyAll() },
+    a206: function (event) { if (_nameNoteSave) { clearTimeout(_nameNoteSave); _nameNoteSave = null; saveActiveTimers(); } closeNameEdit() },
     a67: function (event) { gpApplyPreset(this.value); gpShowPresetHint(this.value); gpMyCloseForm(); gpMyRefreshBtns() },
     a68: function (event) { gpShowPresetHint(this.value) },
     a69: function (event) { gpOnCategoryChange() },
@@ -995,6 +1000,24 @@ window.UI_ACTIONS = {
         .timer-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: bold; }
         .timer-name { color: var(--hl-name); font-size: 16px; }
         .timer-level { color: var(--hl-level); font-size: 13px; margin-left: 5px; }
+        .timer-card.hide-lv .timer-level, .timer-card.hide-parts .list-parts-in { display: none !important; }
+        .name-edit-btn { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 22px; height: 22px; margin-left: 4px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; opacity: .35; cursor: pointer; transition: opacity var(--duration-quick) var(--ease-smooth-out), background-color var(--duration-quick) var(--ease-smooth-out); }
+        .name-edit-btn .ic { width: 13px; height: 13px; }
+        .timer-card:hover .name-edit-btn, .name-edit-btn:focus-visible, .name-edit-btn[aria-expanded="true"] { opacity: .85; }
+        .name-edit-btn:hover { opacity: 1; background: rgba(var(--accent-rgb), .15); }
+        @media (hover: none) { .name-edit-btn { opacity: .6; } }
+        #panelFleet.room-readonly .name-edit-btn { display: none; }
+        .timer-note { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; line-height: 1.35; color: color-mix(in srgb, var(--text-color) 62%, transparent); white-space: normal; overflow-wrap: anywhere; }
+        .timer-note[hidden] { display: none; }
+        #nameEditPop { position: fixed; z-index: 10002; width: 250px; box-sizing: border-box; padding: 12px; border-radius: 12px; background: var(--card-color); border: 1px solid var(--edit-border); box-shadow: 0 12px 32px rgba(0,0,0,.4); display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--text-color); animation: popIn var(--duration-fast) var(--ease-smooth-out); }
+        #nameEditPop .nep-title { font-weight: 700; color: var(--hl-name); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #nameEditPop .nep-row { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        #nameEditPop .nep-row input { width: 16px; height: 16px; accent-color: var(--accent-color); margin: 0; }
+        #nameEditPop .nep-lbl { margin-top: 2px; font-size: 12px; opacity: .7; }
+        #nameEditPop textarea { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; font-size: 13px; min-height: 48px; }
+        #nameEditPop .nep-acts { display: flex; gap: 6px; justify-content: space-between; align-items: center; }
+        #nameEditPop .nep-all { background: transparent; border: 0; padding: 4px 0; color: var(--accent-color); font-size: 12px; cursor: pointer; }
+        #nameEditPop .nep-done { background: var(--accent-color); color: #fff; border: 0; border-radius: 8px; padding: 6px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
         .timer-countdown { color: var(--hl-count); font-family: monospace; font-size: 16px; }
         .progress-bar-bg { background-color: #333; height: 7px; border-radius: 6px; overflow: hidden; margin-bottom: 5px; }
         .progress-bar { background: linear-gradient(90deg, var(--accent-color), var(--accent-2)); height: 100%; width: 100%; transition: width 1s linear; }
@@ -7417,7 +7440,7 @@ window.showConfirm = showConfirm;
         const hasAnyPart = PART_KEYS.some(k => parts[k]);
         const hasLevel = !!LEVEL_STAT_TABLE[String(parseInt(t.level, 10))];
         const lines = [];
-        if (partStr) lines.push(`配件：${partStr}`);
+        if (partStr && t.showParts !== false) lines.push(`配件：${partStr}`);
         if (hasAnyPart || hasLevel) {
             const stats = computeStats(t.level, parts);
             const statPairs = STAT_KEYS.map(k => `${STAT_LABELS[k]}${stats[k]}`);
@@ -7439,13 +7462,82 @@ window.showConfirm = showConfirm;
         const code = PART_KEYS.some(k => parts[k]) ? PART_KEYS.map(k => parts[k] || '-').join('') : '';
         const lpi = document.getElementById(`lpartsin-${id}`);
         if (lpi) { lpi.textContent = code; lpi.title = code ? `配件：${code}（船體・船尾・船首・艦橋）` : ''; }
+        applyNameDisplay(t);
     }
+    // 船名旁的顯示設定：等級、配件、備註（每艘船各自設定）
+    function applyNameDisplay(t) {
+        const card = document.getElementById(`card-${t.id}`);
+        if (!card) return;
+        card.classList.toggle('hide-lv', t.showLevel === false);
+        card.classList.toggle('hide-parts', t.showParts === false);
+        const n = document.getElementById(`note-${t.id}`);
+        if (n) { const v = String(t.note || '').trim(); n.textContent = v; n.hidden = !v; n.title = v; }
+    }
+    let _nameEditId = null;
+    function closeNameEdit() {
+        const pop = document.getElementById('nameEditPop');
+        if (pop) pop.remove();
+        document.querySelectorAll('.name-edit-btn[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+        _nameEditId = null;
+    }
+    function openNameEdit(btn) {
+        const id = btn.dataset.tid;
+        if (_nameEditId === id) { closeNameEdit(); return; }
+        closeNameEdit();
+        const t = getActiveTimers().find(x => x.id === id);
+        if (!t) return;
+        _nameEditId = id;
+        const pop = document.createElement('div');
+        pop.id = 'nameEditPop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '顯示設定與備註');
+        pop.innerHTML = `<div class="nep-title">${escapeHtml(String(t.name || ''))}</div>
+            <label class="nep-row"><input type="checkbox" data-k="showLevel" data-on-change="a203"${t.showLevel === false ? '' : ' checked'}> 顯示等級</label>
+            <label class="nep-row"><input type="checkbox" data-k="showParts" data-on-change="a203"${t.showParts === false ? '' : ' checked'}> 顯示配件</label>
+            <label class="nep-lbl" for="nepNote">備註</label>
+            <textarea id="nepNote" class="edit-input" rows="2" maxlength="60" placeholder="例如：主力撈金、等 3 號回來再換配件" data-on-input="a204">${escapeHtml(String(t.note || ''))}</textarea>
+            <div class="nep-acts"><button type="button" class="nep-all" data-on-click="a205" title="把「顯示等級／顯示配件」的設定套用到目前清單的每一艘船（備註不會複製）">顯示設定套用到全部船</button><button type="button" class="nep-done" data-on-click="a206">完成</button></div>`;
+        document.body.appendChild(pop);
+        btn.setAttribute('aria-expanded', 'true');
+        const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+        let left = Math.min(Math.max(8, r.left - 12), innerWidth - w - 8);
+        let top = r.bottom + 6; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 6);
+        pop.style.left = left + 'px'; pop.style.top = top + 'px';
+    }
+    function nameEditTimer() { return _nameEditId ? getActiveTimers().find(x => x.id === _nameEditId) : null; }
+    function nameEditSetFlag(el) {
+        const t = nameEditTimer(); if (!t) return;
+        if (el.checked) delete t[el.dataset.k]; else t[el.dataset.k] = false;
+        saveActiveTimers(); updateConfigSummary(t.id);
+    }
+    let _nameNoteSave = null;
+    function nameEditSetNote(el) {
+        const t = nameEditTimer(); if (!t) return;
+        const v = el.value.slice(0, 60);
+        if (v.trim()) t.note = v; else delete t.note;
+        applyNameDisplay(t);
+        clearTimeout(_nameNoteSave); _nameNoteSave = setTimeout(saveActiveTimers, 400);
+    }
+    function nameEditApplyAll() {
+        const t = nameEditTimer(); if (!t) return;
+        getActiveTimers().forEach(x => {
+            ['showLevel', 'showParts'].forEach(k => { if (t[k] === false) x[k] = false; else delete x[k]; });
+            updateConfigSummary(x.id);
+        });
+        saveActiveTimers();
+        if (typeof showToast === 'function') showToast('已套用到全部船');
+    }
+    document.addEventListener('pointerdown', e => {
+        if (!_nameEditId) return;
+        if (e.target.closest('#nameEditPop, .name-edit-btn')) return;
+        clearTimeout(_nameNoteSave); if (_nameNoteSave) saveActiveTimers(); _nameNoteSave = null;
+        closeNameEdit();
+    }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && _nameEditId) closeNameEdit(); });
     
     function createTimerCard(timer) { 
         const card = document.createElement('div'); 
         card.className = 'timer-card'; 
         card.id = `card-${timer.id}`; 
-        card.innerHTML = `<div class="timer-header" id="header-${timer.id}"><span class="timer-name"><span id="name-${timer.id}">${escapeHtml(String(timer.name||''))}</span> <span class="timer-level" id="level-${timer.id}">${timer.level ? `[${escapeHtml(String(timer.level))}]` : ''}</span><span class="list-parts-in" id="lpartsin-${timer.id}"></span></span><span class="timer-countdown" id="count-${timer.id}">計算中...</span></div><div class="progress-bar-bg" id="bg-${timer.id}"><div class="progress-bar" id="bar-${timer.id}" style="width: 100%"></div></div><div class="timer-footer"><span>出航：<span class="time-highlight">${formatDateTime(timer.startTime)}</span></span><span>回港：<span class="time-highlight target">${formatDateTime(timer.endTime)}</span></span></div><div class="sub-config-summary" id="config-summary-${timer.id}"></div><div class="sub-route-line" id="route-line-${timer.id}"></div><div class="sub-an-line" id="an-line-${timer.id}"></div><div class="delete-btn-wrapper"><select class="card-group-select" id="group-select-${timer.id}" data-tid="${timer.id}" data-on-change="a164">${groupSelectOptionsHtml(timer.group || DEFAULT_GROUP)}</select><div class="card-action-btns"><button class="card-icon-btn btn-route" data-tid="${timer.id}" data-on-click="a165">路線規劃</button><button class="card-icon-btn btn-config" data-tid="${timer.id}" data-on-click="a166">船艇設定</button><button class="card-icon-btn btn-delete" data-tid="${timer.id}" data-on-click="a167" aria-label="刪除 ${escapeHtml(String(timer.name||''))}"><span aria-hidden="true"><svg class="ic ic-trash-2" aria-hidden="true"><use href="#i-trash-2"/></svg></span> 刪除</button></div></div>`; 
+        card.innerHTML = `<div class="timer-header" id="header-${timer.id}"><span class="timer-name"><span id="name-${timer.id}">${escapeHtml(String(timer.name||''))}</span> <span class="timer-level" id="level-${timer.id}">${timer.level ? `[${escapeHtml(String(timer.level))}]` : ''}</span><span class="list-parts-in" id="lpartsin-${timer.id}"></span><button type="button" class="name-edit-btn" data-tid="${timer.id}" data-on-click="a202" title="顯示設定與備註" aria-label="${escapeHtml(String(timer.name||''))} 的顯示設定與備註">${IC('pencil')}</button><span class="timer-note" id="note-${timer.id}"></span></span><span class="timer-countdown" id="count-${timer.id}">計算中...</span></div><div class="progress-bar-bg" id="bg-${timer.id}"><div class="progress-bar" id="bar-${timer.id}" style="width: 100%"></div></div><div class="timer-footer"><span>出航：<span class="time-highlight">${formatDateTime(timer.startTime)}</span></span><span>回港：<span class="time-highlight target">${formatDateTime(timer.endTime)}</span></span></div><div class="sub-config-summary" id="config-summary-${timer.id}"></div><div class="sub-route-line" id="route-line-${timer.id}"></div><div class="sub-an-line" id="an-line-${timer.id}"></div><div class="delete-btn-wrapper"><select class="card-group-select" id="group-select-${timer.id}" data-tid="${timer.id}" data-on-change="a164">${groupSelectOptionsHtml(timer.group || DEFAULT_GROUP)}</select><div class="card-action-btns"><button class="card-icon-btn btn-route" data-tid="${timer.id}" data-on-click="a165">路線規劃</button><button class="card-icon-btn btn-config" data-tid="${timer.id}" data-on-click="a166">船艇設定</button><button class="card-icon-btn btn-delete" data-tid="${timer.id}" data-on-click="a167" aria-label="刪除 ${escapeHtml(String(timer.name||''))}"><span aria-hidden="true"><svg class="ic ic-trash-2" aria-hidden="true"><use href="#i-trash-2"/></svg></span> 刪除</button></div></div>`; 
         // 先停掉這艘船舊卡片的倒數，避免舊計時器把舊卡片又塞回清單（造成重複卡片）
         _timerIntervals.delete(timer.id);
         timerList.appendChild(card); 
