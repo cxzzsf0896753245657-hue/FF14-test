@@ -3008,8 +3008,6 @@ window.UI_ACTIONS = {
         @keyframes mktWait { 0%, 100% { opacity: .3; } 50% { opacity: .9; } }
         .mk-in { animation: mktIn var(--duration-very-slow) var(--ease-smooth-out) both; }
         /* 配件製作：市場價格開關時，表格平滑變形 */
-        @keyframes mktOut { to { opacity: 0; } }
-        .mk-out { animation: mktOut var(--duration-medium) var(--ease-smooth-out) both; pointer-events: none; }
         .craft-inv-pt.mk-in, .craft-inv-pw.mk-in { animation-delay: var(--duration-stagger); }
         .sm-pr.ld, .mk-wait { animation: mktWait 1.1s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .mk-in, .sm-pr.ld, .mk-wait { animation: none; } }
@@ -3022,13 +3020,7 @@ window.UI_ACTIONS = {
         .craft-inv-pu.na, .craft-inv-pt.na, body.light-mode .craft-inv-pu.na, body.light-mode .craft-inv-pt.na { color: #888; font-weight: 500; font-size: 11.5px; }
         .craft-inv-pw { white-space: nowrap; font-size: 11.5px; color: #999; padding-left: 5px !important; padding-right: 0 !important; }
         body.light-mode .craft-inv-pw { color: #666; }
-        .craft-inv-pw b { font-weight: 600; color: #d9b65e; margin-right: 2px; }
-        body.light-mode .craft-inv-pw b { color: #8a5a00; }
-        .craft-inv-pu .pu-w { margin-left: 3px; font-size: 10.5px; font-weight: 500; color: #999; }
-        body.light-mode .craft-inv-pu .pu-w { color: #666; }
-        @container (max-width: 380px) { .craft-inv-pu .pu-w { display: none; } }
         .craft-mkt-on .craft-mat-col:first-child .craft-inv-name { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.25; }   /* 欄位太窄：伺服器名稱只放在提示裡 */
-        @container (max-width: 420px) { .craft-inv-pw .pw-w { display: none; } .craft-inv-pw { padding-left: 2px !important; } }
         .craft-inv-th-pw { text-align: left !important; font-size: 11px !important; padding-left: 6px !important; }
         /* 繁中服多一欄「最低」：名稱太長時換行（價格仍在同一列），欄距縮小 */
         .craft-mat-cols.craft-mkt-dc .craft-inv-name { white-space: normal; line-height: 1.25; word-break: keep-all; }
@@ -3651,12 +3643,6 @@ window.UI_ACTIONS = {
 
             /* 固定贊助/回報按鈕：手機版改放進頂部標題列（見 #mobileHeader 的 .mob-link-btn），避免遮住標題列圖示 */
             #sponsorBtn, #reportBtn { display: none !important; }
-            #manualBtn {
-                padding: 5px 10px;
-                font-size: 11px;
-                border-radius: 14px;
-                top: 8px;
-            }
             #mobileHeader h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
             #mobileHeader .mob-header-right { flex-shrink: 0; gap: 6px; }
             #mobileHeader .mob-link-btn { text-decoration: none; }
@@ -8462,6 +8448,7 @@ window.showConfirm = showConfirm;
     const smPriceLoading = new Set();
     // 價格存在本機 1 小時：重新整理、切換分頁都不用再等；超過 1 小時先顯示舊價格，同時在背景更新
     const MKT_CACHE_KEY = 'sub_mkt_cache2', MKT_FRESH = 3600e3, MKT_KEEP = 24 * 3600e3;
+    try { localStorage.removeItem('sub_mkt_cache'); } catch (e) {}   // 舊版快取
     const smPriceAt = {};   // 同上的 key → 取得時間
     try {
         const c = JSON.parse(localStorage.getItem(MKT_CACHE_KEY) || '{}'), now = Date.now();
