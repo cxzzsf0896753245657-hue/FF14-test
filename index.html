@@ -1530,6 +1530,24 @@ window.UI_ACTIONS = {
         .sm-tr.trade { color: #e0b15a; background: rgba(224,168,74,.14); }
         .sm-tr.no { color: #ef8a8a; background: rgba(239,83,80,.14); }
         body.light-mode .sm-tr.market { color: #2e7d32; } body.light-mode .sm-tr.trade { color: #a06a00; } body.light-mode .sm-tr.no { color: #c62828; }
+        .sm-ship-panel { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--text-color) 5%, transparent); border: 1px solid var(--edit-border); font-size: 12px; animation: popIn var(--duration-fast) var(--ease-smooth-out); }
+        .sm-ship-panel label { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+        .sm-ship-panel label > span:first-child { opacity: .7; }
+        .sm-ship-panel select { padding: 3px 6px; font-size: 12.5px; }
+        .sm-sp-lvbox { display: inline-flex; align-items: stretch; border: 1px solid var(--edit-border); border-radius: 7px; overflow: hidden; background: var(--edit-bg); }
+        .sm-sp-lvbox input { width: 42px; border: 0; background: transparent; color: inherit; text-align: center; font: inherit; font-size: 13px; font-weight: 700; padding: 3px 0; }
+        .sm-sp-lvbox button { border: 0; background: transparent; color: inherit; width: 24px; cursor: pointer; font-size: 14px; opacity: .75; }
+        .sm-sp-lvbox button:hover { opacity: 1; background: rgba(var(--accent-rgb), .15); }
+        .sm-sp-parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: 1 1 260px; min-width: 0; }
+        .sm-ship-panel .sm-sp-parts label { flex-direction: column; align-items: stretch; gap: 2px; }
+        .sm-sp-parts label > span:first-child { font-size: 11px; }
+        .sm-sp-parts select { width: 100%; min-width: 0; }
+        .sm-sp-lv { align-self: flex-end; }
+        .sm-sp-stats { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; align-items: center; }
+        .sm-sp-stats span { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px 8px; border-radius: 6px; background: rgba(var(--accent-rgb), .12); }
+        .sm-sp-stats i { font-style: normal; opacity: .7; font-size: 11px; }
+        .sm-sp-stats b { color: var(--accent-color); font-variant-numeric: tabular-nums; }
+        .sm-sp-stats .sm-sp-code { background: none; padding: 0 2px; margin-left: auto; font-size: 11.5px; opacity: .6; }
         .sm-mkt { flex-basis: 100%; display: flex; flex-wrap: wrap; min-width: 0; align-items: center; gap: 6px 8px; margin-top: 6px; font-size: 12px; color: #999; }
         .sm-mkt select { background: var(--card-color); color: var(--text-color); border: 1px solid rgba(255,255,255,0.15); border-radius: 7px; padding: 3px 6px; font: inherit; font-size: 12px; }
         body.light-mode .sm-mkt select { border-color: rgba(0,0,0,0.15); }
@@ -8677,9 +8695,11 @@ window.showConfirm = showConfirm;
         const catsEl = document.getElementById('smCats');
         catsEl.innerHTML = cats.map(c => `<button type="button" class="map-group-tab${c === smCat ? ' active' : ''}" data-c="${c}">${c === 'all' ? '全部' : SM_CAT_LABEL[c]}<small class="sm-cnt">${cnt[c][0]}/${cnt[c][1]}</small></button>`).join('')
             + `<label class="sm-only"><input type="checkbox" id="smOnlyAvail"${smOnlyAvail ? ' checked' : ''}> 只看撈得到的</label>`
-            + `<div class="sm-mkt"><span>市場估算價格（7 天）</span><select id="smMktWorld" aria-label="市場伺服器">${SM_MKT_WORLDS.map(w => `<option value="${w}"${w === smMktWorld ? ' selected' : ''}>${w === '陸行鳥' ? '繁中服' : w}</option>`).join('')}</select><span class="sm-ship"><span>指定船</span><select id="smShipSel" aria-label="指定船：用這艘船判斷撈不撈得到"><option value="">不指定（只看海點有沒有開）</option>${(() => { const gs = {}; shipList.forEach(t => { const g = t.group || DEFAULT_GROUP; (gs[g] = gs[g] || []).push(t); }); return Object.entries(gs).map(([g, ts]) => `<optgroup label="${escapeHtml(g)}">${ts.map(t => `<option value="${t.id}"${t.id === smShipId ? ' selected' : ''}>${escapeHtml(String(t.name || ''))}${t.level ? ` Lv${escapeHtml(String(t.level))}` : ''}</option>`).join('')}</optgroup>`).join(''); })()}</select></span><button type="button" class="sm-sortbtn${smSort === 'price' ? ' on' : ''}" id="smSortBtn" title="依價格高到低排序">依價格排序</button></div>`;
+            + `<div class="sm-mkt"><span>市場估算價格（7 天）</span><select id="smMktWorld" aria-label="市場伺服器">${SM_MKT_WORLDS.map(w => `<option value="${w}"${w === smMktWorld ? ' selected' : ''}>${w === '陸行鳥' ? '繁中服' : w}</option>`).join('')}</select><span class="sm-ship"><span>指定船</span><select id="smShipSel" aria-label="指定船：用這艘船判斷撈不撈得到"><option value="">不指定（只看海點有沒有開）</option>${(() => { const gs = {}; shipList.forEach(t => { const g = t.group || DEFAULT_GROUP; (gs[g] = gs[g] || []).push(t); }); return Object.entries(gs).map(([g, ts]) => `<optgroup label="${escapeHtml(g)}">${ts.map(t => `<option value="${t.id}"${t.id === smShipId ? ' selected' : ''}>${escapeHtml(String(t.name || ''))}${t.level ? ` Lv${escapeHtml(String(t.level))}` : ''}</option>`).join('')}</optgroup>`).join(''); })()}</select></span><button type="button" class="sm-sortbtn${smSort === 'price' ? ' on' : ''}" id="smSortBtn" title="依價格高到低排序">依價格排序</button></div>`
+            + (ship ? smShipPanelHtml(ship, shipStats) : '');
         catsEl.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { smCat = b.dataset.c; renderSeaMap(); });
         document.getElementById('smOnlyAvail').onchange = e => { smOnlyAvail = e.target.checked; renderSeaMap(); };
+        if (ship) smShipPanelBind(ship);
         document.getElementById('smShipSel').onchange = e => { smShipId = e.target.value; try { localStorage.setItem('sub_sm_ship', smShipId); } catch (er) {} renderSeaMap(); };
         document.getElementById('smMktWorld').onchange = e => { smMktWorld = e.target.value; try { localStorage.setItem(SM_MKT_KEY, smMktWorld); } catch (er) {} renderSeaMap(); };
         document.getElementById('smSortBtn').onclick = () => { smSort = smSort === 'price' ? 'name' : 'price'; renderSeaMap(); };
@@ -9988,6 +10008,47 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
 
     var _craftCollapsed = (() => { try { return new Set(JSON.parse(localStorage.getItem('sub_craft_collapsed') || '[]')); } catch (e) { return new Set(); } })();
     var _craftMobIdx = 0;
+    // ── 海圖設定：指定船的等級、配件、性能（可以直接修改） ──
+    function smShipPanelHtml(t, st) {
+        const parts = t.parts || createEmptyParts();
+        const opts = key => PART_GRADES.map(g => `<option value="${g.value}"${(parts[key] || '') === g.value ? ' selected' : ''}>${g.value ? escapeHtml(g.label.split(' - ')[0]) : '－'}</option>`).join('');
+        const partSel = key => `<label class="sm-sp-part"><span>${PART_LABELS[key]}</span><select data-part="${key}" aria-label="${PART_LABELS[key]}配件">${opts(key)}</select></label>`;
+        const lv = parseInt(t.level, 10) || '';
+        return `<div class="sm-ship-panel">
+            <label class="sm-sp-lv"><span>等級</span><span class="sm-sp-lvbox"><button type="button" data-lv="-1" aria-label="等級減一">−</button><input type="text" inputmode="numeric" value="${lv}" aria-label="等級"><button type="button" data-lv="1" aria-label="等級加一">＋</button></span></label>
+            <div class="sm-sp-parts">${PART_KEYS.map(partSel).join('')}</div>
+            <div class="sm-sp-stats">${STAT_KEYS.map(k => `<span><i>${STAT_LABELS[k]}</i><b>${st[k]}</b></span>`).join('')}<span class="sm-sp-code" title="配件代碼（船體・船尾・船首・艦橋）">${escapeHtml(PART_KEYS.some(k => parts[k]) ? PART_KEYS.map(k => parts[k] || '-').join('') : '')}</span></div>
+        </div>`;
+    }
+    function smShipApply(t, level, parts) {
+        const oldLv = subLevelNum(t), newLv = parseInt(level, 10) || 0;
+        if (level != null && newLv && newLv !== oldLv) {
+            t.level = String(newLv);
+            if (t.expTrack && t.expTrack.level !== newLv) t.expTrack = { level: newLv, exp: 0, known: false };
+            if (t.lastRoute && !t.lastRoute.credited) {
+                if (Date.now() >= t.endTime) t.lastRoute.credited = true; else t.lastRoute.departLevel = newLv;
+            }
+        }
+        if (parts) t.parts = parts;
+        delete t.stats; delete t.statsUpdatedAt;
+        saveActiveTimers();
+        subRebuildCards([t]);
+        renderSeaMap();
+    }
+    function smShipPanelBind(t) {
+        const box = document.querySelector('.sm-ship-panel'); if (!box) return;
+        const inp = box.querySelector('.sm-sp-lvbox input');
+        const maxLv = Math.max(...Object.keys(LEVEL_STAT_TABLE).map(Number));
+        const commitLv = v => { v = Math.max(1, Math.min(maxLv, parseInt(v, 10) || 0)); if (v) smShipApply(t, v, null); else inp.value = parseInt(t.level, 10) || ''; };
+        box.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => commitLv((parseInt(inp.value, 10) || 0) + (+b.dataset.lv)));
+        inp.onchange = () => commitLv(inp.value);
+        inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
+        box.querySelectorAll('select[data-part]').forEach(sel => sel.onchange = () => {
+            const parts = Object.assign(createEmptyParts(), t.parts || {});
+            parts[sel.dataset.part] = sel.value;
+            smShipApply(t, null, parts);
+        });
+    }
     // ── 手機版製作 Tab 切換 ──
     window.craftMobTab = function(btn, idx) {
         _craftMobIdx = idx;
