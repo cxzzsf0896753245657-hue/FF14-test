@@ -182,7 +182,7 @@ window.UI_ACTIONS = {
     a180: function (event) { event.stopPropagation() },
     a181: function (event) { craftSpinnerStep(this.dataset.name, +this.dataset.step) },
     a182: function (event) { craftCopyName(this.dataset.name, this) },
-    a183: function (event) { craftToggleDone(this.dataset.name, this.checked, +this.dataset.needed); event.stopPropagation(); },
+    a183: function (event) { craftToggleDone(this.dataset.name, this.checked); event.stopPropagation(); },
     a184: function (event) { craftSaveOwned(this.dataset.name, this.value) },
     a185: function (event) { craftMobTab(this, +this.dataset.tab) },
     a186: function (event) { rpRemoveMap(this.dataset.mode, +this.dataset.id) },
@@ -9386,13 +9386,33 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             const owned = localStorage.getItem(CRAFT_STORAGE_OWNED);
             Object.keys(craftOwnedMap).forEach(k => delete craftOwnedMap[k]);
             if (owned) Object.assign(craftOwnedMap, JSON.parse(owned));
+            if (owned && localStorage.getItem('sub_craft_owned_v2') !== '1') { craftMigrateOwned(); localStorage.setItem(CRAFT_STORAGE_OWNED, JSON.stringify(craftOwnedMap)); }
+            localStorage.setItem('sub_craft_owned_v2', '1');
         } catch(e) {}
+        _craftShort = null;
     }
 
+    function craftMigrateOwned() {
+        const derived = new Map(), order = [], seen = new Set();
+        const rec = n => CRAFT_PARTS[n] ? Object.assign({}, CRAFT_PARTS[n].recipe || {}, CRAFT_PARTS[n].frame ? { [CRAFT_PARTS[n].frame]: CRAFT_PARTS[n].frameQty || 1 } : {}) : (CRAFT_MATS[n] && CRAFT_MATS[n].recipe) || null;
+        const visit = n => { if (seen.has(n)) return; seen.add(n); const r = rec(n); if (r) Object.keys(r).forEach(visit); order.push(n); };
+        Object.keys(craftOwnedMap).forEach(visit);
+        order.reverse().forEach(n => {
+            const manual = Math.max(0, (craftOwnedMap[n] || 0) - (derived.get(n) || 0));
+            if (manual) craftOwnedMap[n] = manual; else delete craftOwnedMap[n];
+            const r = rec(n); if (!manual || !r) return;
+            const times = CRAFT_PARTS[n] ? manual : Math.ceil(manual / (CRAFT_MATS[n].yield || 1));
+            const leaf = new Map(), mid = new Map();
+            Object.entries(r).forEach(([ing, x]) => craftExpand(ing, x * times, leaf, mid));
+            [leaf, mid].forEach(m => m.forEach((q, k) => derived.set(k, (derived.get(k) || 0) + q)));
+        });
+    }
     function craftClearAll() {
         showConfirm('確定要清除所有配件製作資料（清單與庫存數量）？此操作無法復原。', '確定清除').then(() => {
             craftSelectedParts = [];
             for (const k in craftOwnedMap) delete craftOwnedMap[k];
+            for (const k in craftPrevOwned) delete craftPrevOwned[k];
+            localStorage.removeItem(CRAFT_STORAGE_PREV);
             localStorage.removeItem(CRAFT_STORAGE_PARTS);
             localStorage.removeItem(CRAFT_STORAGE_OWNED);
             craftRenderChips();
@@ -9621,76 +9641,56 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         }).catch(() => {});
     }
 
-    function craftToggleDone(name, checked, needed) {
-        const newVal = checked ? needed : 0;
-        craftUpdateOwned(name, newVal);
+    // 勾選「完成」：補到剛好不缺；取消勾選：回到勾選前自己輸入的數量
+    const CRAFT_STORAGE_PREV = 'sub_craft_prev_owned';
+    const craftPrevOwned = (() => { try { return JSON.parse(localStorage.getItem(CRAFT_STORAGE_PREV) || '{}') || {}; } catch (e) { return {}; } })();
+    function craftToggleDone(name, checked) {
+        const cur = craftOwnedMap[name] || 0;
+        if (checked) {
+            craftPrevOwned[name] = cur;
+            craftUpdateOwned(name, cur + craftShortOf(name));
+        } else {
+            const prev = Object.prototype.hasOwnProperty.call(craftPrevOwned, name) ? craftPrevOwned[name] : 0;
+            delete craftPrevOwned[name];
+            craftUpdateOwned(name, prev);
+        }
+        try { localStorage.setItem(CRAFT_STORAGE_PREV, JSON.stringify(craftPrevOwned)); } catch (e) {}
         craftPersist();
     }
 
-    // 更新某一列（配件或素材）的「數量」，並在該列是「配件」或「中間素材」時，
-    // 將完成數量的差異自動套用到其配方所需的素材上（完成的配件/素材會從下層素材清單扣除對應已耗用數量）
+    // 配方（配件含骨架）
+    function craftRecipeOf(n) {
+        return CRAFT_PARTS[n]
+            ? Object.assign({}, CRAFT_PARTS[n].recipe || {}, CRAFT_PARTS[n].frame ? { [CRAFT_PARTS[n].frame]: CRAFT_PARTS[n].frameQty || 1 } : {})
+            : (CRAFT_MATS[n] && CRAFT_MATS[n].recipe) || null;
+    }
+    // 由上往下算每種素材還缺多少：已持有的配件／成品／半成品，其下層素材就不用再準備
+    let _craftShort = null;
+    function craftComputeShort() {
+        const req = new Map(), short = new Map(), add = (n, q) => req.set(n, (req.get(n) || 0) + q);
+        const order = [], seen = new Set();
+        const visit = n => { if (seen.has(n)) return; seen.add(n); const r = craftRecipeOf(n); if (r) Object.keys(r).forEach(visit); order.push(n); };
+        craftSelectedParts.forEach(x => { if (CRAFT_PARTS[x.name]) { visit(x.name); add(x.name, x.qty); } });
+        order.reverse().forEach(n => {
+            const rem = Math.max(0, (req.get(n) || 0) - (craftOwnedMap[n] || 0));
+            short.set(n, rem);
+            const r = craftRecipeOf(n);
+            if (!rem || !r) return;
+            const times = CRAFT_PARTS[n] ? rem : Math.ceil(rem / (CRAFT_MATS[n].yield || 1));
+            Object.entries(r).forEach(([ing, x]) => add(ing, x * times));
+        });
+        _craftShort = short;
+        return short;
+    }
     function craftUpdateOwned(name, newVal) {
-        const oldVal = craftOwnedMap[name] || 0;
         craftOwnedMap[name] = newVal;
-        craftRefreshInventoryRow(name);
-
-        const delta = newVal - oldVal;
-        if (delta !== 0) {
-            const part = CRAFT_PARTS[name];
-            if (part) {
-                craftApplyPartDelta(part, delta);
-            } else {
-                // 中間素材（成品/半成品）完成時，連動其配方所需的下層素材
-                const mat = CRAFT_MATS[name];
-                if (mat && mat.recipe) {
-                    const y = mat.yield || 1;
-                    craftApplyMatDelta(mat.recipe, Math.ceil(newVal / y) - Math.ceil(oldVal / y), 1);
-                }
-            }
-        }
+        if (!newVal) delete craftOwnedMap[name];
+        craftRefreshAllRows();
     }
-
-    // 將中間素材完成數量變化（delta）展開成其配方所有下層素材的耗用量，
-    // 並累加進 craftOwnedMap，最後刷新受影響的素材列
-    function craftApplyMatDelta(recipe, delta, matYield) {
-        if (!delta) return;
-        const leafTotals = new Map();
-        const midTotals = new Map();
-        // 若該素材有 yield > 1，完成 delta 個需要製作 ceil(delta/yield) 次，每次消耗 ingQty 份原料
-        const craftTimes = matYield && matYield > 1 ? Math.ceil(delta / matYield) : delta;
-        Object.entries(recipe).forEach(([ing, ingQty]) => {
-            craftExpand(ing, ingQty * craftTimes, leafTotals, midTotals);
-        });
-
-        const touched = new Set();
-        [leafTotals, midTotals].forEach(map => {
-            map.forEach((qty, matName) => {
-                craftOwnedMap[matName] = Math.max(0, (craftOwnedMap[matName] || 0) + qty);
-                touched.add(matName);
-            });
-        });
-        touched.forEach(craftRefreshInventoryRow);
-    }
-
-    // 將配件完成數量變化（delta，可為負）展開成其所有素材（含半成品、骨架、基礎素材）的耗用量，
-    // 並累加進 craftOwnedMap（視為「已完成」而扣除清單上的缺少數量），最後刷新受影響的素材列
-    function craftApplyPartDelta(part, delta) {
-        if (!delta) return;
-        const leafTotals = new Map();
-        const midTotals = new Map();
-        Object.entries(part.recipe || {}).forEach(([ing, ingQty]) => {
-            craftExpand(ing, ingQty * delta, leafTotals, midTotals);
-        });
-        if (part.frame) craftExpand(part.frame, (part.frameQty || 1) * delta, leafTotals, midTotals);
-
-        const touched = new Set();
-        [leafTotals, midTotals].forEach(map => {
-            map.forEach((qty, matName) => {
-                craftOwnedMap[matName] = Math.max(0, (craftOwnedMap[matName] || 0) + qty);
-                touched.add(matName);
-            });
-        });
-        touched.forEach(craftRefreshInventoryRow);
+    function craftRefreshAllRows() {
+        craftComputeShort();
+        const names = new Set([...document.querySelectorAll('.craft-inv-row')].map(r => r.dataset.mat));
+        names.forEach(craftRefreshInventoryRow);
     }
 
     // 重新計算並更新某一素材在所有庫存表格中的「缺少」欄與行樣式
@@ -9698,14 +9698,15 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         document.querySelectorAll(`.craft-inv-row[data-mat="${CSS.escape(name)}"]`).forEach(row => {
             const needed = parseInt(row.dataset.needed, 10) || 0;
             const owned = craftOwnedMap[name] || 0;
-            // 半成品（isTransition）也計算缺少數量
-            const shortage = Math.max(0, needed - owned);
+            const shortage = craftShortOf(name, needed);
+            const done = shortage === 0 && needed > 0;
+            const byUp = done && owned < needed;   // 上游的成品／半成品已經涵蓋
 
-            const ownedInp = row.querySelector('.craft-inv-owned');
-            if (ownedInp) ownedInp.value = owned > 0 ? owned : '';
+            const ownedInp = row.querySelector('.craft-inv-owned:not(.craft-part-qty-input)');
+            if (ownedInp && document.activeElement !== ownedInp) ownedInp.value = owned > 0 ? owned : '';
 
             const chk = row.querySelector('.craft-inv-check');
-            if (chk) chk.checked = (owned >= needed && needed > 0);
+            if (chk) { chk.checked = done; chk.disabled = byUp && !(owned > 0); chk.title = chk.disabled ? '上游的成品／半成品已經足夠' : '標記全部完成'; }
 
             const shortCell = row.querySelector('.craft-inv-short');
             if (shortCell) {
@@ -9718,7 +9719,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
                 }
             }
             // 行整體樣式：擁有足夠則淡化
-            row.classList.toggle('craft-inv-row-done', owned >= needed && needed > 0);
+            row.classList.toggle('craft-inv-row-done', done);
         });
         craftUpdateColCounts();
     }
@@ -9734,9 +9735,9 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
     // displayLabel：畫面顯示用的文字（可省略，預設與 name 相同）
     function craftMakeInvRow(name, needed, isTransition, displayLabel, isGear, hideTargetTd, displayTarget) {
         const owned = craftOwnedMap[name] || 0;
-        // 半成品（isTransition）仍需顯示製作數量，shortage 永遠計算
-        const shortage = Math.max(0, needed - owned);
-        const isDone = owned >= needed && needed > 0;
+        const shortage = craftShortOf(name, needed);
+        const isDone = shortage === 0 && needed > 0;
+        const byUp = isDone && !(owned > 0);
         const attrName = escAttr(name);
         const label = displayLabel || name;
 
@@ -9774,8 +9775,8 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
                     data-mat="${attrName}" data-needed="${needed}" data-transition="${isTransition ? 1 : 0}">
             <td class="craft-inv-name" data-name="${attrName}" data-on-click="a182" title="${label}（點擊複製）"><span class="cin-t">${label}</span>${craftNpcTagHtml(name, attrName, label)}</td>${craftPriceHtml(name, shortage)}
             <td class="craft-inv-check-cell">
-                <input type="checkbox" class="craft-inv-check" ${isDone ? 'checked' : ''}
-                    title="標記全部完成"
+                <input type="checkbox" class="craft-inv-check" ${isDone ? 'checked' : ''}${byUp ? ' disabled' : ''}
+                    title="${byUp ? '上游的成品／半成品已經足夠' : '標記全部完成'}"
                     data-name="${attrName}" data-needed="${needed}" data-on-change="a183" data-on-click="a180">
             </td>
             <td class="craft-inv-owned-cell">
@@ -9818,6 +9819,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
 
         // 全部需求（含改級骨架所需原級部位的素材），成品／半成品／基礎素材三欄用同一份結果
         const { need: allNeed, handIn } = craftTotals(craftSelectedParts);
+        craftComputeShort();
         const leafTotals = new Map();        // 基礎素材（採集/購買）
         const finishedMatTotals = new Map(); // 成品（level=2）
         const semiMatTotals = new Map();     // 半成品（level=1）與骨架
@@ -10155,7 +10157,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
     function craftTradeOf(name) { return (SUB_DATA.CRAFT_TRADE || {})[name] || 'market'; }
     function craftPriceOf(name) { const id = craftItemId(name); return id ? smPrice[craftMktWorld + '|' + id] : null; }
     // 名稱下方的價格列：左＝單價、右＝缺少數量 × 單價（兩欄固定寬度、靠右對齊，上下對齊）
-    function craftShortOf(name, needed) { return Math.max(0, (needed || 0) - (craftOwnedMap[name] || 0)); }
+    function craftShortOf(name, needed) { if (!_craftShort) craftComputeShort(); return _craftShort.has(name) ? _craftShort.get(name) : Math.max(0, (needed || 0) - (craftOwnedMap[name] || 0)); }
     function craftPriceHtml(name, short) {
         if (!craftMktOn) return '';
         const id = craftItemId(name);
@@ -12993,9 +12995,7 @@ window.toggleUploadZone = function(btn) {
                 if (typeof craftRenderResult === 'function') craftRenderResult();
             } else if (nextOwned !== prevOwned) {
                 // 庫存有變動，只重新整理各列的缺少數量（不動 DOM 結構）
-                if (typeof craftRefreshInventoryRow === 'function') {
-                    Object.keys(craftOwnedMap).forEach(name => craftRefreshInventoryRow(name));
-                }
+                if (typeof craftRefreshAllRows === 'function') craftRefreshAllRows();
             }
         }
         // 重載海圖進度
