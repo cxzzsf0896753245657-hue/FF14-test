@@ -4132,7 +4132,7 @@ window.icHtml = function (t) {
             <button type="button" class="drawer-close" id="drawerClose" aria-label="關閉面板" title="關閉（Esc）"><svg class="ic ic-x" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <div class="header-wrapper">
-            <h1><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器2.4.6 <span>阿緋@鳳凰</span></h1>
+            <h1><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器2.4.7 <span>阿緋@鳳凰</span></h1>
             <!-- 控制列 -->
             <div class="lp-controls">
                 <button type="button" class="lp-icon-btn u1" data-on-click="a11" title="使用說明" aria-label="使用說明"><svg class="ic ic-book-open" aria-hidden="true"><use href="#i-book-open"/></svg></button>
@@ -4325,6 +4325,16 @@ window.icHtml = function (t) {
             <button type="button" class="collapsible-btn" data-on-click="a36" aria-expanded="false" aria-controls="content4"><span>+</span> 開發日記</button>
             <div id="content4" class="content">
                 <div class="u38" style="color: var(--text-color);">
+                   <div class="u39" style="color: var(--accent-color);"><svg class="ic ic-calendar-days" aria-hidden="true"><use href="#i-calendar-days"/></svg> 2026/11/30　v2.4.7</div>
+                    <ul class="u40">
+                        <li>配件製作：「數量」只記自己持有的數量；持有的配件、成品、半成品會從下層素材的「缺少」直接扣除，不再填進數量</li>
+                        <li>配件製作：成品／半成品已經足夠的素材自動打勾；勾選完成後取消，會回到勾選前輸入的數量</li>
+                        <li>配件製作：舊資料自動整理，拿掉以前自動填進數量的部分</li>
+                        <li>配件製作：市場價格新增「價格依據」，可選最近 7 天中位數或市場最低價；「最低」欄依選擇顯示伺服器</li>
+                        <li>配件製作：切換伺服器、價格依據或配件後，收起來的素材分類維持收起</li>
+                        <li>修正：截圖更新進度後，自動導航、再出發方式、備註等設定被清掉</li>
+                        <li>修正：配件名稱和價格重疊；NPC／兌換標籤不必要的換行</li>
+                    </ul>
                    <div class="u39" style="color: var(--accent-color);"><svg class="ic ic-calendar-days" aria-hidden="true"><use href="#i-calendar-days"/></svg> 2026/11/29　v2.4.6</div>
                     <ul class="u40">
                         <li>配件製作新增「市場估算價格」開關：顯示素材單價、缺少數量的總價，欄位標題顯示還差多少 gil</li>
@@ -4580,7 +4590,7 @@ window.icHtml = function (t) {
 
     <!-- ══ RIGHT PANEL ══ -->
     <div class="right-panel">
-        <div class="desk-brand" aria-hidden="true"><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器 <span>2.4.6・阿緋@鳳凰</span></div>
+        <div class="desk-brand" aria-hidden="true"><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器 <span>2.4.7・阿緋@鳳凰</span></div>
         <!-- 分頁切換列 -->
         <div class="rp-panel-tabs" id="rpPanelTabs" role="tablist" aria-label="主要功能">
             <button type="button" class="rp-panel-tab active" id="tabFleet" role="tab" aria-controls="panelFleet" aria-selected="true" data-on-click="a37"><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> 潛水艇艦隊 <span class="u43" id="fleetCount" style="background: rgba(var(--accent-rgb),0.2); color: var(--accent-color); border: 1px solid #555; border-radius: 6px; display: inline-block; min-width: 36px;">0 艘</span></button>
@@ -5830,35 +5840,26 @@ window.showConfirm = showConfirm;
     // ── 更新內容通知（每位使用者、每個瀏覽器只顯示一次）──
     // 之後要再通知：改 id 與 items，所有人就會再看到一次
     const UPDATE_NOTICE = {
-        id: '2.4.6',
-        title: '🆕 2.4.6 更新',
-        date: '2026/11/29',
+        id: '2.4.7',
+        title: '🆕 2.4.7 更新',
+        date: '2026/11/30',
         pages: [
-            { tab: '材料價格', icon: 'coins', title: '配件製作：市場估算價格',
-              lead: '配件製作 → 素材清單上方「市場估算價格」開關',
-              items: ['顯示每種素材的單價，以及缺少數量的總價',
-                      '每一欄標題直接顯示還差多少 gil',
-                      '選「繁中服」會多一欄最便宜的伺服器',
-                      '伺服器選擇和海圖設定分開，價格會暫存，第二次打開幾乎立刻顯示'] },
-            { tab: 'NPC／兌換', icon: 'map-pin', title: '標示可以向 NPC 購買或兌換的素材',
-              lead: '素材名稱旁的「NPC」「兌換」標籤，點一下看位置',
-              items: ['列出全部賣家：主城、住宅區、田園郡、房屋內可雇用的商人',
-                      '可兌換：軍票（含軍階）、工票、神典石、友好部族貨幣、阿爾基克薰衣草等',
-                      '顯示 NPC 售價、兌換比例、區域與座標，附地圖標出位置',
-                      'NPC 售價比市場便宜時會特別標示'] },
-            { tab: '艦隊', icon: 'sub', title: '艦隊與自動導航',
-              lead: '潛水艇艦隊分頁',
-              items: ['船名旁的鉛筆圖示：可設定是否顯示等級、配件，也能寫備註',
-                      '自動導航「開圖」：等級不夠時先走練級路線，等級到了自動改回開圖',
-                      '單艘再出發改成和群組再出發相同的確認畫面',
-                      '平板橫向看條列時，每艘船維持一排顯示'] },
-            { tab: '其他', icon: 'sparkles', title: '其他改進',
-              lead: '完整內容請看左側「日記」。',
-              items: ['船艇設定的等級旁加上上下箭頭，可以直接調整',
-                      '整體轉場動畫更順，價格欄位開關會平滑展開與收合',
-                      '修正：手機開海圖設定時畫面會左右晃動'] }
+            { tab: '數量與缺少', icon: 'hammer', title: '配件製作：數量更好填',
+              lead: '「數量」只放你自己有的，其他交給「缺少」自動算',
+              items: ['持有的成品、半成品，會直接從下層素材的「缺少」扣除，不會再填進數量格子',
+                      '例：清漆有 20 個，亞麻油的數量維持空白、缺少自動減少；之後再輸入亞麻油也不用自己加總',
+                      '成品／半成品已經足夠的素材會自動打勾',
+                      '勾選完成後再取消，會回到勾選前輸入的數量',
+                      '舊資料已自動整理：以前自動填進數量的部分拿掉，只留下你自己輸入的'] },
+            { tab: '市場價格', icon: 'coins', title: '市場價格可以選依據',
+              lead: '伺服器旁新增「價格依據」選單',
+              items: ['最近 7 天中位數：價格穩定，不受單筆掛單影響',
+                      '市場最低價：用目前上架最便宜的掛單計算',
+                      '「最低」欄會依選擇顯示最便宜的伺服器',
+                      '切換伺服器或價格依據時，收起來的素材分類會維持收起'] }
         ]
     };
+
 
 
     let _unPage = 0;
