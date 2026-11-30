@@ -9706,7 +9706,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             if (ownedInp && document.activeElement !== ownedInp) ownedInp.value = owned > 0 ? owned : '';
 
             const chk = row.querySelector('.craft-inv-check');
-            if (chk) { chk.checked = done; chk.disabled = byUp && !(owned > 0); chk.title = chk.disabled ? '上游的成品／半成品已經足夠' : '標記全部完成'; }
+            if (chk) { chk.checked = done; chk.disabled = byUp && !(owned > 0); chk.title = chk.disabled ? '成品／半成品已經足夠' : '標記全部完成'; }
 
             const shortCell = row.querySelector('.craft-inv-short');
             if (shortCell) {
@@ -9776,7 +9776,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             <td class="craft-inv-name" data-name="${attrName}" data-on-click="a182" title="${label}（點擊複製）"><span class="cin-t">${label}</span>${craftNpcTagHtml(name, attrName, label)}</td>${craftPriceHtml(name, shortage)}
             <td class="craft-inv-check-cell">
                 <input type="checkbox" class="craft-inv-check" ${isDone ? 'checked' : ''}${byUp ? ' disabled' : ''}
-                    title="${byUp ? '上游的成品／半成品已經足夠' : '標記全部完成'}"
+                    title="${byUp ? '成品／半成品已經足夠' : '標記全部完成'}"
                     data-name="${attrName}" data-needed="${needed}" data-on-change="a183" data-on-click="a180">
             </td>
             <td class="craft-inv-owned-cell">
