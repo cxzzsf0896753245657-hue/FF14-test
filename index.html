@@ -1538,6 +1538,8 @@ window.UI_ACTIONS = {
         .sm-ship-panel .part-sel-trigger { min-width: 0 !important; width: 100%; box-sizing: border-box; }
         @media (max-width: 640px) { .sm-ship-panel .rp-parts-grid { grid-template-columns: 1fr 1fr; } }
         .sm-ship-panel .num-spinner input { width: 64px; }
+        .sm-ship-panel .sm-sp-preset select { width: 260px; max-width: 100%; }
+        .sm-ship-panel .part-sel-trigger span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
         /* 性能標籤和等級框同高、底部對齊 */
         .sm-ship-panel .rp-stat-badges-inline { padding-bottom: 0; align-self: flex-end; }
         .sm-ship-panel .gp-stat-badge { height: 35px; box-sizing: border-box; }
@@ -10014,7 +10016,17 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
                 <div id="smStatBadges" class="rp-stat-badges-inline">${smStatBadgesHtml(st)}</div>
             </div>
             <div class="rp-parts-grid">${PART_KEYS.map(k => `<div class="rp-field"><label>${PART_LABELS[k]}</label><div class="part-sel-wrap" id="sm-part-${k}-wrap" data-partkey="${k}" data-panel="sm"></div></div>`).join('')}</div>
+            <div class="rp-field sm-sp-preset"><label for="smPresetSel">常用配件</label><select id="smPresetSel">${smPresetOptions(t.parts)}</select></div>
         </div>`;
+    }
+    // 常用配件：沿用配件規劃的清單（含我的配置）；目前配件剛好符合某個配置就顯示它
+    function smPresetOptions(parts) {
+        const src = document.getElementById('gpPresetSelect');
+        const code = gpPartsCode(Object.assign(createEmptyParts(), parts || {}));
+        let html = src ? src.innerHTML.replace(/\sselected(="[^"]*")?/g, '') : '<option value="">— 選擇預設配置 —</option>';
+        const hit = src ? [...src.options].find(o => o.value && gpPartsCode(gpPresetParts(o.value) || {}) === code) : null;
+        if (hit) html = html.replace(`value="${hit.value}"`, `value="${hit.value}" selected`);
+        return html;
     }
     function smStatBadgesHtml(st) {
         return STAT_KEYS.map((k, i) => `<span class="gp-stat-badge"><span class="gp-stat-badge-label">${STAT_LABELS_ARR[i]}</span><span class="gp-stat-badge-val">${st[k]}</span></span>`).join('');
@@ -10051,6 +10063,14 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             else { const el = document.getElementById('smStatBadges'); if (el) el.innerHTML = smStatBadgesHtml(computeStats(t.level, cur)); }
         });
         PART_KEYS.forEach(k => setPartVal(k, 'sm', (t.parts || {})[k] || ''));
+        const ps = document.getElementById('smPresetSel');
+        if (ps) ps.onchange = () => {
+            const pr = ps.value && gpPresetParts(ps.value);
+            if (!pr) return;
+            const parts = createEmptyParts(); PART_KEYS.forEach(k => { parts[k] = pr[k] || ''; });
+            smShipApply(t, null, parts);
+            showToast(`已套用 ${gpPartsCode(parts)}`);
+        };
     }
     // ── 手機版製作 Tab 切換 ──
     window.craftMobTab = function(btn, idx) {
