@@ -1530,24 +1530,13 @@ window.UI_ACTIONS = {
         .sm-tr.trade { color: #e0b15a; background: rgba(224,168,74,.14); }
         .sm-tr.no { color: #ef8a8a; background: rgba(239,83,80,.14); }
         body.light-mode .sm-tr.market { color: #2e7d32; } body.light-mode .sm-tr.trade { color: #a06a00; } body.light-mode .sm-tr.no { color: #c62828; }
-        .sm-ship-panel { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--text-color) 5%, transparent); border: 1px solid var(--edit-border); font-size: 12px; animation: popIn var(--duration-fast) var(--ease-smooth-out); }
-        .sm-ship-panel label { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
-        .sm-ship-panel label > span:first-child { opacity: .7; }
-        .sm-ship-panel select { padding: 3px 6px; font-size: 12.5px; }
-        .sm-sp-lvbox { display: inline-flex; align-items: stretch; border: 1px solid var(--edit-border); border-radius: 7px; overflow: hidden; background: var(--edit-bg); }
-        .sm-sp-lvbox input { width: 42px; border: 0; background: transparent; color: inherit; text-align: center; font: inherit; font-size: 13px; font-weight: 700; padding: 3px 0; }
-        .sm-sp-lvbox button { border: 0; background: transparent; color: inherit; width: 24px; cursor: pointer; font-size: 14px; opacity: .75; }
-        .sm-sp-lvbox button:hover { opacity: 1; background: rgba(var(--accent-rgb), .15); }
-        .sm-sp-parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: 1 1 260px; min-width: 0; }
-        .sm-ship-panel .sm-sp-parts label { flex-direction: column; align-items: stretch; gap: 2px; }
-        .sm-sp-parts label > span:first-child { font-size: 11px; }
-        .sm-sp-parts select { width: 100%; min-width: 0; }
-        .sm-sp-lv { align-self: flex-end; }
-        .sm-sp-stats { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; align-items: center; }
-        .sm-sp-stats span { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px 8px; border-radius: 6px; background: rgba(var(--accent-rgb), .12); }
-        .sm-sp-stats i { font-style: normal; opacity: .7; font-size: 11px; }
-        .sm-sp-stats b { color: var(--accent-color); font-variant-numeric: tabular-nums; }
-        .sm-sp-stats .sm-sp-code { background: none; padding: 0 2px; margin-left: auto; font-size: 11.5px; opacity: .6; }
+        .sm-ship-panel { flex-basis: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--text-color) 4%, transparent); border: 1px solid var(--edit-border); animation: popIn var(--duration-fast) var(--ease-smooth-out); }
+        .sm-ship-panel .sm-sp-row { align-items: flex-end; margin: 0; }
+        .sm-ship-panel .rp-parts-grid { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+        .sm-ship-panel .rp-parts-grid .rp-field, .sm-ship-panel .part-sel-wrap { width: 100%; min-width: 0; }
+        .sm-ship-panel .part-sel-trigger { min-width: 0 !important; width: 100%; box-sizing: border-box; }
+        @media (max-width: 640px) { .sm-ship-panel .rp-parts-grid { grid-template-columns: 1fr 1fr; } }
+        .sm-ship-panel .num-spinner input { width: 64px; }
         .sm-mkt { flex-basis: 100%; display: flex; flex-wrap: wrap; min-width: 0; align-items: center; gap: 6px 8px; margin-top: 6px; font-size: 12px; color: #999; }
         .sm-mkt select { background: var(--card-color); color: var(--text-color); border: 1px solid rgba(255,255,255,0.15); border-radius: 7px; padding: 3px 6px; font: inherit; font-size: 12px; }
         body.light-mode .sm-mkt select { border-color: rgba(0,0,0,0.15); }
@@ -7168,13 +7157,14 @@ window.showConfirm = showConfirm;
     const STAT_LABELS_ARR = ['探索性能','收集性能','巡航速度','航行距離','恩惠'];
     const _partSelValues = {};  // wrapId → value
 
+    const partWrapId = (key, panel) => panel === 'rp' ? `rp-part-${key}-wrap` : panel === 'sm' ? `sm-part-${key}-wrap` : `gp-${key}-wrap`;
     function getPartVal(key, panel) {
-        const wrapId = panel === 'rp' ? `rp-part-${key}-wrap` : `gp-${key}-wrap`;
+        const wrapId = partWrapId(key, panel);
         return _partSelValues[wrapId] || '';
     }
 
     function setPartVal(key, panel, val) {
-        const wrapId = panel === 'rp' ? `rp-part-${key}-wrap` : `gp-${key}-wrap`;
+        const wrapId = partWrapId(key, panel);
         _partSelValues[wrapId] = val || '';
         const wrap = document.getElementById(wrapId);
         if (!wrap) return;
@@ -7199,10 +7189,10 @@ window.showConfirm = showConfirm;
         dropdown.className = 'part-sel-dropdown';
 
         function renderBadgesWithDiff(hoveredGrade) {
-            const badgeEl = document.getElementById(panel === 'rp' ? 'rpStatBadges' : 'gpStatBadges');
+            const badgeEl = document.getElementById(panel === 'rp' ? 'rpStatBadges' : panel === 'sm' ? 'smStatBadges' : 'gpStatBadges');
             if (!badgeEl) return;
             const statLabels = { explore:'探索性能', gather:'收集性能', speed:'巡航速度', range:'航行距離', favor:'恩惠' };
-            const levelEl = document.getElementById(panel === 'rp' ? 'rpLevel' : 'gpLevel');
+            const levelEl = document.getElementById(panel === 'rp' ? 'rpLevel' : panel === 'sm' ? 'smLevel' : 'gpLevel');
             const level = levelEl ? levelEl.value.trim() : '';
             const fullParts = {};
             PART_KEYS.forEach(k => { fullParts[k] = getPartVal(k, panel); });
@@ -7251,9 +7241,11 @@ window.showConfirm = showConfirm;
             document.querySelectorAll('.part-sel-wrap.open').forEach(w => w.classList.remove('open'));
             if (!wasOpen) wrap.classList.add('open');
         });
-        document.addEventListener('mousedown', (e) => {
+        const onDocDown = (e) => {
+            if (!wrap.isConnected) { document.removeEventListener('mousedown', onDocDown, true); return; }
             if (!wrap.contains(e.target)) wrap.classList.remove('open');
-        }, true);
+        };
+        document.addEventListener('mousedown', onDocDown, true);
 
         // ── 鍵盤操作與螢幕閱讀器：Tab 進入、↑↓ 選擇、Enter 確定、Esc 關閉 ──
         trigger.setAttribute('role', 'combobox');
@@ -7308,8 +7300,7 @@ window.showConfirm = showConfirm;
 
     function initPartDropdowns(panel, onChangeFn) {
         PART_KEYS.forEach(key => {
-            const wrapId = panel === 'rp' ? `rp-part-${key}-wrap` : `gp-${key}-wrap`;
-            buildPartCustomDropdown(wrapId, key, panel, onChangeFn);
+            buildPartCustomDropdown(partWrapId(key, panel), key, panel, onChangeFn);
         });
     }
 
@@ -10010,15 +10001,17 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
     var _craftMobIdx = 0;
     // ── 海圖設定：指定船的等級、配件、性能（可以直接修改） ──
     function smShipPanelHtml(t, st) {
-        const parts = t.parts || createEmptyParts();
-        const opts = key => PART_GRADES.map(g => `<option value="${g.value}"${(parts[key] || '') === g.value ? ' selected' : ''}>${g.value ? escapeHtml(g.label.split(' - ')[0]) : '－'}</option>`).join('');
-        const partSel = key => `<label class="sm-sp-part"><span>${PART_LABELS[key]}</span><select data-part="${key}" aria-label="${PART_LABELS[key]}配件">${opts(key)}</select></label>`;
         const lv = parseInt(t.level, 10) || '';
         return `<div class="sm-ship-panel">
-            <label class="sm-sp-lv"><span>等級</span><span class="sm-sp-lvbox"><button type="button" data-lv="-1" aria-label="等級減一">−</button><input type="text" inputmode="numeric" value="${lv}" aria-label="等級"><button type="button" data-lv="1" aria-label="等級加一">＋</button></span></label>
-            <div class="sm-sp-parts">${PART_KEYS.map(partSel).join('')}</div>
-            <div class="sm-sp-stats">${STAT_KEYS.map(k => `<span><i>${STAT_LABELS[k]}</i><b>${st[k]}</b></span>`).join('')}<span class="sm-sp-code" title="配件代碼（船體・船尾・船首・艦橋）">${escapeHtml(PART_KEYS.some(k => parts[k]) ? PART_KEYS.map(k => parts[k] || '-').join('') : '')}</span></div>
+            <div class="rp-row sm-sp-row">
+                <div class="rp-field"><label for="smLevel">等級</label><div class="num-spinner"><input type="text" inputmode="numeric" id="smLevel" value="${lv}" placeholder="1-145"><div class="num-spinner-btns"><button type="button" data-lv="1" title="增加" aria-label="增加">▲</button><button type="button" data-lv="-1" title="減少" aria-label="減少">▼</button></div></div></div>
+                <div id="smStatBadges" class="rp-stat-badges-inline">${smStatBadgesHtml(st)}</div>
+            </div>
+            <div class="rp-parts-grid">${PART_KEYS.map(k => `<div class="rp-field"><label>${PART_LABELS[k]}</label><div class="part-sel-wrap" id="sm-part-${k}-wrap" data-partkey="${k}" data-panel="sm"></div></div>`).join('')}</div>
         </div>`;
+    }
+    function smStatBadgesHtml(st) {
+        return STAT_KEYS.map((k, i) => `<span class="gp-stat-badge"><span class="gp-stat-badge-label">${STAT_LABELS_ARR[i]}</span><span class="gp-stat-badge-val">${st[k]}</span></span>`).join('');
     }
     function smShipApply(t, level, parts) {
         const oldLv = subLevelNum(t), newLv = parseInt(level, 10) || 0;
@@ -10037,17 +10030,21 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
     }
     function smShipPanelBind(t) {
         const box = document.querySelector('.sm-ship-panel'); if (!box) return;
-        const inp = box.querySelector('.sm-sp-lvbox input');
+        const inp = document.getElementById('smLevel');
         const maxLv = Math.max(...Object.keys(LEVEL_STAT_TABLE).map(Number));
         const commitLv = v => { v = Math.max(1, Math.min(maxLv, parseInt(v, 10) || 0)); if (v) smShipApply(t, v, null); else inp.value = parseInt(t.level, 10) || ''; };
         box.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => commitLv((parseInt(inp.value, 10) || 0) + (+b.dataset.lv)));
         inp.onchange = () => commitLv(inp.value);
         inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
-        box.querySelectorAll('select[data-part]').forEach(sel => sel.onchange = () => {
-            const parts = Object.assign(createEmptyParts(), t.parts || {});
-            parts[sel.dataset.part] = sel.value;
-            smShipApply(t, null, parts);
+        // 配件：滑過選項時性能即時顯示增減；選定後存到船上
+        initPartDropdowns('sm', () => {
+            const parts = createEmptyParts();
+            PART_KEYS.forEach(k => { parts[k] = getPartVal(k, 'sm'); });
+            const cur = Object.assign(createEmptyParts(), t.parts || {});
+            if (PART_KEYS.some(k => (cur[k] || '') !== parts[k])) smShipApply(t, null, parts);
+            else { const el = document.getElementById('smStatBadges'); if (el) el.innerHTML = smStatBadgesHtml(computeStats(t.level, cur)); }
         });
+        PART_KEYS.forEach(k => setPartVal(k, 'sm', (t.parts || {})[k] || ''));
     }
     // ── 手機版製作 Tab 切換 ──
     window.craftMobTab = function(btn, idx) {
