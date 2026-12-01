@@ -1530,7 +1530,8 @@ window.UI_ACTIONS = {
         .sm-tr.trade { color: #e0b15a; background: rgba(224,168,74,.14); }
         .sm-tr.no { color: #ef8a8a; background: rgba(239,83,80,.14); }
         body.light-mode .sm-tr.market { color: #2e7d32; } body.light-mode .sm-tr.trade { color: #a06a00; } body.light-mode .sm-tr.no { color: #c62828; }
-        .sm-ship-panel { flex-basis: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--text-color) 4%, transparent); border: 1px solid var(--edit-border); animation: popIn var(--duration-fast) var(--ease-smooth-out); }
+        .sm-ship-panel { flex-basis: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--text-color) 4%, transparent); border: 1px solid var(--edit-border); }
+        .sm-ship-panel.sm-sp-enter { animation: popIn var(--duration-fast) var(--ease-smooth-out); }
         .sm-ship-panel .sm-sp-row { align-items: flex-end; margin: 0; }
         .sm-ship-panel .rp-parts-grid { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
         .sm-ship-panel .rp-parts-grid .rp-field, .sm-ship-panel .part-sel-wrap { width: 100%; min-width: 0; }
@@ -8687,7 +8688,7 @@ window.showConfirm = showConfirm;
         catsEl.innerHTML = cats.map(c => `<button type="button" class="map-group-tab${c === smCat ? ' active' : ''}" data-c="${c}">${c === 'all' ? '全部' : SM_CAT_LABEL[c]}<small class="sm-cnt">${cnt[c][0]}/${cnt[c][1]}</small></button>`).join('')
             + `<label class="sm-only"><input type="checkbox" id="smOnlyAvail"${smOnlyAvail ? ' checked' : ''}> 只看撈得到的</label>`
             + `<div class="sm-mkt"><span>市場估算價格（7 天）</span><select id="smMktWorld" aria-label="市場伺服器">${SM_MKT_WORLDS.map(w => `<option value="${w}"${w === smMktWorld ? ' selected' : ''}>${w === '陸行鳥' ? '繁中服' : w}</option>`).join('')}</select><span class="sm-ship"><span>指定船</span><select id="smShipSel" aria-label="指定船：用這艘船判斷撈不撈得到"><option value="">不指定（只看海點有沒有開）</option>${(() => { const gs = {}; shipList.forEach(t => { const g = t.group || DEFAULT_GROUP; (gs[g] = gs[g] || []).push(t); }); return Object.entries(gs).map(([g, ts]) => `<optgroup label="${escapeHtml(g)}">${ts.map(t => `<option value="${t.id}"${t.id === smShipId ? ' selected' : ''}>${escapeHtml(String(t.name || ''))}${t.level ? ` Lv${escapeHtml(String(t.level))}` : ''}</option>`).join('')}</optgroup>`).join(''); })()}</select></span><button type="button" class="sm-sortbtn${smSort === 'price' ? ' on' : ''}" id="smSortBtn" title="依價格高到低排序">依價格排序</button></div>`
-            + (ship ? smShipPanelHtml(ship, shipStats) : '');
+            + (ship ? smShipPanelHtml(ship, shipStats) : (_smPanelShip = null, ''));
         catsEl.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { smCat = b.dataset.c; renderSeaMap(); });
         document.getElementById('smOnlyAvail').onchange = e => { smOnlyAvail = e.target.checked; renderSeaMap(); };
         if (ship) smShipPanelBind(ship);
@@ -10000,9 +10001,11 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
     var _craftCollapsed = (() => { try { return new Set(JSON.parse(localStorage.getItem('sub_craft_collapsed') || '[]')); } catch (e) { return new Set(); } })();
     var _craftMobIdx = 0;
     // ── 海圖設定：指定船的等級、配件、性能（可以直接修改） ──
+    let _smPanelShip = null;
     function smShipPanelHtml(t, st) {
         const lv = parseInt(t.level, 10) || '';
-        return `<div class="sm-ship-panel">
+        const enter = _smPanelShip !== t.id; _smPanelShip = t.id;
+        return `<div class="sm-ship-panel${enter ? ' sm-sp-enter' : ''}">
             <div class="rp-row sm-sp-row">
                 <div class="rp-field"><label for="smLevel">等級</label><div class="num-spinner"><input type="text" inputmode="numeric" id="smLevel" value="${lv}" placeholder="1-145"><div class="num-spinner-btns"><button type="button" data-lv="1" title="增加" aria-label="增加">▲</button><button type="button" data-lv="-1" title="減少" aria-label="減少">▼</button></div></div></div>
                 <div id="smStatBadges" class="rp-stat-badges-inline">${smStatBadgesHtml(st)}</div>
