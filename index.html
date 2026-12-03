@@ -1485,6 +1485,50 @@ window.UI_ACTIONS = {
         .sm-thead { display: none; }
         .sm-prob-k { font-style: normal; }
         /* 電腦版：和艦隊條列一樣，每一欄對齊 */
+        .ginv-fields { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--edit-border); display: flex; flex-direction: column; gap: 8px; }
+        .ginv-head { font-size: 13px; font-weight: 700; }
+        .ginv-head span { font-weight: 400; font-size: 12px; opacity: .6; }
+        .ginv-field { display: grid; grid-template-columns: minmax(0, 1fr) 96px 18px; align-items: center; gap: 8px; font-size: 13px; }
+        .ginv-field input { width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
+        .ginv-field em { font-style: normal; font-size: 12px; opacity: .6; }
+        .ginv-hint { margin: 2px 0 0; font-size: 11.5px; line-height: 1.5; opacity: .6; }
+        .ginv-bar { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 10px; font-size: 12.5px; }
+        .ginv-bar[hidden] { display: none; }
+        .ginv-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 6px 10px; border: 1px solid var(--edit-border); border-radius: 9px; background: color-mix(in srgb, var(--text-color) 3%, transparent); }
+        .ginv-g { font-weight: 700; margin-right: -4px; }
+        .ginv-item { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+        .ginv-item b { font-size: 14px; font-variant-numeric: tabular-nums; }
+        .ginv-item small { opacity: .6; font-size: 11.5px; }
+        .ginv-item.warn b, .ginv-item.warn small { color: var(--warning-color, #e07b7b); opacity: 1; }
+        .ginv-none { opacity: .55; }
+        .ginv-acts { margin-left: auto; display: inline-flex; gap: 6px; }
+        .ginv-btn { border: 1px solid var(--edit-border); background: transparent; color: inherit; border-radius: 7px; padding: 3px 9px; font-size: 12px; cursor: pointer; }
+        .ginv-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+        .repair-list { display: flex; flex-direction: column; max-height: 50vh; overflow: auto; border: 1px solid var(--edit-border); border-radius: 8px; }
+        .repair-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 10px; font-size: 13px; cursor: pointer; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 7%, transparent); }
+        .repair-row:last-child { border-bottom: 0; }
+        .repair-row.off { opacity: .45; cursor: default; }
+        .repair-row span:last-child { font-variant-numeric: tabular-nums; opacity: .75; font-size: 12px; }
+        .repair-sum { margin-top: 8px; font-size: 12.5px; text-align: right; }
+        .repair-sum.warn { color: var(--warning-color, #e07b7b); }
+        .slog-tag.repair { background: rgba(120,160,230,.18); color: #7fa6e6; }
+        .slog-tag.stock { background: color-mix(in srgb, var(--text-color) 14%, transparent); }
+        .slog-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+        .slog-bar select { flex: 1 1 120px; min-width: 0; padding: 5px 8px; font-size: 12.5px; }
+        .slog-clear { border: 1px solid var(--edit-border); background: transparent; color: inherit; border-radius: 7px; padding: 5px 10px; font-size: 12px; cursor: pointer; opacity: .75; }
+        .slog-clear:hover { opacity: 1; border-color: var(--warning-color, #e07b7b); color: var(--warning-color, #e07b7b); }
+        .slog-list { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+        .slog-day { margin: 10px 0 4px; font-size: 12px; font-weight: 700; color: var(--accent-color); }
+        .slog-day:first-child { margin-top: 0; }
+        .slog-item { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 8px; padding: 5px 4px; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 7%, transparent); line-height: 1.45; }
+        .slog-time { font-size: 11.5px; opacity: .55; font-variant-numeric: tabular-nums; padding-top: 1px; }
+        .slog-ship { font-weight: 700; margin-right: 6px; }
+        .slog-tag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 4px; font-size: 11px; font-weight: 700; background: color-mix(in srgb, var(--text-color) 10%, transparent); }
+        .slog-tag.depart { background: rgba(var(--accent-rgb), .18); color: var(--accent-color); }
+        .slog-tag.level { background: rgba(93,186,138,.18); color: #5dba8a; }
+        .slog-tag.parts { background: rgba(233,196,106,.18); color: #d9a93e; }
+        .slog-empty, .slog-note { font-size: 12px; opacity: .6; }
+        .slog-note { margin: 10px 0 0; }
         @media (min-width: 641px) {
             #smLoot .sm-row, #smLoot .sm-thead { display: grid; row-gap: 0; grid-template-columns: 18px minmax(82px, 1fr) 70px 100px 66px minmax(56px, 100px) 76px; column-gap: 12px; align-items: center; }
             #smLoot .sm-row { flex-wrap: nowrap; }
@@ -3780,22 +3824,6 @@ window.UI_ACTIONS = {
             .left-panel[data-view="content4"] .collapsible-wrapper > #content4 { display: block !important; max-height: none !important; overflow: visible !important; }
             .left-panel[data-view="content_log"] .collapsible-wrapper > #content_log { display: block !important; max-height: none !important; overflow: visible !important; }
             .left-panel[data-view] .content { background: transparent; border: 0; box-shadow: none; }
-            .slog-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
-        .slog-bar select { flex: 1 1 120px; min-width: 0; padding: 5px 8px; font-size: 12.5px; }
-        .slog-clear { border: 1px solid var(--edit-border); background: transparent; color: inherit; border-radius: 7px; padding: 5px 10px; font-size: 12px; cursor: pointer; opacity: .75; }
-        .slog-clear:hover { opacity: 1; border-color: var(--warning-color, #e07b7b); color: var(--warning-color, #e07b7b); }
-        .slog-list { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
-        .slog-day { margin: 10px 0 4px; font-size: 12px; font-weight: 700; color: var(--accent-color); }
-        .slog-day:first-child { margin-top: 0; }
-        .slog-item { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 8px; padding: 5px 4px; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 7%, transparent); line-height: 1.45; }
-        .slog-time { font-size: 11.5px; opacity: .55; font-variant-numeric: tabular-nums; padding-top: 1px; }
-        .slog-ship { font-weight: 700; margin-right: 6px; }
-        .slog-tag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 4px; font-size: 11px; font-weight: 700; background: color-mix(in srgb, var(--text-color) 10%, transparent); }
-        .slog-tag.depart { background: rgba(var(--accent-rgb), .18); color: var(--accent-color); }
-        .slog-tag.level { background: rgba(93,186,138,.18); color: #5dba8a; }
-        .slog-tag.parts { background: rgba(233,196,106,.18); color: #d9a93e; }
-        .slog-empty, .slog-note { font-size: 12px; opacity: .6; }
-        .slog-note { margin: 10px 0 0; }
         .desk-brand { display: block; font-size: 15px; font-weight: 800; color: var(--text-color); margin: 2px 0 10px; letter-spacing: 0.2px; }
             .desk-brand span { font-size: 12px; color: #888; font-weight: 400; margin-left: 6px; }
             .right-panel { width: 100%; }
@@ -4348,7 +4376,7 @@ window.icHtml = function (t) {
             <div id="content_log" class="content">
                 <div class="slog-bar">
                     <select id="slogShip" aria-label="篩選船艇"><option value="">全部船艇</option></select>
-                    <select id="slogType" aria-label="篩選類型"><option value="">全部類型</option><option value="depart">出發</option><option value="level">升級</option><option value="parts">配件</option><option value="ship">新增／刪除／改名</option></select>
+                    <select id="slogType" aria-label="篩選類型"><option value="">全部類型</option><option value="depart">出發</option><option value="level">升級</option><option value="parts">配件</option><option value="ship">新增／刪除／改名</option><option value="repair">修理</option><option value="stock">庫存</option></select>
                     <button type="button" class="slog-clear" id="slogClear" title="清除全部日誌">清除</button>
                 </div>
                 <div id="slogList" class="slog-list"></div>
@@ -4655,6 +4683,7 @@ window.icHtml = function (t) {
             <div class="fleet-toolbar">
                 <div class="fleet-toolbar-left">
                     <div id="groupTabsContainer" class="group-tabs"></div>
+                    <div id="groupInvBar" class="ginv-bar" hidden></div>
                 </div>
                 <div class="fleet-toolbar-right">
                     <button type="button" class="grp-redepart-btn is-empty" id="groupRedepartBtn" data-on-click="a114"><span class="fleet-add-icon"><svg class="ic ic-refresh-cw" aria-hidden="true"><use href="#i-refresh-cw"/></svg></span> 全部再出發<span class="grp-rd-count">0</span></button>
@@ -5269,8 +5298,23 @@ window.icHtml = function (t) {
 </div>
 
 <!-- ══ 群組 新增/重新命名 Modal ══ -->
+<div id="repairModal" role="dialog" aria-modal="true" aria-labelledby="repairModalTitle" class="sub-modal-overlay">
+    <div class="sub-modal-box" style="width:360px;" data-stop-click>
+        <div class="sub-modal-title">
+            <span id="repairModalTitle">記錄修理</span>
+            <button type="button" class="sub-modal-close" id="repairModalClose"><svg class="ic ic-x" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <p class="ginv-hint" style="margin:0 0 8px;">勾選這次修理的船，會依配件扣掉魔導機械修理材料（每個配件修一次 1～6 個）。</p>
+        <div id="repairList" class="repair-list"></div>
+        <div class="repair-sum" id="repairSum"></div>
+        <div class="sub-modal-actions">
+            <button type="button" class="btn-top" id="repairCancel">取消</button>
+            <button type="button" class="btn-top" id="repairOk" style="background:var(--accent-color); color:#fff; border-color:var(--accent-color);">扣除材料</button>
+        </div>
+    </div>
+</div>
 <div id="groupModal" role="dialog" aria-modal="true" class="sub-modal-overlay" data-on-click="a91">
-    <div class="sub-modal-box" style="width:320px;" data-stop-click>
+    <div class="sub-modal-box" style="width:340px;" data-stop-click>
         <div class="sub-modal-title">
             <span id="groupModalTitle">新增群組</span>
             <button type="button" class="sub-modal-close" data-on-click="a91"><svg class="ic ic-x" aria-hidden="true"><use href="#i-x"/></svg></button>
@@ -5278,6 +5322,12 @@ window.icHtml = function (t) {
         <div class="edit-group u64" style="width: 100%;">
             <span class="edit-label">群組名稱</span>
             <input type="text" class="edit-input u65" id="groupModalInput" style="width: 100%;" placeholder="例如：本傳角色、副本角色..." maxlength="20" data-on-keydown="a92">
+        </div>
+        <div class="ginv-fields">
+            <div class="ginv-head">庫存 <span>（留空＝不追蹤）</span></div>
+            <label class="ginv-field"><span>青磷水</span><input type="number" min="0" step="1" inputmode="numeric" class="edit-input" id="groupInvTank" placeholder="未設定" data-on-keydown="a92"><em>桶</em></label>
+            <label class="ginv-field"><span>魔導機械修理材料</span><input type="number" min="0" step="1" inputmode="numeric" class="edit-input" id="groupInvRepair" placeholder="未設定" data-on-keydown="a92"><em>個</em></label>
+            <p class="ginv-hint">從這個網站出發（含再出發、截圖判斷為新的一趟）會自動扣掉這趟的青磷水；修好船後按「修理」扣材料。</p>
         </div>
         <div class="sub-modal-actions">
             <button type="button" class="btn-top" data-on-click="a91">取消</button>
@@ -6045,7 +6095,7 @@ window.showConfirm = showConfirm;
                 // 編輯/刪除（只在個人視圖顯示）
                 const editBtn = document.createElement('span');
                 editBtn.className = 'group-tab-edit';
-                editBtn.title = '重新命名';
+                editBtn.title = '群組設定（名稱、庫存）';
                 editBtn.innerHTML = IC('pencil');
                 editBtn.onclick = (e) => { e.stopPropagation(); openRenameGroupModal(g); };
                 const delBtn = document.createElement('span');
@@ -6069,6 +6119,7 @@ window.showConfirm = showConfirm;
             container.appendChild(addBtn);
         }
         refreshGroupTabCounts();
+        renderGroupInvBar();
     }
 
     // 每個標籤顯示船數；有已回港的船時加一個綠點
@@ -6091,7 +6142,7 @@ window.showConfirm = showConfirm;
         });
     }
     // 船一回港，標籤的綠點就要亮：每秒重算一次（不用重新整理頁面）
-    setInterval(refreshGroupTabCounts, 1000);
+    setInterval(() => { refreshGroupTabCounts(); renderGroupInvBar(); }, 1000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshGroupTabCounts(); });
 
     // ── 群組標籤 Pointer 拖曳（水平，仿自訂連結設計）──
@@ -6242,6 +6293,8 @@ window.showConfirm = showConfirm;
         groupModalOriginalName = null;
         document.getElementById('groupModalTitle').innerText = '新增群組';
         document.getElementById('groupModalInput').value = '';
+        document.getElementById('groupModalInput').disabled = false;
+        groupInvFillModal(null);
         document.getElementById('groupModal').style.display = 'flex';
         setTimeout(() => document.getElementById('groupModalInput').focus(), 50);
     }
@@ -6249,10 +6302,13 @@ window.showConfirm = showConfirm;
     function openRenameGroupModal(name) {
         groupModalMode = 'rename';
         groupModalOriginalName = name;
-        document.getElementById('groupModalTitle').innerText = '重新命名群組';
-        document.getElementById('groupModalInput').value = name;
+        document.getElementById('groupModalTitle').innerText = '群組設定';
+        const inp = document.getElementById('groupModalInput');
+        inp.value = name;
+        inp.disabled = name === DEFAULT_GROUP;   // 「未分類」不能改名，只能設定庫存
+        groupInvFillModal(name);
         document.getElementById('groupModal').style.display = 'flex';
-        setTimeout(() => { const el = document.getElementById('groupModalInput'); el.focus(); el.select(); }, 50);
+        setTimeout(() => { const el = inp.disabled ? document.getElementById('groupInvTank') : inp; el.focus(); el.select(); }, 50);
     }
 
     function closeGroupModal() {
@@ -6264,6 +6320,7 @@ window.showConfirm = showConfirm;
         const name = input.value.trim();
         if (!name) { fieldError(input, '請輸入群組名稱'); return; }
         if (name === GROUP_ALL) { showAlert('這個名稱是保留字，請換一個'); return; }
+        const inv = groupInvReadModal(); if (!inv) return;
 
         if (groupModalMode === 'add') {
             if (allGroupNames().includes(name)) { showAlert('這個群組名稱已經存在'); return; }
@@ -6271,6 +6328,7 @@ window.showConfirm = showConfirm;
             saveGroups();
             // 新標籤在 mapNodeState 建立空物件
             if (!mapNodeState[name]) { mapNodeState[name] = {}; saveMapNodeState(); }
+            groupInvApply(name, inv);
             renderGroupTabs();
             refreshAllCardGroupSelects();
         } else {
@@ -6289,10 +6347,12 @@ window.showConfirm = showConfirm;
                     saveMapNodeState();
                 }
                 if (activeMapGroup === oldName) activeMapGroup = name;
+                if (groupInv[oldName]) { groupInv[name] = groupInv[oldName]; delete groupInv[oldName]; }
                 renderGroupTabs();
                 refreshAllCardGroupSelects();
                 applyGroupFilter();
             }
+            groupInvApply(name, inv);
         }
         closeGroupModal();
     }
@@ -6557,6 +6617,7 @@ window.showConfirm = showConfirm;
             // 刪除標籤時移除對應的海圖進度資料
             if (mapNodeState[name]) { delete mapNodeState[name]; saveMapNodeState(); }
             if (activeMapGroup === name) activeMapGroup = '未分類';
+            if (groupInv[name]) { delete groupInv[name]; saveGroupInv(); }
             renderGroupTabs();
             refreshAllCardGroupSelects();
             applyGroupFilter();
@@ -8094,9 +8155,11 @@ window.showConfirm = showConfirm;
             if (a.name !== b.name) add(t, 'ship', `改名：${a.name} → ${b.name}`);
             if (a.lv !== b.lv && b.lv) add(t, 'level', a.lv ? `等級 ${a.lv} → ${b.lv}` : `等級設為 ${b.lv}`);
             if (a.parts !== b.parts) add(t, 'parts', a.parts && b.parts ? `配件 ${a.parts} → ${b.parts}` : b.parts ? `配件設為 ${b.parts}` : '清除配件');
-            if (b.start && b.start !== a.start && b.end > b.start) {
+            // 新的一趟：開始時間往後移，而且上一趟已經（差不多）回港。截圖更新同一趟只會微調時間，不算
+            if (b.start && b.end > b.start && b.start !== a.start && (!a.start || (b.start - a.start > 10 * 60e3 && b.start >= a.end - 30 * 60e3))) {
                 const rt = b.route && b.route !== a.route ? shipLogRouteText(t) : '';
-                add(t, 'depart', `${rt ? '出發：' + rt + '，' : '開始計時，'}預計 ${subFmtEta(b.end)} 回港`);
+                const used = groupInvUseTanks(t);
+                add(t, 'depart', `${rt ? '出發：' + rt + '，' : '開始計時，'}預計 ${subFmtEta(b.end)} 回港${used ? `，青磷水 −${used}` : ''}`);
             }
         });
         _shipLogSnap.forEach((a, id) => { if (!seen.has(id)) shipLog.push({ at: now, id, ship: a.name, type: 'ship', text: '刪除船艇' }); });
@@ -8105,6 +8168,152 @@ window.showConfirm = showConfirm;
         try { localStorage.setItem(SHIP_LOG_KEY, JSON.stringify(shipLog)); } catch (e) {}
         shipLogRender();
     }
+    // ══ 群組庫存：青磷水、魔導機械修理材料（每個群組各自一份，可同步） ══
+    const GROUP_INV_KEY = 'sub_group_inv';
+    let groupInv = {};
+    function loadGroupInv() { try { const v = JSON.parse(localStorage.getItem(GROUP_INV_KEY) || '{}'); groupInv = v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { groupInv = {}; } }
+    loadGroupInv();
+    function saveGroupInv() {
+        Object.keys(groupInv).forEach(g => { const v = groupInv[g]; if (!v || (v.tank == null && v.repair == null)) delete groupInv[g]; });
+        try { if (Object.keys(groupInv).length) localStorage.setItem(GROUP_INV_KEY, JSON.stringify(groupInv)); else localStorage.removeItem(GROUP_INV_KEY); } catch (e) {}
+        window.SubSync?.changed();
+        renderGroupInvBar(true);
+    }
+    const groupOf = t => t.group || DEFAULT_GROUP;
+    const routeTanksOf = r => (r && r.secIds ? r.secIds.reduce((a, id) => a + (SUB_TANK[id] || 0), 0) : 0);
+    // 一艘船整組修一次要幾個材料：四個配件各自查 PARTS 最後一格
+    function shipRepairCost(t) {
+        const p = t.parts || {};
+        return PART_KEYS.reduce((sum, k) => {
+            const row = p[k] && (PARTS[k] || []).find(r => PART_CODE_TO_GRADE[r[0]] === p[k]);
+            return sum + (row && row[8] ? row[8] : 0);
+        }, 0);
+    }
+    function groupInvUseTanks(t) {
+        const g = groupOf(t), inv = groupInv[g];
+        if (!inv || inv.tank == null) return 0;
+        const n = routeTanksOf(t.lastRoute); if (!n) return 0;
+        inv.tank = Math.max(0, inv.tank - n);
+        try { localStorage.setItem(GROUP_INV_KEY, JSON.stringify(groupInv)); } catch (e) {}
+        setTimeout(() => renderGroupInvBar(true), 0);
+        return n;
+    }
+    // 每天大約用掉幾桶：每艘船依上一趟路線的青磷水 ÷ 航行天數
+    function groupTankPerDay(g) {
+        let r = 0;
+        savedTimers.forEach(t => {
+            if (groupOf(t) !== g) return;
+            const n = routeTanksOf(t.lastRoute), d = (t.endTime - t.startTime) / 864e5;
+            if (n && d > 0.04) r += n / d;
+        });
+        return r;
+    }
+    const groupRepairAll = g => savedTimers.filter(t => groupOf(t) === g).reduce((a, t) => a + shipRepairCost(t), 0);
+    let _ginvHtml = '';
+    function renderGroupInvBar(force) {
+        const bar = document.getElementById('groupInvBar'); if (!bar) return;
+        if (typeof _viewGroups !== 'undefined' && _viewGroups !== null) { if (!bar.hidden) { bar.hidden = true; _ginvHtml = ''; } return; }
+        const list = activeGroup === GROUP_ALL ? allGroupNames().filter(g => groupInv[g]) : [activeGroup];
+        let html = '';
+        list.forEach(g => {
+            const inv = groupInv[g] || {}, ga = escAttr(g);
+            const name = activeGroup === GROUP_ALL ? `<span class="ginv-g">${escapeHtml(g)}</span>` : '';
+            let items = '';
+            if (inv.tank == null && inv.repair == null) items = `<span class="ginv-none">還沒設定這個群組的庫存</span>`;
+            else {
+                if (inv.tank != null) {
+                    const rate = groupTankPerDay(g), days = rate ? inv.tank / rate : null;
+                    items += `<span class="ginv-item${days != null && days < 2 ? ' warn' : ''}" title="${rate ? `依每艘船上一趟的路線估算，每天約 ${rate.toFixed(1)} 桶` : '船還沒有路線紀錄，無法估算'}">青磷水 <b>${inv.tank}</b> 桶${days != null ? `<small>約 ${days < 10 ? days.toFixed(1) : Math.round(days)} 天</small>` : ''}</span>`;
+                }
+                if (inv.repair != null) {
+                    const all = groupRepairAll(g);
+                    items += `<span class="ginv-item${all && inv.repair < all ? ' warn' : ''}" title="${all ? `這個群組的船全部修一次要 ${all} 個` : '船還沒有設定配件'}">修理材料 <b>${inv.repair}</b> 個${all ? `<small>全修一次 ${all} 個</small>` : ''}</span>`;
+                }
+            }
+            const acts = `<span class="ginv-acts">${inv.repair != null ? `<button type="button" class="ginv-btn" data-ginv-repair="${ga}">修理</button>` : ''}<button type="button" class="ginv-btn" data-ginv-edit="${ga}">${inv.tank == null && inv.repair == null ? '設定庫存' : '設定'}</button></span>`;
+            html += `<div class="ginv-row">${name}${items}${acts}</div>`;
+        });
+        if (!force && html === _ginvHtml) return;
+        _ginvHtml = html; bar.innerHTML = html; bar.hidden = !html;
+    }
+    function groupInvFillModal(g) {
+        const inv = (g && groupInv[g]) || {};
+        document.getElementById('groupInvTank').value = inv.tank ?? '';
+        document.getElementById('groupInvRepair').value = inv.repair ?? '';
+    }
+    function groupInvReadModal() {
+        const out = {};
+        for (const [k, id] of [['tank', 'groupInvTank'], ['repair', 'groupInvRepair']]) {
+            const el = document.getElementById(id), v = el.value.trim();
+            if (v === '') { out[k] = null; continue; }
+            const n = Number(v);
+            if (!Number.isFinite(n) || n < 0 || n % 1) { fieldError(el, '請輸入 0 以上的整數'); return null; }
+            out[k] = n;
+        }
+        return out;
+    }
+    function groupInvApply(g, inv) {
+        const old = groupInv[g] || {}, ch = [];
+        if ((old.tank ?? null) !== inv.tank) ch.push(`青磷水 ${old.tank ?? '—'} → ${inv.tank ?? '不追蹤'}`);
+        if ((old.repair ?? null) !== inv.repair) ch.push(`修理材料 ${old.repair ?? '—'} → ${inv.repair ?? '不追蹤'}`);
+        if (!ch.length) return;
+        groupInv[g] = { tank: inv.tank, repair: inv.repair };
+        shipLogAdd({ id: '', ship: g, type: 'stock', text: ch.join('、') });
+        saveGroupInv();
+    }
+    function shipLogAdd(e) {
+        shipLog.push({ at: Date.now(), ...e });
+        if (shipLog.length > SHIP_LOG_MAX) shipLog = shipLog.slice(-SHIP_LOG_MAX);
+        try { localStorage.setItem(SHIP_LOG_KEY, JSON.stringify(shipLog)); } catch (e2) {}
+        shipLogRender();
+    }
+    // ── 修理視窗 ──
+    let _repairGroup = null;
+    function openRepairModal(g) {
+        _repairGroup = g;
+        const ships = savedTimers.filter(t => groupOf(t) === g);
+        document.getElementById('repairModalTitle').textContent = `記錄修理：${g}`;
+        document.getElementById('repairList').innerHTML = ships.length ? ships.map(t => {
+            const c = shipRepairCost(t);
+            return `<label class="repair-row${c ? '' : ' off'}"><input type="checkbox" value="${escAttr(t.id)}"${c ? '' : ' disabled'}><span>${escapeHtml(t.name)}</span><span>${c ? c + ' 個' : '未設定配件'}</span></label>`;
+        }).join('') : '<div class="repair-row off">這個群組沒有船</div>';
+        repairUpdateSum();
+        document.getElementById('repairModal').style.display = 'flex';
+    }
+    function repairPicked() { return [...document.querySelectorAll('#repairList input:checked')].map(i => savedTimers.find(t => t.id === i.value)).filter(Boolean); }
+    function repairUpdateSum() {
+        const pick = repairPicked(), need = pick.reduce((a, t) => a + shipRepairCost(t), 0), have = (groupInv[_repairGroup] || {}).repair ?? 0;
+        const el = document.getElementById('repairSum');
+        el.textContent = pick.length ? `${pick.length} 艘，共 ${need} 個（目前 ${have} 個${need > have ? '，不夠' : ''}）` : `目前 ${have} 個`;
+        el.classList.toggle('warn', need > have);
+        document.getElementById('repairOk').disabled = !pick.length;
+    }
+    function closeRepairModal() { document.getElementById('repairModal').style.display = 'none'; }
+    function submitRepair() {
+        const g = _repairGroup, inv = groupInv[g]; if (!inv) return closeRepairModal();
+        const pick = repairPicked(); if (!pick.length) return;
+        let total = 0;
+        pick.forEach(t => { const c = shipRepairCost(t); total += c; shipLog.push({ at: Date.now(), id: t.id, ship: t.name, type: 'repair', text: `修理配件，修理材料 −${c}` }); });
+        inv.repair = Math.max(0, (inv.repair || 0) - total);
+        shipLogAdd({ id: '', ship: g, type: 'stock', text: `修理材料剩 ${inv.repair} 個` });
+        saveGroupInv();
+        closeRepairModal();
+        showToast(`已扣除 ${total} 個修理材料`);
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('groupInvBar')?.addEventListener('click', e => {
+            const ed = e.target.closest('[data-ginv-edit]'), rp = e.target.closest('[data-ginv-repair]');
+            if (ed) openRenameGroupModal(ed.dataset.ginvEdit);
+            else if (rp) openRepairModal(rp.dataset.ginvRepair);
+        });
+        document.getElementById('repairList')?.addEventListener('change', repairUpdateSum);
+        document.getElementById('repairOk')?.addEventListener('click', submitRepair);
+        ['repairCancel', 'repairModalClose'].forEach(id => document.getElementById(id)?.addEventListener('click', closeRepairModal));
+        document.getElementById('repairModal')?.addEventListener('click', e => { if (e.target.id === 'repairModal') closeRepairModal(); });
+        renderGroupInvBar(true);
+    });
+    window.addEventListener('cloudDataLoaded', () => { loadGroupInv(); renderGroupInvBar(true); });
+
     function shipLogRender() {
         const list = document.getElementById('slogList'); if (!list) return;
         const shipSel = document.getElementById('slogShip'), typeSel = document.getElementById('slogType');
@@ -8114,7 +8323,7 @@ window.showConfirm = showConfirm;
         const fs = shipSel.value, ft = typeSel.value;
         const rows = shipLog.filter(e => (!fs || e.ship === fs) && (!ft || e.type === ft)).slice().reverse();
         if (!rows.length) { list.innerHTML = `<div class="slog-empty">${shipLog.length ? '沒有符合的紀錄' : '還沒有紀錄。出發、升級、換配件、新增或刪除船艇時會自動記在這裡。'}</div>`; return; }
-        const TAG = { depart: '出發', level: '升級', parts: '配件', ship: '船艇' };
+        const TAG = { depart: '出發', level: '升級', parts: '配件', ship: '船艇', repair: '修理', stock: '庫存' };
         let html = '', day = '';
         rows.forEach(e => {
             const d = new Date(e.at), dk = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
@@ -13261,7 +13470,7 @@ window.toggleUploadZone = function(btn) {
    ════════════════════════════════════════════════════════════ */
 (function () {
     const KEY = 'sub_sync_state';
-    const META = { groups: 'sub_groups', mapNodes: 'sub_map_nodes', craftParts: 'sub_craft_selected_parts', craftOwned: 'sub_craft_owned_map', links: 'sub_custom_links', presets: 'sub_gp_presets' };
+    const META = { groups: 'sub_groups', mapNodes: 'sub_map_nodes', craftParts: 'sub_craft_selected_parts', craftOwned: 'sub_craft_owned_map', links: 'sub_custom_links', presets: 'sub_gp_presets', groupInv: 'sub_group_inv' };
     const LEGACY_KEYS = ['timers', 'groups', 'mapNodes', 'craftParts', 'craftOwned', 'links'];
     const TOMB_KEEP = 60 * 864e5;
     const hash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + ':' + str.length; };
