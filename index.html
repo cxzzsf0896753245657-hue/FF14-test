@@ -3484,6 +3484,26 @@ window.UI_ACTIONS = {
             #panelRoute .rp-parts-grid .part-sel-trigger, #panelGear .rp-parts-grid .part-sel-trigger { min-width: 0; width: 100%; box-sizing: border-box; }
         }
 
+        /* ── 路線規劃／配件規劃：排版切換（上下分區／左右分區），寬度 1100px 以上才提供 ── */
+        .rp-layout-bar { display: none; }
+        @media (min-width: 1100px) {
+            .rp-layout-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: -4px 0 10px; font-size: 12.5px; color: var(--text-muted); grid-column: 1 / -1; }
+            .rp-layout-toggle { display: inline-flex; border: 1px solid var(--edit-border); border-radius: 8px; overflow: hidden; }
+            .rp-layout-toggle button { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+            .rp-layout-toggle button + button { border-left: 1px solid var(--edit-border); }
+            .rp-layout-toggle button svg.ic { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+            .rp-layout-toggle button[aria-pressed="true"] { background: rgba(var(--accent-rgb), .16); color: var(--accent-color); }
+            /* 左右分區：左邊一欄條件，右邊結果（跟著捲動固定在畫面上） */
+            #panelRoute > .rp-body.rp-side, #panelGear > .rp-body.rp-side { display: grid !important; grid-template-columns: minmax(400px, 460px) minmax(0, 1fr); column-gap: 14px; align-items: start; }
+            .rp-body.rp-side > * { grid-column: 1 !important; min-width: 0; }
+            .rp-body.rp-side > .rp-layout-bar { grid-column: 1 / -1 !important; }
+            .rp-body.rp-side > #routeResults, .rp-body.rp-side > #gpDiffResult { grid-column: 2 !important; grid-row: 2 / span 20; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; margin-top: 0; }
+            .rp-body.rp-side .rp-parts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+            .rp-body.rp-side > #routeResults:empty::before, .rp-body.rp-side > #gpDiffResult:empty::before { display: flex; align-items: center; justify-content: center; min-height: 240px; padding: 20px; border: 1px dashed var(--edit-border); border-radius: 12px; color: var(--text-muted); font-size: 13.5px; text-align: center; }
+            .rp-body.rp-side > #routeResults:empty::before { content: '設定好條件後按「搜尋航線」，結果會顯示在這裡'; }
+            .rp-body.rp-side > #gpDiffResult:empty::before { content: '選好船艇和目標物品後，差距分析會顯示在這裡'; }
+        }
+
         /* ── 船艇設定：再出發方式 ── */
         .cfg-rd { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
         .cfg-rd.off { opacity: .5; pointer-events: none; }
@@ -3974,8 +3994,18 @@ window.UI_ACTIONS = {
             }
             body.light-mode .rail-btn { color: var(--text-faint); }
             body.light-mode .rail-btn.active { color: var(--accent-color); }
-            .rail-sep { width: 36px; height: 1px; background: rgba(255,255,255,0.08); margin: 8px 0; flex-shrink: 0; }
-            body.light-mode .rail-sep { background: rgba(0,0,0,0.1); }
+            /* 自訂分隔線：可拖曳；滑過時出現 × 可以刪除 */
+            .rail-sep { position: relative; width: 56px; height: 14px; flex-shrink: 0; cursor: grab; display: flex; align-items: center; justify-content: center; border-radius: 6px; }
+            .rail-sep::before { content: ''; width: 36px; height: 1px; background: rgba(255,255,255,0.14); }
+            body.light-mode .rail-sep::before { background: rgba(0,0,0,0.14); }
+            .rail-sep:hover::before { background: var(--accent-color); }
+            .rail-sep-del { position: absolute; right: -6px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; border-radius: 50%; border: 0; background: var(--edit-border); color: var(--text-color); font-size: 11px; line-height: 18px; padding: 0; cursor: pointer; opacity: 0; transition: opacity var(--duration-quick) var(--ease-smooth-out); }
+            .rail-sep:hover .rail-sep-del, .rail-sep-del:focus-visible { opacity: 1; }
+            .rail-sep-del:hover { background: var(--warning-color, #e07b7b); color: #fff; }
+            .rail-add-sep { margin-top: auto; width: 56px; height: 24px; flex-shrink: 0; border: 1px dashed transparent; border-radius: 8px; background: transparent; color: var(--text-faint); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 12px; opacity: .45; transition: opacity var(--duration-quick) var(--ease-smooth-out), border-color var(--duration-quick) var(--ease-smooth-out); }
+            .rail-add-sep .rail-add-line { width: 18px; height: 1px; background: currentColor; }
+            #deskRail:hover .rail-add-sep { opacity: .8; }
+            .rail-add-sep:hover { opacity: 1 !important; border-color: var(--edit-border); color: var(--accent-color); }
             .rail-dot { position: absolute; top: 6px; right: 14px; width: 8px; height: 8px; border-radius: 50%; background: #5dba8a; box-shadow: 0 0 0 2px var(--card-color); }
 
             /* 面板：只顯示目前選擇的那一項 */
@@ -4369,6 +4399,7 @@ window.icHtml = function (t) {
     <button type="button" class="rail-btn" data-view="cloudSyncContent" data-title="雲端同步" data-desc="跨裝置同步資料、與部隊成員共用艦隊"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-cloud" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="rail-lbl">同步</span><span class="rail-dot" id="railCloudDot" hidden></span></button>
     <button type="button" class="rail-btn" data-view="content_log" data-title="船艇日誌" data-desc="自動記錄出發、升級、換配件、新增與刪除"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-list" aria-hidden="true"><use href="#i-list"/></svg></span><span class="rail-lbl">日誌</span></button>
     <button type="button" class="rail-btn" data-view="content4" data-title="開發日記" data-desc="版本更新紀錄"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-notebook-pen" aria-hidden="true"><use href="#i-notebook-pen"/></svg></span><span class="rail-lbl">開發</span></button>
+    <button type="button" class="rail-add-sep" id="railAddSep" title="加入分隔線（加入後可以拖曳到想要的位置）" aria-label="加入分隔線"><span aria-hidden="true">＋</span><span class="rail-add-line" aria-hidden="true"></span></button>
 </nav>
 <div id="deskDrawerBackdrop" hidden></div>
 
@@ -4938,6 +4969,7 @@ window.icHtml = function (t) {
         <!-- 路線規劃分頁 -->
         <div id="panelRoute" role="tabpanel" aria-labelledby="tabRoute" style="display:none;">
             <div class="rp-body u45">
+                <div class="rp-layout-bar"><span>排版</span><div class="rp-layout-toggle" role="group" aria-label="排版"><button type="button" data-rpl="stack" aria-pressed="true" title="上下分區：條件在上、結果在下"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/></svg>上下</button><button type="button" data-rpl="side" aria-pressed="false" title="左右分區：條件在左、結果在右"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="16" rx="1.5"/><rect x="14" y="4" width="6" height="16" rx="1.5"/></svg>左右</button></div></div>
 
                 <div class="rp-section">
                     <div class="rp-section-head">
@@ -5133,6 +5165,7 @@ window.icHtml = function (t) {
         <!-- 配件規劃分頁 -->
         <div id="panelGear" role="tabpanel" aria-labelledby="tabGear" style="display:none;">
             <div class="rp-body u45">
+                <div class="rp-layout-bar"><span>排版</span><div class="rp-layout-toggle" role="group" aria-label="排版"><button type="button" data-rpl="stack" aria-pressed="true" title="上下分區：條件在上、結果在下"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/></svg>上下</button><button type="button" data-rpl="side" aria-pressed="false" title="左右分區：條件在左、結果在右"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="16" rx="1.5"/><rect x="14" y="4" width="6" height="16" rx="1.5"/></svg>左右</button></div></div>
 
                 <!-- 區段 1：選擇目標船艇 -->
                 <div class="rp-section">
@@ -8801,7 +8834,7 @@ window.showConfirm = showConfirm;
     // ══ 拖曳排序：左側工具列、上方分頁（手機底部導航跟上方分頁同一個順序） ══
     const TAB_ORDER_KEY = 'sub_tab_order', RAIL_ORDER_KEY = 'sub_rail_order';
     const tabKeyOf = el => el.id.replace(/^(tab|mobNav)/, '').toLowerCase();
-    const railKeyOf = el => el.dataset.view || 'manual';
+    const railKeyOf = el => el.classList.contains('rail-sep') ? 'sep:' + el.dataset.sep : (el.dataset.view || 'manual');
     let _tabDefault = null, _railDefault = null;
     function readOrder(k) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return Array.isArray(v) ? v : null; } catch (e) { return null; } }
     // 存檔裡沒有的新項目：插回它在預設順序中的位置
@@ -8818,12 +8851,53 @@ window.showConfirm = showConfirm;
         order.forEach(k => { const n = map.get(k); if (n) box.insertBefore(n, anchor); });
         anchor.remove();
     }
+    // 路線規劃／配件規劃的排版（每個分頁各自記住）
+    const RP_LAYOUT_KEY = 'sub_rp_layout';
+    function rpLayoutGet() { try { const v = JSON.parse(localStorage.getItem(RP_LAYOUT_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+    function rpLayoutApply() {
+        const v = rpLayoutGet();
+        ['panelRoute', 'panelGear'].forEach(pid => {
+            const body = document.querySelector(`#${pid} > .rp-body`); if (!body) return;
+            const mode = v[pid] === 'side' ? 'side' : 'stack';
+            body.classList.toggle('rp-side', mode === 'side');
+            body.querySelectorAll('[data-rpl]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rpl === mode)));
+        });
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        rpLayoutApply();
+        document.querySelectorAll('.rp-layout-toggle').forEach(g => g.addEventListener('click', e => {
+            const b = e.target.closest('[data-rpl]'); if (!b) return;
+            const pid = g.closest('[role="tabpanel"]').id, v = rpLayoutGet();
+            if (b.dataset.rpl === 'side') v[pid] = 'side'; else delete v[pid];
+            try { if (Object.keys(v).length) localStorage.setItem(RP_LAYOUT_KEY, JSON.stringify(v)); else localStorage.removeItem(RP_LAYOUT_KEY); } catch (e2) {}
+            window.SubSync?.changed();
+            rpLayoutApply();
+        }));
+    });
+    window.addEventListener('cloudDataLoaded', () => rpLayoutApply());
+
     function applyNavOrders() {
         const tabs = [...document.querySelectorAll('#rpPanelTabs > .rp-panel-tab')];
         const rail = [...document.querySelectorAll('#deskRail > .rail-btn')];
         if (!_tabDefault) _tabDefault = tabs.map(tabKeyOf);
         if (!_railDefault) _railDefault = rail.map(railKeyOf);
-        const to = mergeOrder(readOrder(TAB_ORDER_KEY), _tabDefault), ro = mergeOrder(readOrder(RAIL_ORDER_KEY), _railDefault);
+        const savedRail = readOrder(RAIL_ORDER_KEY) || [];
+        const sepKeys = savedRail.filter(k => typeof k === 'string' && k.startsWith('sep:'));
+        // 依存檔重建分隔線
+        const railBox = document.getElementById('deskRail');
+        if (railBox) {
+            railBox.querySelectorAll(':scope > .rail-sep').forEach(n => n.remove());
+            const addBtn = document.getElementById('railAddSep');
+            sepKeys.forEach(k => {
+                const d = document.createElement('div'); d.className = 'rail-sep'; d.dataset.sep = k.slice(4); d.setAttribute('role', 'separator'); d.title = '拖曳調整位置';
+                d.innerHTML = '<button type="button" class="rail-sep-del" aria-label="刪除分隔線" title="刪除分隔線">×</button>';
+                railBox.insertBefore(d, addBtn);
+            });
+            rail.length = 0; rail.push(...railBox.querySelectorAll(':scope > .rail-btn, :scope > .rail-sep'));
+        }
+        const railDef = _railDefault.concat(sepKeys);
+        const ro = savedRail.length ? (() => { const o = savedRail.filter(k => railDef.includes(k)); railDef.forEach(k => { if (!o.includes(k)) o.push(k); }); return o; })() : _railDefault.slice();
+        const to = mergeOrder(readOrder(TAB_ORDER_KEY), _tabDefault);
         reorderChildren(tabs, to, tabKeyOf);
         const mobItems = [...document.querySelectorAll('#mobileBottomNav > .mob-nav-item:not(#mobNavTools):not(#mobNavMore)')];
         reorderChildren(mobItems, to, tabKeyOf);
@@ -8832,7 +8906,6 @@ window.showConfirm = showConfirm;
         mobMoreSync();
         renderMobMore();
         reorderChildren(rail, ro, railKeyOf);
-        document.getElementById('deskRail')?.classList.toggle('rail-custom', ro.join() !== _railDefault.join());
         // 手機「工具」頁的摺疊區塊也跟著左側順序
         const pairs = ro.map(k => { const b = document.querySelector(`.collapsible-wrapper > .collapsible-btn[aria-controls="${k}"]`); const c = b && document.getElementById(k); return b && c && c.previousElementSibling === b ? [b, c] : null; }).filter(Boolean);
         if (pairs.length > 1) {
@@ -8880,6 +8953,7 @@ window.showConfirm = showConfirm;
         const stopTouchScroll = e => { if (st && st.on) e.preventDefault(); };
         box.addEventListener('pointerdown', e => {
             if (e.button > 0) return;
+            if (e.target.closest('.rail-sep-del')) return;
             const it = e.target.closest(sel); if (!it || it.parentNode !== box) return;
             st = { it, id: e.pointerId, x: e.clientX, y: e.clientY, on: false, touch: e.pointerType !== 'mouse' };
             if (st.touch) st.timer = setTimeout(() => { if (st && !st.on) begin(); }, 400);
@@ -8935,7 +9009,20 @@ window.showConfirm = showConfirm;
             if (e.target.id === 'mobMoreSheet') mobMoreClose();
         });
         document.addEventListener('keydown', e => { if (e.key === 'Escape') mobMoreClose(); });
-        makeSortable(document.getElementById('deskRail'), '.rail-btn', 'y', () => saveNavOrder(RAIL_ORDER_KEY, [...document.querySelectorAll('#deskRail > .rail-btn')].map(railKeyOf), _railDefault));
+        const railKeys = () => [...document.querySelectorAll('#deskRail > .rail-btn, #deskRail > .rail-sep')].map(railKeyOf);
+        makeSortable(document.getElementById('deskRail'), '.rail-btn, .rail-sep', 'y', () => saveNavOrder(RAIL_ORDER_KEY, railKeys(), _railDefault));
+        document.getElementById('railAddSep')?.addEventListener('click', () => {
+            const keys = railKeys(); keys.push('sep:' + Date.now().toString(36));
+            try { localStorage.setItem(RAIL_ORDER_KEY, JSON.stringify(keys)); } catch (e) {}
+            window.SubSync?.changed(); applyNavOrders();
+            showToast('已加入分隔線，拖曳它就能移到想要的位置');
+        });
+        document.getElementById('deskRail')?.addEventListener('click', e => {
+            const del = e.target.closest('.rail-sep-del'); if (!del) return;
+            e.stopPropagation();
+            del.closest('.rail-sep').remove();
+            saveNavOrder(RAIL_ORDER_KEY, railKeys(), _railDefault);
+        });
     });
 
     // ══ 庫存管理分頁 ══
@@ -14238,7 +14325,7 @@ window.toggleUploadZone = function(btn) {
    ════════════════════════════════════════════════════════════ */
 (function () {
     const KEY = 'sub_sync_state';
-    const META = { groups: 'sub_groups', mapNodes: 'sub_map_nodes', craftParts: 'sub_craft_selected_parts', craftOwned: 'sub_craft_owned_map', links: 'sub_custom_links', presets: 'sub_gp_presets', groupInv: 'sub_group_inv', tabOrder: 'sub_tab_order', railOrder: 'sub_rail_order', doneSort: 'sub_sort_done' };
+    const META = { groups: 'sub_groups', mapNodes: 'sub_map_nodes', craftParts: 'sub_craft_selected_parts', craftOwned: 'sub_craft_owned_map', links: 'sub_custom_links', presets: 'sub_gp_presets', groupInv: 'sub_group_inv', tabOrder: 'sub_tab_order', railOrder: 'sub_rail_order', doneSort: 'sub_sort_done', rpLayout: 'sub_rp_layout' };
     const LEGACY_KEYS = ['timers', 'groups', 'mapNodes', 'craftParts', 'craftOwned', 'links'];
     const TOMB_KEEP = 60 * 864e5;
     const hash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + ':' + str.length; };
