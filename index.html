@@ -2023,6 +2023,16 @@ window.UI_ACTIONS = {
             transition: border-color var(--duration-quick) var(--ease-smooth-out);
         }
         .fleet-sort-wrap:focus-within { border-color: var(--accent-color); }
+        .fleet-sort-set { width: 34px; height: 34px; flex-shrink: 0; display: inline-grid; place-items: center; border-radius: 8px; border: 1px solid var(--edit-border); background: var(--edit-bg); color: var(--text-muted); cursor: pointer; }
+        .fleet-sort-set:hover { color: var(--accent-color); border-color: var(--accent-color); }
+        .fleet-sort-set.custom { color: var(--accent-color); }
+        .dsort-list, .dsort-dir { display: grid; gap: 6px; }
+        .dsort-list { grid-template-columns: 1fr 1fr; }
+        .dsort-dir { grid-template-columns: 1fr 1fr; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--edit-border); }
+        .dsort-list label, .dsort-dir label { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--edit-border); border-radius: 9px; font-size: 13.5px; cursor: pointer; }
+        .dsort-list label:has(input:checked), .dsort-dir label:has(input:checked) { border-color: var(--accent-color); background: rgba(var(--accent-rgb), .1); }
+        .dsort-list input, .dsort-dir input { accent-color: var(--accent-color); margin: 0; }
+        .dsort-note { margin: 10px 0 0; font-size: 12px; color: #e8a33d; }
         .fleet-sort-icon { font-size: 13px; color: var(--text-muted); flex-shrink: 0; }
         .fleet-sort-wrap select {
             background: var(--edit-bg); border: none; color: var(--text-color);
@@ -4891,6 +4901,7 @@ window.icHtml = function (t) {
                             <option value="level_desc">等級 大→小</option>
                         </select>
                     </div>
+                    <button type="button" class="fleet-sort-set" id="doneSortBtn" title="已回港的排序設定" aria-label="已回港的排序設定" aria-haspopup="dialog"><svg class="ic ic-settings" aria-hidden="true"><use href="#i-settings"/></svg></button>
                 </div>
             </div>
             <div id="listColTip" hidden><svg class="ic ic-lightbulb" aria-hidden="true"><use href="#i-lightbulb"/></svg> 按住欄位名稱前的 <b>⠿</b> 左右拖曳，可以調整欄位順序<button type="button" data-on-click="a131" aria-label="關閉提示" title="不再顯示"><svg class="ic ic-x" aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -5516,6 +5527,29 @@ window.icHtml = function (t) {
 <div id="cardMorePop" class="card-more-pop" role="menu" hidden>
     <label class="cmp-row"><span>移到群組</span><select id="cardMoreGroup" class="edit-input"></select></label>
     <button type="button" class="cmp-del" id="cardMoreDelete" role="menuitem"><svg class="ic ic-trash-2" aria-hidden="true"><use href="#i-trash-2"/></svg> 刪除這艘船</button>
+</div>
+<div id="doneSortModal" role="dialog" aria-modal="true" aria-labelledby="doneSortTitle" class="sub-modal-overlay">
+    <div class="sub-modal-box" style="width:360px;" data-stop-click>
+        <div class="sub-modal-title">
+            <span id="doneSortTitle">已回港的排序</span>
+            <button type="button" class="sub-modal-close" id="doneSortClose" aria-label="關閉"><svg class="ic ic-x" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <p class="ginv-hint" style="margin:0 0 10px;">「回港時間 近→遠」排序時，已回港的船會排在最前面，這裡決定它們彼此的順序。</p>
+        <div class="dsort-list" role="radiogroup" aria-label="排序依據" id="doneSortField">
+            <label><input type="radio" name="dsortF" value="name"><span>船艇名稱</span></label>
+            <label><input type="radio" name="dsortF" value="end"><span>回港時間</span></label>
+            <label><input type="radio" name="dsortF" value="level"><span>等級</span></label>
+            <label><input type="radio" name="dsortF" value="start"><span>出航時間</span></label>
+        </div>
+        <div class="dsort-dir" role="radiogroup" aria-label="順序" id="doneSortDir">
+            <label><input type="radio" name="dsortD" value="asc"><span id="dsortAsc"></span></label>
+            <label><input type="radio" name="dsortD" value="desc"><span id="dsortDesc"></span></label>
+        </div>
+        <p class="dsort-note" id="doneSortNote" hidden></p>
+        <div class="sub-modal-actions">
+            <button type="button" class="btn-top" id="doneSortOk" style="background:var(--accent-color); color:#fff; border-color:var(--accent-color);">完成</button>
+        </div>
+    </div>
 </div>
 <div id="repairModal" role="dialog" aria-modal="true" aria-labelledby="repairModalTitle" class="sub-modal-overlay">
     <div class="sub-modal-box" style="width:360px;" data-stop-click>
@@ -9048,7 +9082,9 @@ window.showConfirm = showConfirm;
             return [...timers].sort(nameCompare);
         }
         if (sort === 'time_asc') {
-            const sortedFinished = [...finished].sort(nameCompare);
+            const ds = doneSortGet(), dir = ds.d === 'desc' ? -1 : 1;
+            const key = { name: null, end: t => t.endTime || 0, level: levelNum, start: t => t.startTime || 0 }[ds.f];
+            const sortedFinished = [...finished].sort((a, b) => (key ? (key(a) - key(b)) * dir : nameCompare(a, b) * dir) || nameCompare(a, b));
             const sortedActive   = [...active].sort((a, b) => a.endTime - b.endTime || nameCompare(a, b));
             return [...sortedFinished, ...sortedActive];
         }
@@ -9060,6 +9096,53 @@ window.showConfirm = showConfirm;
         }
         return timers;
     }
+
+    // ── 已回港的排序（只在「回港時間 近→遠」時用到）──
+    const DONE_SORT_KEY = 'sub_sort_done';
+    const DONE_SORT_LABEL = { name: ['A → Z', 'Z → A'], end: ['最早回港在前', '最近回港在前'], level: ['低 → 高', '高 → 低'], start: ['最早出航在前', '最近出航在前'] };
+    function doneSortGet() {
+        try { const v = JSON.parse(localStorage.getItem(DONE_SORT_KEY) || 'null'); if (v && DONE_SORT_LABEL[v.f]) return { f: v.f, d: v.d === 'desc' ? 'desc' : 'asc' }; } catch (e) {}
+        return { f: 'name', d: 'asc' };
+    }
+    function doneSortSave(v) {
+        try { if (v.f === 'name' && v.d === 'asc') localStorage.removeItem(DONE_SORT_KEY); else localStorage.setItem(DONE_SORT_KEY, JSON.stringify(v)); } catch (e) {}
+        window.SubSync?.changed();
+        doneSortBtnSync();
+        applySortAndRender();
+    }
+    function doneSortBtnSync() {
+        const v = doneSortGet(), b = document.getElementById('doneSortBtn'); if (!b) return;
+        const custom = !(v.f === 'name' && v.d === 'asc');
+        b.classList.toggle('custom', custom);
+        b.title = `已回港的排序：${{ name: '船艇名稱', end: '回港時間', level: '等級', start: '出航時間' }[v.f]}（${DONE_SORT_LABEL[v.f][v.d === 'desc' ? 1 : 0]}）`;
+    }
+    function doneSortRenderModal() {
+        const v = doneSortGet();
+        document.querySelectorAll('input[name="dsortF"]').forEach(i => { i.checked = i.value === v.f; });
+        document.querySelectorAll('input[name="dsortD"]').forEach(i => { i.checked = i.value === v.d; });
+        document.getElementById('dsortAsc').textContent = DONE_SORT_LABEL[v.f][0];
+        document.getElementById('dsortDesc').textContent = DONE_SORT_LABEL[v.f][1];
+        const note = document.getElementById('doneSortNote'), cur = document.getElementById('sortSelect').value;
+        note.hidden = cur === 'time_asc';
+        if (cur !== 'time_asc') note.textContent = `目前的排序是「${document.getElementById('sortSelect').selectedOptions[0].textContent}」，已回港的船不會分開排，切到「回港時間 近→遠」才會套用。`;
+    }
+    function doneSortOpen() { doneSortRenderModal(); document.getElementById('doneSortModal').style.display = 'flex'; document.querySelector('input[name="dsortF"]:checked')?.focus(); }
+    function doneSortClose() { document.getElementById('doneSortModal').style.display = 'none'; document.getElementById('doneSortBtn')?.focus(); }
+    document.addEventListener('DOMContentLoaded', () => {
+        const m = document.getElementById('doneSortModal'); if (!m) return;
+        document.getElementById('doneSortBtn').addEventListener('click', doneSortOpen);
+        ['doneSortClose', 'doneSortOk'].forEach(id => document.getElementById(id).addEventListener('click', doneSortClose));
+        m.addEventListener('click', e => { if (e.target === m) doneSortClose(); });
+        m.addEventListener('keydown', e => { if (e.key === 'Escape') doneSortClose(); });
+        m.addEventListener('change', e => {
+            const v = doneSortGet();
+            if (e.target.name === 'dsortF') { v.f = e.target.value; v.d = e.target.value === 'level' ? 'desc' : 'asc'; }
+            else if (e.target.name === 'dsortD') v.d = e.target.value;
+            doneSortSave(v); doneSortRenderModal();
+        });
+        doneSortBtnSync();
+    });
+    window.addEventListener('cloudDataLoaded', () => { doneSortBtnSync(); });
 
     function applySortAndRender() {
         currentSort = document.getElementById('sortSelect').value;
@@ -14146,7 +14229,7 @@ window.toggleUploadZone = function(btn) {
    ════════════════════════════════════════════════════════════ */
 (function () {
     const KEY = 'sub_sync_state';
-    const META = { groups: 'sub_groups', mapNodes: 'sub_map_nodes', craftParts: 'sub_craft_selected_parts', craftOwned: 'sub_craft_owned_map', links: 'sub_custom_links', presets: 'sub_gp_presets', groupInv: 'sub_group_inv', tabOrder: 'sub_tab_order', railOrder: 'sub_rail_order' };
+    const META = { groups: 'sub_groups', mapNodes: 'sub_map_nodes', craftParts: 'sub_craft_selected_parts', craftOwned: 'sub_craft_owned_map', links: 'sub_custom_links', presets: 'sub_gp_presets', groupInv: 'sub_group_inv', tabOrder: 'sub_tab_order', railOrder: 'sub_rail_order', doneSort: 'sub_sort_done' };
     const LEGACY_KEYS = ['timers', 'groups', 'mapNodes', 'craftParts', 'craftOwned', 'links'];
     const TOMB_KEEP = 60 * 864e5;
     const hash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + ':' + str.length; };
