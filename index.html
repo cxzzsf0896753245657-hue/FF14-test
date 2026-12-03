@@ -314,6 +314,7 @@ window.UI_ACTIONS = {
     a212: function (event) { switchMobileTab('stock') },
     a213: function (event) { cardToggleDetail(this.dataset.tid) },
     a214: function (event) { cardMoreOpen(this, this.dataset.tid) },
+    a215: function (event) { toggleCollapse('content_log', this) },
     a206: function (event) { if (_nameNoteSave) { clearTimeout(_nameNoteSave); _nameNoteSave = null; saveActiveTimers(); } closeNameEdit() },
     a67: function (event) { gpApplyPreset(this.value); gpShowPresetHint(this.value); gpMyCloseForm(); gpMyRefreshBtns() },
     a68: function (event) { gpShowPresetHint(this.value) },
@@ -1660,24 +1661,34 @@ window.UI_ACTIONS = {
         .repair-row span:last-child { font-variant-numeric: tabular-nums; opacity: .75; font-size: 12px; }
         .repair-sum { margin-top: 8px; font-size: 12.5px; text-align: right; }
         .repair-sum.warn { color: var(--warning-color, #e07b7b); }
-        .slog-tag.repair { background: rgba(120,160,230,.18); color: #7fa6e6; }
+        .slog-tag.repair { background: rgba(120,160,230,.2); color: #7fa6e6; }
         .slog-tag.stock { background: color-mix(in srgb, var(--text-color) 14%, transparent); }
-        .slog-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
-        .slog-bar select { flex: 1 1 120px; min-width: 0; padding: 5px 8px; font-size: 12.5px; }
-        .slog-clear { border: 1px solid var(--edit-border); background: transparent; color: inherit; border-radius: 7px; padding: 5px 10px; font-size: 12px; cursor: pointer; opacity: .75; }
-        .slog-clear:hover { opacity: 1; border-color: var(--warning-color, #e07b7b); color: var(--warning-color, #e07b7b); }
-        .slog-list { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
-        .slog-day { margin: 10px 0 4px; font-size: 12px; font-weight: 700; color: var(--accent-color); }
+        .slog-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+        .slog-bar .rsel-trigger { flex: 1 1 130px; min-width: 0; height: 36px; font-size: 13.5px; }
+        .slog-clear { height: 36px; border: 1px solid var(--edit-border); background: transparent; color: var(--text-muted); border-radius: 10px; padding: 0 12px; font: inherit; font-size: 13px; cursor: pointer; }
+        .slog-clear:hover { border-color: var(--warning-color, #e07b7b); color: var(--warning-color, #e07b7b); }
+        .slog-list { display: flex; flex-direction: column; gap: 6px; }
+        .slog-day { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 14px 0 2px; padding-bottom: 6px; border-bottom: 1px solid var(--edit-border); font-size: 13px; font-weight: 700; color: var(--text-strong); }
+        .slog-day small { font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
         .slog-day:first-child { margin-top: 0; }
-        .slog-item { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 8px; padding: 5px 4px; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 7%, transparent); line-height: 1.45; }
-        .slog-time { font-size: 11.5px; opacity: .55; font-variant-numeric: tabular-nums; padding-top: 1px; }
-        .slog-ship { font-weight: 700; margin-right: 6px; }
-        .slog-tag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 4px; font-size: 11px; font-weight: 700; background: color-mix(in srgb, var(--text-color) 10%, transparent); }
-        .slog-tag.depart { background: rgba(var(--accent-rgb), .18); color: var(--accent-color); }
-        .slog-tag.level { background: rgba(93,186,138,.18); color: #5dba8a; }
-        .slog-tag.parts { background: rgba(233,196,106,.18); color: #d9a93e; }
-        .slog-empty, .slog-note { font-size: 12px; opacity: .6; }
-        .slog-note { margin: 10px 0 0; }
+        .slog-item { display: flex; flex-direction: column; gap: 4px; padding: 9px 12px; border-radius: 10px; background: color-mix(in srgb, var(--text-color) 4%, transparent); line-height: 1.5; }
+        .slog-l1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .slog-ship { font-size: 14px; font-weight: 700; color: var(--text-strong); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .slog-time { flex-shrink: 0; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+        .slog-l2 { font-size: 13px; color: var(--text-color); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+        .slog-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+        .slog-chip { padding: 1px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--text-color) 10%, transparent); color: var(--text-strong); }
+        .slog-chip.tank { background: rgba(90,170,220,.16); color: #6fb9e6; }
+        .slog-chip.dur { background: rgba(232,163,61,.16); color: #e8a33d; }
+        .slog-tag { flex-shrink: 0; padding: 1px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; background: color-mix(in srgb, var(--text-color) 12%, transparent); color: var(--text-strong); }
+        .slog-tag.depart { background: rgba(var(--accent-rgb), .2); color: var(--accent-color); }
+        .slog-tag.level { background: rgba(93,186,138,.2); color: #5dba8a; }
+        .slog-tag.parts { background: rgba(233,196,106,.2); color: #d9a93e; }
+        .slog-empty { padding: 18px 12px; border: 1px dashed var(--edit-border); border-radius: 10px; text-align: center; font-size: 13px; color: var(--text-muted); }
+        .slog-note { margin: 12px 0 0; font-size: 12px; color: var(--text-muted); }
+        body.light-mode .slog-chip.tank { color: #2f7fae; }
+        body.light-mode .slog-chip.dur, body.light-mode .slog-tag.parts { color: #a0670d; }
+        body.light-mode .slog-tag.level { color: #2f8a5c; }
         @media (min-width: 641px) {
             #smLoot .sm-row, #smLoot .sm-thead { display: grid; row-gap: 0; grid-template-columns: 18px minmax(82px, 1fr) 70px 100px 66px minmax(56px, 100px) 76px; column-gap: 12px; align-items: center; }
             #smLoot .sm-row { flex-wrap: nowrap; }
@@ -4635,7 +4646,7 @@ window.icHtml = function (t) {
                         </div>
                     </div>
             </div>
-            <button type="button" class="collapsible-btn" data-on-click="a36" aria-expanded="false" aria-controls="content_log"><span>+</span> 船艇日誌</button>
+            <button type="button" class="collapsible-btn" data-on-click="a215" aria-expanded="false" aria-controls="content_log"><span>+</span> 船艇日誌</button>
             <div id="content_log" class="content">
                 <div class="slog-bar">
                     <select id="slogShip" aria-label="篩選船艇"><option value="">全部船艇</option></select>
@@ -9084,7 +9095,7 @@ window.showConfirm = showConfirm;
             `<div class="stk-sum"><small>修理材料合計</small><b>${totRep}</b><span>個</span></div>`
         ].join('') : '';
         const rows = shipLog.filter(e => e.type === 'stock' || e.type === 'repair' || (e.type === 'depart' && e.text.includes('青磷水'))).slice(-15).reverse();
-        document.getElementById('stkLog').innerHTML = rows.length ? rows.map(e => { const d = new Date(e.at); return `<div class="slog-item"><span class="slog-time">${d.getMonth() + 1}/${d.getDate()} ${_pad2(d.getHours())}:${_pad2(d.getMinutes())}</span><span><span class="slog-tag ${e.type}">${{ stock: '庫存', repair: '修理', depart: '出發' }[e.type]}</span><span class="slog-ship">${escapeHtml(e.ship)}</span>${escapeHtml(e.text)}</span></div>`; }).join('') : '<div class="slog-empty">還沒有紀錄</div>';
+        document.getElementById('stkLog').innerHTML = rows.length ? rows.map(e => slogItemHtml(e, { stock: '庫存', repair: '修理', depart: '出發' }, true)).join('') : '<div class="slog-empty">還沒有紀錄</div>';
     }
     function stkSet(g, k, val) {
         const cur = groupInv[g] || {};
@@ -9126,6 +9137,24 @@ window.showConfirm = showConfirm;
         else document.querySelector('.rail-btn[data-view="content_log"]')?.click();
     }
 
+    function slogDayLabel(d) {
+        const t = new Date(); t.setHours(0, 0, 0, 0);
+        const x = new Date(d); x.setHours(0, 0, 0, 0);
+        const diff = Math.round((t - x) / 864e5), wk = '日一二三四五六'[d.getDay()];
+        const base = `${d.getMonth() + 1}/${d.getDate()}（${wk}）`;
+        return diff === 0 ? `今天 ${base}` : diff === 1 ? `昨天 ${base}` : (d.getFullYear() !== t.getFullYear() ? d.getFullYear() + '/' : '') + base;
+    }
+    // 一筆紀錄：第一行標籤＋船名＋時間，第二行內容；「青磷水 −6」「耐久 −14%」這類數量變化變成小徽章
+    function slogItemHtml(e, TAG, withDate) {
+        const d = new Date(e.at);
+        const time = (withDate ? `${d.getMonth() + 1}/${d.getDate()} ` : '') + `${_pad2(d.getHours())}:${_pad2(d.getMinutes())}`;
+        const segs = String(e.text || '').split('，');
+        const chips = [], main = [];
+        segs.forEach(sg => { if (/^(青磷水|耐久|修理材料) [−+-]/.test(sg)) chips.push(sg); else main.push(sg); });
+        const chipHtml = chips.map(c => `<span class="slog-chip${/^耐久/.test(c) ? ' dur' : /^青磷水/.test(c) ? ' tank' : ''}">${escapeHtml(c)}</span>`).join('');
+        return `<div class="slog-item"><div class="slog-l1"><span class="slog-tag ${e.type}">${TAG[e.type] || ''}</span><span class="slog-ship">${escapeHtml(e.ship)}</span><span class="slog-time">${time}</span></div>`
+            + `<div class="slog-l2">${escapeHtml(main.join('，'))}${chipHtml ? `<span class="slog-chips">${chipHtml}</span>` : ''}</div></div>`;
+    }
     function shipLogRender() {
         const list = document.getElementById('slogList'); if (!list) return;
         const shipSel = document.getElementById('slogShip'), typeSel = document.getElementById('slogType');
@@ -9137,10 +9166,12 @@ window.showConfirm = showConfirm;
         if (!rows.length) { list.innerHTML = `<div class="slog-empty">${shipLog.length ? '沒有符合的紀錄' : '還沒有紀錄。出發、升級、換配件、新增或刪除船艇時會自動記在這裡。'}</div>`; return; }
         const TAG = { depart: '出發', level: '升級', parts: '配件', ship: '船艇', repair: '修理', stock: '庫存' };
         let html = '', day = '';
+        const counts = {};
+        rows.forEach(e => { const d = new Date(e.at), k = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; counts[k] = (counts[k] || 0) + 1; });
         rows.forEach(e => {
             const d = new Date(e.at), dk = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
-            if (dk !== day) { day = dk; html += `<div class="slog-day">${dk}</div>`; }
-            html += `<div class="slog-item"><span class="slog-time">${_pad2(d.getHours())}:${_pad2(d.getMinutes())}</span><span><span class="slog-tag ${e.type}">${TAG[e.type] || ''}</span><span class="slog-ship">${escapeHtml(e.ship)}</span>${escapeHtml(e.text)}</span></div>`;
+            if (dk !== day) { day = dk; html += `<div class="slog-day"><span>${slogDayLabel(d)}</span><small>${counts[dk]} 筆</small></div>`; }
+            html += slogItemHtml(e, TAG, false);
         });
         list.innerHTML = html;
     }
@@ -11626,7 +11657,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
     // 回傳可直接塞入 <select> innerHTML 的字串（含開頭的空白預設項）
     // ══ 自訂下拉選單：保留原生 <select> 當資料來源，外觀和選項清單改成自己畫 ══
     // 選項：主要文字、右側徽章（data-badge）、下方說明（data-desc 或 title）；群組標題來自 optgroup
-    const RSEL_IDS = ['rpShipSelect', 'gpShipSelect', 'gpPresetSelect', 'rpItemCategory', 'gpItemCategory'];
+    const RSEL_IDS = ['rpShipSelect', 'gpShipSelect', 'gpPresetSelect', 'rpItemCategory', 'gpItemCategory', 'slogShip', 'slogType'];
     let _rselOpen = null, _rselActive = -1;
     function rselOptInfo(o) {
         const badge = o.dataset.badge || '';
