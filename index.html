@@ -1583,9 +1583,9 @@ window.UI_ACTIONS = {
             .stk-meta { grid-column: 1; }
         }
         /* 拖曳排序 */
-        .sorting { opacity: .9; outline: 2px dashed var(--accent-color); outline-offset: -2px; border-radius: 8px; z-index: 5; position: relative; }
+        /* 拖曳中的項目：輕微浮起，不用框線 */
+        .sorting { position: relative; z-index: 5; border-radius: 10px; background: rgba(var(--accent-rgb), .16) !important; box-shadow: 0 6px 18px rgba(0,0,0,.35); transform: scale(1.04); transition: transform var(--duration-quick) var(--ease-smooth-out), box-shadow var(--duration-quick) var(--ease-smooth-out); }
         .is-sorting, .is-sorting * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
-        #deskRail.rail-custom .rail-sep { display: none; }
         #mobileBottomNav .mob-nav-item.mn-overflow, #mobileBottomNav #mobNavTools { display: none !important; }
         .mob-more-sheet { position: fixed; inset: 0; z-index: 190; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; }
         .mob-more-sheet[hidden] { display: none; }
@@ -4360,13 +4360,11 @@ window.icHtml = function (t) {
     <button type="button" class="rail-btn" data-on-click="a11" title="使用說明"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-book-open" aria-hidden="true"><use href="#i-book-open"/></svg></span><span class="rail-lbl">說明</span></button>
     <button type="button" class="rail-btn" data-view="content_palette" data-title="主題" data-desc="32 種低飽和主題，眼睛舒服、適合長時間使用"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-palette" aria-hidden="true"><use href="#i-palette"/></svg></span><span class="rail-lbl">主題</span></button>
     
-    <div class="rail-sep" aria-hidden="true"></div>
     <button type="button" class="rail-btn" id="notifBtn" data-view="sound" data-title="通知" data-desc="回港時的推播與音效" title="通知：推播、音效"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-bell" aria-hidden="true"><use href="#i-bell"/></svg><span class="notif-dot"></span></span><span class="rail-lbl">通知</span></button>
     <button type="button" class="rail-btn" data-view="upload" data-title="截圖辨識" data-desc="上傳或貼上遊戲截圖，自動辨識船名、等級與剩餘時間"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-camera" aria-hidden="true"><use href="#i-camera"/></svg></span><span class="rail-lbl">截圖</span></button>
     <button type="button" class="rail-btn" data-view="content1" data-title="練級表" data-desc="各等級建議的練級路線"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-trending-up" aria-hidden="true"><use href="#i-trending-up"/></svg></span><span class="rail-lbl">練級表</span></button>
     <button type="button" class="rail-btn" data-view="content2" data-title="海圖" data-desc="各海域地圖，並記錄每個標籤已開放的海點"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-map" aria-hidden="true"><use href="#i-map"/></svg></span><span class="rail-lbl">海圖</span></button>
     <button type="button" class="rail-btn" data-view="content3" data-title="鬧鐘巨集" data-desc="產生遊戲內的回港提醒巨集"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-alarm-clock" aria-hidden="true"><use href="#i-alarm-clock"/></svg></span><span class="rail-lbl">巨集</span></button>
-    <div class="rail-sep" aria-hidden="true"></div>
     <button type="button" class="rail-btn" data-view="content_links" data-title="自訂連結" data-desc="常用網站的快速連結"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-link" aria-hidden="true"><use href="#i-link"/></svg></span><span class="rail-lbl">連結</span></button>
     <button type="button" class="rail-btn" data-view="cloudSyncContent" data-title="雲端同步" data-desc="跨裝置同步資料、與部隊成員共用艦隊"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-cloud" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="rail-lbl">同步</span><span class="rail-dot" id="railCloudDot" hidden></span></button>
     <button type="button" class="rail-btn" data-view="content_log" data-title="船艇日誌" data-desc="自動記錄出發、升級、換配件、新增與刪除"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-list" aria-hidden="true"><use href="#i-list"/></svg></span><span class="rail-lbl">日誌</span></button>
