@@ -1548,7 +1548,7 @@ window.UI_ACTIONS = {
         .repair-row:last-child { border-bottom: 0; }
         .repair-row.off { opacity: .45; cursor: default; }
         .repair-row small { font-size: 11px; opacity: .7; margin-left: 4px; }
-        .repair-row small.dur-low { opacity: 1; }
+        .repair-row small.dur-low, .repair-row small.dur-broken { opacity: 1; }
         .repair-row span:last-child { font-variant-numeric: tabular-nums; opacity: .75; font-size: 12px; }
         .repair-sum { margin-top: 8px; font-size: 12.5px; text-align: right; }
         .repair-sum.warn { color: var(--warning-color, #e07b7b); }
@@ -1987,9 +1987,12 @@ window.UI_ACTIONS = {
         .cfg-dur input:focus { border-color: var(--accent-color); }
         .cfg-dur input::-webkit-inner-spin-button, .cfg-dur input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         .cfg-dur input { -moz-appearance: textfield; }
-        .cfg-dur input.low { border-color: var(--warning-color, #e07b7b); color: var(--warning-color, #e07b7b); }
+        .cfg-dur input.low { border-color: #e8a33d; color: #e8a33d; }
+        .cfg-dur input.broken { border-color: var(--warning-color, #e07b7b); color: var(--warning-color, #e07b7b); }
         .cfg-dur > span { font-size: 12px; opacity: .6; }
-        .dur-low { color: var(--warning-color, #e07b7b); font-weight: 700; }
+        .dur-low { color: #e8a33d; font-weight: 700; }
+        .dur-broken { color: var(--warning-color, #e07b7b); font-weight: 700; }
+        body.light-mode .dur-low { color: #b8700f; }
         /* 性能欄位：wrap 排列，樣式與 edit-input 統一，移除 spinner */
         .sub-stat-grid { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:4px; }
         .sub-stat-updated { font-size:11px; color:#888; margin-top:8px; text-align:right; }
@@ -7515,7 +7518,7 @@ window.showConfirm = showConfirm;
         document.getElementById('cfg-endtime').value = toDatetimeLocalString(new Date(t.endTime));
         DTPicker.refreshDisplay('cfg-endtime');
         PART_KEYS.forEach(key => { document.getElementById(`cfg-part-${key}`).value = parts[key] || ""; });
-        PART_KEYS.forEach(key => { const el = document.getElementById(`cfg-dur-${key}`); const v = t.dur ? t.dur[key] : null; el.value = v == null ? '' : v; el.classList.toggle('low', v != null && v < DUR_LOW); });
+        PART_KEYS.forEach(key => { const el = document.getElementById(`cfg-dur-${key}`); const v = t.dur ? t.dur[key] : null; el.value = v == null ? '' : v; el.classList.toggle('low', v != null && v > 0 && v < DUR_LOW); el.classList.toggle('broken', v != null && v <= 0); });
         refreshComputedStats();
         const lr = t.lastRoute;
         cfgRt = lr && lr.secIds && lr.secIds.length
@@ -7756,7 +7759,7 @@ window.showConfirm = showConfirm;
         setTimeout(() => updateConfigSummary(t.id), 0);
         return `耐久 −${max.toFixed(2)}%`;
     }
-    document.addEventListener('input', e => { const el = e.target; if (el.id && el.id.startsWith('cfg-dur-')) { const v = el.value.trim(); el.classList.toggle('low', v !== '' && Number(v) < DUR_LOW); } });
+    document.addEventListener('input', e => { const el = e.target; if (el.id && el.id.startsWith('cfg-dur-')) { const v = el.value.trim(), n = Number(v); el.classList.toggle('low', v !== '' && n > 0 && n < DUR_LOW); el.classList.toggle('broken', v !== '' && n <= 0); } });
 
     function formatConfigSummary(t) {
         const parts = t.parts || createEmptyParts();
@@ -7767,9 +7770,11 @@ window.showConfirm = showConfirm;
         const dm = shipDurMin(t);
         let durTxt = '';
         if (dm != null) {
-            const left = shipVoyagesLeft(t), low = dm.v < DUR_LOW || (left != null && left <= 1);
+            const left = shipVoyagesLeft(t), broken = dm.v <= 0 || left === 0, low = !broken && (dm.v < DUR_LOW || (left != null && left <= 1));
             const leftTxt = left == null ? '' : left === 0 ? '・已損壞，要修理' : `・約可再出 ${left} 趟`;
-            durTxt = `耐久 ${low ? `<span class="dur-low" title="${escAttr(PART_NAME_ZH[dm.k] || '')}耐久偏低，記得修理">最低 ${dm.v}%${leftTxt}</span>` : `最低 ${dm.v}%${leftTxt}`}`;
+            const cls = broken ? 'dur-broken' : low ? 'dur-low' : '';
+            const tip = broken ? `${PART_NAME_ZH[dm.k] || ''}已損壞，修理後才能出港` : `${PART_NAME_ZH[dm.k] || ''}耐久偏低，記得修理`;
+            durTxt = `耐久 ${cls ? `<span class="${cls}" title="${escAttr(tip)}">最低 ${dm.v}%${leftTxt}</span>` : `最低 ${dm.v}%${leftTxt}`}`;
         }
         if (partStr && t.showParts !== false) lines.push(`配件：${partStr}${durTxt ? '・' + durTxt : ''}`);
         else if (durTxt) lines.push(durTxt);
@@ -8429,7 +8434,7 @@ window.showConfirm = showConfirm;
             const c = shipRepairCost(t);
             const dm = shipDurMin(t);
             const left = shipVoyagesLeft(t);
-            const durTxt = dm == null ? '' : `<small class="${dm.v < DUR_LOW || (left != null && left <= 1) ? 'dur-low' : ''}">耐久最低 ${dm.v}%${left == null ? '' : left === 0 ? '・已損壞' : `・可再出 ${left} 趟`}</small>`;
+            const durTxt = dm == null ? '' : `<small class="${dm.v <= 0 || left === 0 ? 'dur-broken' : dm.v < DUR_LOW || (left != null && left <= 1) ? 'dur-low' : ''}">耐久最低 ${dm.v}%${left == null ? '' : left === 0 ? '・已損壞' : `・可再出 ${left} 趟`}</small>`;
             return `<label class="repair-row${c ? '' : ' off'}"><input type="checkbox" value="${escAttr(t.id)}"${c ? '' : ' disabled'}><span>${escapeHtml(t.name)} ${durTxt}</span><span>${c ? c + ' 個' : '未設定配件'}</span></label>`;
         }).join('') : '<div class="repair-row off">這個群組沒有船</div>';
         repairUpdateSum();
