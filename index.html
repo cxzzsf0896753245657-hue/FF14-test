@@ -1971,6 +1971,15 @@ window.UI_ACTIONS = {
         .fleet-toolbar { flex-direction: column; align-items: stretch; }
         .fleet-toolbar > .fleet-toolbar-right { order: -1; justify-content: flex-end; flex-wrap: wrap; }
         .fleet-toolbar > .fleet-toolbar-left { flex: none; width: 100%; }
+        /* 第二排：左邊庫存提醒、右邊動作按鈕 */
+        .fleet-toolbar-row2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .fleet-toolbar-row2 > .ginv-bar { margin: 0; flex: 1 1 320px; min-width: 0; }
+        .fleet-toolbar-row2 > .fleet-toolbar-right { margin-left: auto; justify-content: flex-end; flex-wrap: wrap; }
+        @media (max-width: 640px) {
+            .fleet-toolbar-row2 { display: contents; }
+            .fleet-toolbar-row2 > .fleet-toolbar-right { order: -1; margin-left: 0; }
+            .fleet-toolbar-row2 > .ginv-bar { margin: 2px 0 4px; flex: none; }
+        }
         .fleet-toolbar-right {
             display: flex; align-items: center; gap: 8px; flex-shrink: 0;
         }
@@ -4880,8 +4889,9 @@ window.icHtml = function (t) {
             <div class="fleet-toolbar">
                 <div class="fleet-toolbar-left">
                     <div id="groupTabsContainer" class="group-tabs"></div>
-                    <div id="groupInvBar" class="ginv-bar" hidden></div>
                 </div>
+                <div class="fleet-toolbar-row2">
+                <div id="groupInvBar" class="ginv-bar" hidden></div>
                 <div class="fleet-toolbar-right">
                     <button type="button" class="grp-redepart-btn is-empty" id="groupRedepartBtn" data-on-click="a114"><span class="fleet-add-icon"><svg class="ic ic-refresh-cw" aria-hidden="true"><use href="#i-refresh-cw"/></svg></span> 全部再出發<span class="grp-rd-count">0</span></button>
                     <button type="button" class="fleet-add-btn" data-on-click="a43">
@@ -4902,6 +4912,7 @@ window.icHtml = function (t) {
                         </select>
                     </div>
                     <button type="button" class="fleet-sort-set" id="doneSortBtn" title="已回港的排序設定" aria-label="已回港的排序設定" aria-haspopup="dialog"><svg class="ic ic-settings" aria-hidden="true"><use href="#i-settings"/></svg></button>
+                </div>
                 </div>
             </div>
             <div id="listColTip" hidden><svg class="ic ic-lightbulb" aria-hidden="true"><use href="#i-lightbulb"/></svg> 按住欄位名稱前的 <b>⠿</b> 左右拖曳，可以調整欄位順序<button type="button" data-on-click="a131" aria-label="關閉提示" title="不再顯示"><svg class="ic ic-x" aria-hidden="true"><use href="#i-x"/></svg></button></div>
