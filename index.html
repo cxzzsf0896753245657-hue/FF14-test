@@ -1814,6 +1814,15 @@ window.UI_ACTIONS = {
         }
         .group-tabs::-webkit-scrollbar { display: none; }
         .group-tab.gt-hide, .map-group-tab.gt-hide { display: none !important; }
+        .lp-notif-bar { display: none; }
+        #mobileToolPanel .lp-notif-bar { display: flex; gap: 8px; margin: 4px 0 10px; }
+        #mobileToolPanel .lp-controls:not(.open) { display: none !important; }
+        #mobileToolPanel .lp-controls .lp-icon-btn { display: none; }
+        .lp-notif-toggle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--edit-border); background: color-mix(in srgb, var(--text-color) 3%, transparent); color: var(--text-color); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+        .lp-notif-toggle span { flex: 1; min-width: 0; font-size: 12.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lp-notif-chev { width: 1em; height: 1em; transition: transform var(--duration-quick) var(--ease-smooth-out); }
+        .lp-notif-toggle[aria-expanded="true"] .lp-notif-chev { transform: rotate(180deg); }
+        .lp-notif-help { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--edit-border); background: transparent; color: var(--text-color); font: inherit; font-size: 13.5px; cursor: pointer; }
         @media (min-width: 641px) and (max-width: 1060px) {
             .rp-panel-tabs { overflow-x: auto; scrollbar-width: none; }
             .rp-panel-tabs::-webkit-scrollbar { display: none; }
@@ -4355,8 +4364,13 @@ window.icHtml = function (t) {
         </div>
         <div class="header-wrapper">
             <h1><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器2.4.8 <span>阿緋@鳳凰</span></h1>
+            <!-- 手機工具頁：推播、音效收成一項 -->
+            <div class="lp-notif-bar">
+                <button type="button" class="lp-notif-toggle" id="lpNotifToggle" aria-expanded="false" aria-controls="lpControls"><svg class="ic ic-bell" aria-hidden="true"><use href="#i-bell"/></svg><b>通知</b><span id="lpNotifSum"></span><svg class="ic lp-notif-chev" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+                <button type="button" class="lp-notif-help" data-on-click="a11" aria-label="使用說明"><svg class="ic ic-book-open" aria-hidden="true"><use href="#i-book-open"/></svg> 說明</button>
+            </div>
             <!-- 控制列 -->
-            <div class="lp-controls">
+            <div class="lp-controls" id="lpControls">
                 <button type="button" class="lp-icon-btn u1" data-on-click="a11" title="使用說明" aria-label="使用說明"><svg class="ic ic-book-open" aria-hidden="true"><use href="#i-book-open"/></svg></button>
                 <div class="lp-push-row">
                     <div class="lp-push-txt"><b><svg class="ic ic-bell" aria-hidden="true"><use href="#i-bell"/></svg> 推播</b><span id="pushStateTxt">回港時跳出瀏覽器通知</span></div>
@@ -6348,6 +6362,20 @@ window.showConfirm = showConfirm;
         box.appendChild(tg);
     }
     window.addEventListener('resize', () => smGroupCollapse());
+    // 手機工具頁「通知」：摘要顯示推播、音效開關；點了展開設定
+    function lpNotifSync() {
+        const on = id => document.getElementById(id)?.getAttribute('aria-checked') === 'true';
+        const sum = document.getElementById('lpNotifSum');
+        if (sum) sum.textContent = `推播${on('pushToggle') ? '開' : '關'}・音效${on('soundToggle') ? '開' : '關'}`;
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        const tg = document.getElementById('lpNotifToggle'), box = document.getElementById('lpControls');
+        if (!tg || !box) return;
+        tg.addEventListener('click', () => { const o = !box.classList.contains('open'); box.classList.toggle('open', o); tg.setAttribute('aria-expanded', String(o)); });
+        const mo = new MutationObserver(lpNotifSync);
+        ['pushToggle', 'soundToggle'].forEach(id => { const el = document.getElementById(id); if (el) mo.observe(el, { attributes: true, attributeFilter: ['aria-checked'] }); });
+        lpNotifSync();
+    });
     function applyGroupTabCollapse() {
         const box = document.getElementById('groupTabsContainer'); if (!box) return;
         const tabs = [...box.querySelectorAll(':scope > .group-tab')];
