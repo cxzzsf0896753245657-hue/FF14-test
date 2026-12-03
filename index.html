@@ -122,6 +122,40 @@
             { id: 'tp2', name: '撈金 3124', note: '', parts: P('3', '1', '2', '4') },
             { id: 'tp3', name: '只設船體', note: '測試部分配件', parts: P('5改', '', '', '') }
         ];
+        // 配件耐久：各種狀況（滿、普通、偏低、剩一趟、已損壞、只填部分部位）
+        const DUR = [[100, 100, 100, 100], [72.5, 80, 64.33, 90], [24, 41, 35.5, 60], [12.4, 30, 8.2, 45], [0, 55, 20, 70], [88, null, null, 50]];
+        ships.forEach((t, i) => {
+            if (!t.level || /^未設定資料/.test(t.name) || i % 7 === 6) return;   // 有些船不填耐久
+            const d = DUR[i % DUR.length], o = {};
+            PART_KEYS.forEach((k, j) => { if (d[j] != null) o[k] = d[j]; });
+            t.dur = o;
+        });
+        // 群組庫存：夠用、今天不夠、只追蹤一種、材料不夠全修
+        const inv = {
+            '新手練等': { tank: 240, repair: 60 },
+            '中期練等': { tank: 8, repair: 30 },
+            '撈金 OJ': { tank: 999, repair: 12 },
+            '撈金 ROJZ／MROJZ': { tank: 150, repair: null },
+            '挖寶': { tank: null, repair: 5 },
+            '未分類': { tank: 30, repair: 24 }
+        };
+        // 船艇日誌：過去三天的各類紀錄
+        const log = [], byName = n => ships.find(t => t.name === n) || ships[0];
+        const L = (hAgo, ship, type, text) => log.push({ at: now - hAgo * H, id: ship ? byName(ship).id : '', ship: ship || '', type, text });
+        L(70, '新手練等', 'stock', '青磷水 — → 300、修理材料 — → 72');
+        L(68, '新手練等 1號', 'depart', '出發：溺沒海 A→C→D，預計回港，青磷水 −4，耐久 −14.00%');
+        L(60, '新手練等 1號', 'level', '等級 2 → 3');
+        L(55, '中期練等 2號', 'parts', '配件 2212 → 2222');
+        L(50, '挖寶', 'stock', '修理材料 — → 17');
+        L(49, '挖寶 2號', 'repair', '修理配件，修理材料 −12，耐久回到 100%');
+        L(48, '挖寶', 'stock', '修理材料剩 5 個');
+        L(30, '撈金OJ 1號', 'depart', '出發：溺沒海 O→J，預計回港，青磷水 −12，耐久 −14.47%');
+        L(29, '中期練等', 'stock', '青磷水 40 → 8');
+        L(20, '撈金OJ 2號', 'ship', '改名：撈金 2號 → 撈金OJ 2號');
+        L(6, '新手練等 2號', 'depart', '開始計時，預計回港，青磷水 −6，耐久 −23.80%');
+        L(2, '未分類', 'stock', '青磷水 — → 30、修理材料 — → 24');
+        localStorage.setItem('sub_group_inv', JSON.stringify(inv));
+        localStorage.setItem('sub_ship_log', JSON.stringify(log));
         localStorage.setItem('ffxiv_submarine_timers', JSON.stringify(ships));
         localStorage.setItem('sub_groups', JSON.stringify(groups));
         localStorage.setItem('sub_map_nodes', JSON.stringify(mapNodes));
@@ -135,7 +169,7 @@
         b.id = 'testEnvBadge';
         b.innerHTML = '<b>測試環境</b><span>資料和正式環境分開</span><button type="button" data-t="gen">建立測試資料</button><button type="button" data-t="copy">複製正式船隊</button>';
         b.querySelector('[data-t=gen]').addEventListener('click', async () => {
-            const ok = await showConfirm('建立一組測試資料？\n13 個群組、約 50 艘船，包含練等、挖寶、開圖、撈金、固定時間、已回港、航行中、未設定資料等情況。\n測試環境目前的船隊、群組、海圖、我的配置會被覆蓋。', '建立', 'primary').then(() => true, () => false);
+            const ok = await showConfirm('建立一組測試資料？\n13 個群組、約 50 艘船，包含練等、挖寶、開圖、撈金、固定時間、已回港、航行中、未設定資料等情況，也有配件耐久、群組庫存和船艇日誌。\n測試環境目前的船隊、群組、海圖、我的配置、庫存、日誌會被覆蓋。', '建立', 'primary').then(() => true, () => false);
             if (!ok) return;
             window.__makeTestData(); location.reload();
         });
