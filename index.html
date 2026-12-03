@@ -1582,12 +1582,16 @@ window.UI_ACTIONS = {
         /* 電腦版：和艦隊條列一樣，每一欄對齊 */
         .stk-head h2 { margin: 4px 0 4px; font-size: 18px; }
         .stk-head p { margin: 0 0 14px; font-size: 13px; line-height: 1.6; opacity: .7; }
-        .stk-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
-        .stk-sum { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--edit-border); background: color-mix(in srgb, var(--text-color) 3%, transparent); }
-        .stk-sum small { display: block; font-size: 12px; opacity: .65; }
-        .stk-sum b { font-size: 20px; font-variant-numeric: tabular-nums; }
-        .stk-sum b + span { font-size: 12px; opacity: .65; margin-left: 4px; }
-        .stk-sum.warn b { color: var(--warning-color, #e07b7b); }
+        .stk-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; margin-bottom: 14px; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--edit-border); background: color-mix(in srgb, var(--text-color) 3%, transparent); }
+        .stk-summary:empty { display: none; }
+        .stk-sum { display: inline-flex; align-items: baseline; gap: 6px; padding: 0 14px; white-space: nowrap; }
+        .stk-sum + .stk-sum { border-left: 1px solid var(--edit-border); }
+        .stk-sum small { font-size: 12.5px; color: var(--text-muted); }
+        .stk-sum b { font-size: 15px; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+        .stk-sum b + span { font-size: 12px; color: var(--text-muted); }
+        .stk-sum.warn b, .stk-sum.warn small { color: #e8a33d; }
+        .stk-sum.ok b { color: var(--success-color); font-size: 13.5px; }
+        @media (max-width: 640px) { .stk-sum { padding: 0 10px; } .stk-sum:nth-child(3) { border-left: 0; } }
         .stk-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
         .stk-card { border: 1px solid var(--edit-border); border-radius: 12px; padding: 12px 14px; background: var(--card-bg, transparent); }
         .stk-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -9089,11 +9093,12 @@ window.showConfirm = showConfirm;
                 + item('repair', '修理材料', '個', inv.repair, repMeta, inv.repair != null && all && inv.repair < all) + '</div>';
         }).join('');
         document.getElementById('stkGroups').innerHTML = cards || '<div class="stk-empty">還沒有群組</div>';
+        // 一排精簡摘要：青磷水｜今天需要｜不夠的群組｜修理材料
         document.getElementById('stkSummary').innerHTML = tracked || totRep ? [
-            `<div class="stk-sum"><small>青磷水合計</small><b>${totTank}</b><span>桶</span></div>`,
-            `<div class="stk-sum" title="今天已回港或會回港、可以派出的船，依下次航線估算"><small>今天預計消耗</small><b>${totNeed}</b><span>桶・${totShips} 艘</span></div>`,
-            `<div class="stk-sum${short.length ? ' warn' : ''}"><small>今天不夠的群組</small><b>${short.length}</b><span>${short.length ? escapeHtml(short.join('、')) : '都夠用'}</span></div>`,
-            `<div class="stk-sum"><small>修理材料合計</small><b>${totRep}</b><span>個</span></div>`
+            `<span class="stk-sum"><small>青磷水</small><b>${totTank}</b><span>桶</span></span>`,
+            `<span class="stk-sum" title="今天已回港或會回港、可以派出的船，依下次航線估算"><small>今天需要</small><b>${totNeed}</b><span>桶（${totShips} 艘）</span></span>`,
+            `<span class="stk-sum${short.length ? ' warn' : ' ok'}"><small>${short.length ? '不夠' : '今天'}</small>${short.length ? `<b>${escapeHtml(short.join('、'))}</b>` : '<b>都夠用</b>'}</span>`,
+            `<span class="stk-sum"><small>修理材料</small><b>${totRep}</b><span>個</span></span>`
         ].join('') : '';
         const rows = shipLog.filter(e => e.type === 'stock' || e.type === 'repair' || (e.type === 'depart' && e.text.includes('青磷水'))).slice(-15).reverse();
         const stkLogEl = document.getElementById('stkLog');
