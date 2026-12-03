@@ -312,6 +312,8 @@ window.UI_ACTIONS = {
     a209: function (event) { closeCraftNpc() },
     a211: function (event) { switchRpTab('stock') },
     a212: function (event) { switchMobileTab('stock') },
+    a213: function (event) { cardToggleDetail(this.dataset.tid) },
+    a214: function (event) { cardMoreOpen(this, this.dataset.tid) },
     a206: function (event) { if (_nameNoteSave) { clearTimeout(_nameNoteSave); _nameNoteSave = null; saveActiveTimers(); } closeNameEdit() },
     a67: function (event) { gpApplyPreset(this.value); gpShowPresetHint(this.value); gpMyCloseForm(); gpMyRefreshBtns() },
     a68: function (event) { gpShowPresetHint(this.value) },
@@ -505,10 +507,10 @@ window.UI_ACTIONS = {
         svg.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; overflow: visible; }
         .rail-ico svg.ic, .mob-nav-icon svg.ic, .mh-rail-ico svg.ic { width: 1.1em; height: 1.1em; stroke-width: 1.8; }
         .rail-ico { filter: none !important; display: inline-flex; }
-        .mob-nav-item .mob-nav-icon { display: inline-flex; color: #777; transition: color var(--duration-quick) var(--ease-smooth-out); }
-        .mob-nav-item.active .mob-nav-icon { color: #82aaff; filter: none !important; }
+        .mob-nav-item .mob-nav-icon { display: inline-flex; color: var(--text-faint); transition: color var(--duration-quick) var(--ease-smooth-out); }
+        .mob-nav-item.active .mob-nav-icon { color: var(--accent-color); filter: none !important; }
         body.light-mode .mob-nav-item .mob-nav-icon { color: #999; }
-        body.light-mode .mob-nav-item.active .mob-nav-icon { color: #3a5a9f; }
+        body.light-mode .mob-nav-item.active .mob-nav-icon { color: var(--accent-color); }
         .mh-hero-ico, .un-ico, .mh-card-ico, .mh-rail-ico, .fleet-empty-ico, .empty-state .empty-ico, .rvb-ico { color: var(--accent-color); }
         .empty-state .empty-ico svg.ic { stroke-width: 1.6; }
         .fleet-empty-ico svg.ic, .mh-hero-ico svg.ic, .un-ico svg.ic { stroke-width: 1.7; }
@@ -570,6 +572,9 @@ window.UI_ACTIONS = {
             --success-color: #4caf50;
             --edit-bg: #2a2a2a; 
             --edit-border: #444;
+            --text-strong: #f3f3f3;
+            --text-muted: #a8a8a8;
+            --text-faint: #8f8f8f;
         }
         body.light-mode { 
             --bg-color: #eef2f5; 
@@ -577,6 +582,9 @@ window.UI_ACTIONS = {
             --text-color: #2d3436; 
             --edit-bg: #f8f9fa; 
             --edit-border: #dcdde1; 
+            --text-strong: #1f2528;
+            --text-muted: #5b666b;
+            --text-faint: #6c777c;
         }
         body.light-mode .timer-card { border: 1px solid var(--edit-border); box-shadow: 0 4px 6px rgba(0,0,0,0.05); background-color: var(--card-color); }
         body.light-mode .progress-bar-bg { background-color: #e0e0e0; }
@@ -683,7 +691,7 @@ window.UI_ACTIONS = {
         body.light-mode .manual-head-sub { color: #6d6b7a; }
         .manual-close { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: transparent; color: #aaa; font-size: 16px; cursor: pointer; flex-shrink: 0; }
         .manual-close:hover { background: rgba(255,255,255,0.08); color: #fff; }
-        body.light-mode .manual-close { border-color: rgba(0,0,0,0.12); color: #666; }
+        body.light-mode .manual-close { border-color: rgba(0,0,0,0.12); color: var(--text-faint); }
         body.light-mode .manual-close:hover { background: rgba(0,0,0,0.05); color: #222; }
         .manual-nav { display: flex; gap: 6px; padding: 6px 22px 12px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid rgba(var(--accent-rgb),0.16); flex-shrink: 0; }
         .manual-nav::-webkit-scrollbar { display: none; }
@@ -827,7 +835,7 @@ window.UI_ACTIONS = {
 
         .header-wrapper { display: flex; flex-direction: column; align-items: flex-start; width: 100%; margin-bottom: 14px; gap: 0; }
         h1 { color: var(--text-color); font-size: 18px; font-weight: 800; margin: 0 0 12px 0; letter-spacing: 0.2px; line-height: 1.3; }
-        h1 span { font-size: 12px; color: #888; font-weight: 400; margin-left: 6px; }
+        h1 span { font-size: 12px; color: var(--text-muted); font-weight: 400; margin-left: 6px; }
         .btn-top { cursor: pointer; background: rgba(255,255,255,0.05); color: var(--text-color); border: 1px solid rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 8px; font-size: 13px; transition: background var(--duration-quick) var(--ease-smooth-out); }
         .btn-top:hover { background: rgba(255,255,255,0.1); }
 
@@ -856,7 +864,7 @@ window.UI_ACTIONS = {
         body.light-mode .lp-push-row { border-bottom-color: rgba(0,0,0,0.07); }
         .lp-push-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
         .lp-push-txt b { font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
-        .lp-push-txt span { font-size: 11px; color: #888; }
+        .lp-push-txt span { font-size: 11px; color: var(--text-muted); }
         .lp-switch { flex-shrink: 0; width: 40px; height: 22px; border-radius: 999px; border: 0; padding: 0; cursor: pointer; background: rgba(255,255,255,0.18); position: relative; transition: background var(--duration-quick) var(--ease-smooth-out); }
         body.light-mode .lp-switch { background: rgba(0,0,0,0.18); }
         .lp-switch span { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform var(--duration-quick) var(--ease-smooth-out); }
@@ -868,7 +876,7 @@ window.UI_ACTIONS = {
         .lp-sound-group {
             display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0;
         }
-        .lp-sound-label { font-size: 10.5px; color: #888; white-space: nowrap; flex-shrink: 0; }
+        .lp-sound-label { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
         #alarmSelect { background: transparent; color: var(--text-color); border: none; font-size: 12px; cursor: pointer; outline: none; flex: 1; min-width: 0; }
         body.light-mode #alarmSelect { color: #333; }
         #alarmSelect option { background: #26252c; color: #f2f2f2; }
@@ -876,7 +884,7 @@ window.UI_ACTIONS = {
         body.light-mode #alarmSelect option { background: #fff; color: #222; }
         #volumeSlider { width: 55px; cursor: pointer; flex-shrink: 0; }
         .lp-test-btn {
-            background: transparent; border: 1px solid rgba(255,255,255,0.1); color: #888;
+            background: transparent; border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted);
             border-radius: 6px; padding: 3px 7px; font-size: 11px; cursor: pointer;
             white-space: nowrap; flex-shrink: 0; transition: color var(--duration-quick) var(--ease-smooth-out);
         }
@@ -887,7 +895,7 @@ window.UI_ACTIONS = {
         .lp-upload-toggle {
             display: flex; align-items: center; gap: 8px; width: 100%;
             padding: 8px 12px; border-radius: 8px; cursor: pointer;
-            border: 1px dashed rgba(255,255,255,0.12); color: #888;
+            border: 1px dashed rgba(255,255,255,0.12); color: var(--text-muted);
             font-size: 12.5px; font-weight: 600; background: transparent;
             text-align: left; margin-bottom: 6px; box-sizing: border-box;
             transition: background var(--duration-quick) var(--ease-smooth-out), border-color var(--duration-quick) var(--ease-smooth-out), color var(--duration-quick) var(--ease-smooth-out);
@@ -900,18 +908,18 @@ window.UI_ACTIONS = {
         #uploadZoneWrap.open { display: block; }
 
         #fileInput { display: none; }
-        .status { font-size: 12px; color: #888; margin-top: 8px; min-height: 18px; }
+        .status { font-size: 12px; color: var(--text-muted); margin-top: 8px; min-height: 18px; }
         .upload-zone { border: 2px dashed #444; background-color: var(--card-color); padding: 20px; text-align: center; border-radius: 8px; cursor: pointer; transition: background-color var(--duration-quick) var(--ease-smooth-out), border-color var(--duration-quick) var(--ease-smooth-out), color var(--duration-quick) var(--ease-smooth-out), box-shadow var(--duration-quick) var(--ease-smooth-out), opacity var(--duration-quick) var(--ease-smooth-out), transform var(--duration-quick) var(--ease-smooth-out); margin-bottom: 0; }
         .upload-zone:hover { border-color: var(--accent-color); background-color: rgba(var(--accent-rgb),0.08); }
         .upload-zone p { margin: 0 0 4px; font-size: 12.5px; color: #aaa; }
         body.light-mode .upload-zone { background-color: #fff; border-color: #ced6e0; }
         body.light-mode .upload-zone:hover { background-color: #f1f2f6; }
-        body.light-mode .upload-zone p { color: #888; }
+        body.light-mode .upload-zone p { color: var(--text-muted); }
 
         /* ── 側邊欄分組標題 ── */
         .lp-group-label {
             font-size: 10px; font-weight: 800; letter-spacing: 1.2px;
-            text-transform: uppercase; color: #666;
+            text-transform: uppercase; color: var(--text-faint);
             padding: 0 4px; margin: 14px 0 6px;
             user-select: none;
         }
@@ -920,7 +928,7 @@ window.UI_ACTIONS = {
 
         .collapsible-wrapper { width: 100%; margin-bottom: 20px; display: flex; flex-direction: column; gap: 4px; }
         .content { max-height: 0; overflow: hidden; transition: max-height var(--duration-fast) var(--ease-smooth-out); background: var(--card-color); border-radius: 0 0 6px 6px; }
-        .cloud-status-badge { margin-left: auto; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 10px; background: rgba(102,102,102,0.2); color: #888; }
+        .cloud-status-badge { margin-left: auto; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 10px; background: rgba(102,102,102,0.2); color: var(--text-muted); }
         .cloud-status-badge.connected { background: rgba(76,175,80,0.15); color: #4caf50; }
         .cloud-status-badge.error { background: rgba(255,83,112,0.15); color: #ff5370; }
         /* 房間視圖：用固定的青綠色和自己的艦隊明顯區分（不跟主題色） */
@@ -946,7 +954,7 @@ window.UI_ACTIONS = {
         @media (max-width: 640px) { .room-view-banner { flex-wrap: wrap; } .rvb-back { margin-left: 28px; } }
         .room-perm { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
         .room-perm[hidden] { display: none; }
-        .room-perm-label { font-size: 12px; color: #888; font-weight: 700; }
+        .room-perm-label { font-size: 12px; color: var(--text-muted); font-weight: 700; }
         .room-perm-seg { display: inline-flex; border: 1px solid var(--edit-border); border-radius: 7px; overflow: hidden; }
         .room-perm-seg button { background: none; border: 0; color: var(--text-color); opacity: .65; padding: 4px 10px; font-size: 12px; cursor: pointer; }
         .room-perm-seg button[aria-pressed="true"] { background: rgba(var(--accent-rgb), .2); color: var(--accent-color); opacity: 1; font-weight: 700; }
@@ -984,11 +992,11 @@ window.UI_ACTIONS = {
             padding: 1px 6px; border-radius: 5px; font-weight: 700;
         }
         .room-card-meta {
-            font-size: 11.5px; color: #888; line-height: 1.7;
+            font-size: 11.5px; color: var(--text-muted); line-height: 1.7;
         }
         .room-card-meta strong { color: #bbb; font-weight: 700; }
         body.light-mode .room-card-meta { color: #aaa; }
-        body.light-mode .room-card-meta strong { color: #666; }
+        body.light-mode .room-card-meta strong { color: var(--text-faint); }
         .room-card-actions {
             display: flex; gap: 6px; margin-top: 8px;
         }
@@ -1058,15 +1066,40 @@ window.UI_ACTIONS = {
         #nameEditPop .nep-acts { display: flex; gap: 6px; justify-content: space-between; align-items: center; }
         #nameEditPop .nep-all { background: transparent; border: 0; padding: 4px 0; color: var(--accent-color); font-size: 12px; cursor: pointer; }
         #nameEditPop .nep-done { background: var(--accent-color); color: #fff; border: 0; border-radius: 8px; padding: 6px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-        .timer-countdown { color: var(--hl-count); font-family: monospace; font-size: 16px; }
+        .timer-countdown { color: var(--text-strong); font-family: monospace; font-size: 16px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+        .timer-card:has(.progress-bar-bg.finished) .timer-countdown { color: var(--success-color); }
         .progress-bar-bg { background-color: #333; height: 7px; border-radius: 6px; overflow: hidden; margin-bottom: 5px; }
         .progress-bar { background: linear-gradient(90deg, var(--accent-color), var(--accent-2)); height: 100%; width: 100%; transition: width 1s linear; }
         .progress-bar-bg.finished { background-color: var(--success-color) !important; }
         .progress-bar.finished { display: none; }
         .timer-footer { display: flex; justify-content: space-between; font-size: 15px; margin-top: 8px; }
-        .time-highlight { font-weight: 800; color: var(--hl-start); font-size: 15px; }
-        .time-highlight.target { color: var(--hl-return); font-size: 15px; }
+        .time-highlight { font-weight: 800; color: var(--text-strong); font-size: 15px; font-variant-numeric: tabular-nums; }
+        .time-highlight.target { color: var(--text-strong); font-size: 15px; }
+        #timerList:not(.list-mode) .card-icon-btn.btn-route, #timerList:not(.list-mode) .card-icon-btn.btn-config { height: 32px; padding: 0 14px; font-size: 12.5px; }
         .delete-btn-wrapper { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        /* ── 卡片模式：次要資訊收合、群組／刪除收進「⋯」 ── */
+        #timerList:not(.list-mode) .sub-config-summary { display: none !important; }
+        #timerList:not(.list-mode) .timer-card.show-detail .sub-config-summary:not(:empty) { display: block !important; animation: cardDetailIn var(--duration-fast) var(--ease-smooth-out); }
+        @keyframes cardDetailIn { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+        #timerList:not(.list-mode) .card-group-select, #timerList:not(.list-mode) .btn-delete { display: none !important; }
+        #timerList.list-mode .card-detail-btn, #timerList.list-mode .card-more-btn, #timerList.list-mode .dur-alert { display: none !important; }
+        .card-detail-btn { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px 0 4px; border: 0; background: transparent; color: color-mix(in srgb, var(--text-color) 70%, transparent); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border-radius: 8px; }
+        .card-detail-btn:hover { color: var(--text-color); background: color-mix(in srgb, var(--text-color) 7%, transparent); }
+        .card-detail-btn svg.ic { width: 1em; height: 1em; transition: transform var(--duration-quick) var(--ease-smooth-out); }
+        .card-detail-btn[aria-expanded="true"] svg.ic { transform: rotate(180deg); }
+        .card-more-btn { width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: color-mix(in srgb, var(--text-color) 70%, transparent); cursor: pointer; display: inline-grid; place-items: center; font-size: 16px; }
+        .card-more-btn:hover, .card-more-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--text-color) 9%, transparent); color: var(--text-color); }
+        .card-more-btn svg.ic { stroke-width: 2.6; }
+        #panelFleet.room-readonly .card-more-btn { display: none !important; }
+        .card-more-pop { position: fixed; z-index: 1500; min-width: 210px; padding: 8px; border-radius: 12px; border: 1px solid var(--edit-border); background: var(--card-color); box-shadow: 0 12px 32px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 6px; }
+        .card-more-pop[hidden] { display: none; }
+        .cmp-row { display: flex; flex-direction: column; gap: 4px; padding: 4px 6px 8px; font-size: 12px; color: color-mix(in srgb, var(--text-color) 70%, transparent); border-bottom: 1px solid var(--edit-border); }
+        .cmp-row select { width: 100%; font-size: 13.5px; padding: 6px 8px; }
+        .cmp-del { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--warning-color, #e07b7b); font: inherit; font-size: 13.5px; cursor: pointer; text-align: left; }
+        .cmp-del:hover { background: rgba(224,123,123,.12); }
+        .dur-alert { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; font-weight: 600; }
+        .dur-alert[hidden] { display: none; }
+        .dur-alert svg.ic { color: inherit !important; flex-shrink: 0; }
 
         /* ── 船艇小卡三按鈕：MD3 層次設計 ── */
         .card-action-btns {
@@ -1090,18 +1123,21 @@ window.UI_ACTIONS = {
             white-space: nowrap;
             transition: background var(--duration-quick) var(--ease-smooth-out), box-shadow var(--duration-quick) var(--ease-smooth-out), opacity var(--duration-quick) var(--ease-smooth-out);
         }
-        /* 路線規劃：Tonal（主要，填色偏淡，最吸睛）*/
+        /* 路線規劃、船艇設定：同一級的次要按鈕（細框無填色）；再出發才是主要按鈕 */
         .card-icon-btn.btn-route {
-            background: rgba(130, 170, 255, 0.15);
-            color: #82aaff;
+            background: transparent;
+            color: #c4c4c4;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15);
         }
         .card-icon-btn.btn-route:hover {
-            background: rgba(130, 170, 255, 0.26);
+            background: rgba(255,255,255,0.07);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.28);
+            color: #e8e8e8;
         }
         /* 船艇設定：Outlined（次要，細框無填色）*/
         .card-icon-btn.btn-config {
             background: transparent;
-            color: #bbb;
+            color: #c4c4c4;
             box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15);
         }
         .card-icon-btn.btn-config:hover {
@@ -1112,7 +1148,7 @@ window.UI_ACTIONS = {
         /* 刪除：Text-danger（最低權重，純文字，色彩暗示危險）*/
         .card-icon-btn.btn-delete {
             background: transparent;
-            color: #888;
+            color: var(--text-muted);
             padding: 0 12px;
         }
         .card-icon-btn.btn-delete:hover {
@@ -1120,18 +1156,11 @@ window.UI_ACTIONS = {
             background: rgba(255, 83, 112, 0.08);
         }
         /* Light mode */
-        body.light-mode .card-icon-btn.btn-route {
-            background: rgba(58, 90, 159, 0.1);
-            color: #3a5a9f;
-        }
-        body.light-mode .card-icon-btn.btn-route:hover {
-            background: rgba(58, 90, 159, 0.18);
-        }
-        body.light-mode .card-icon-btn.btn-config {
+        body.light-mode .card-icon-btn.btn-route, body.light-mode .card-icon-btn.btn-config {
             color: #555;
             box-shadow: inset 0 0 0 1px rgba(0,0,0,0.18);
         }
-        body.light-mode .card-icon-btn.btn-config:hover {
+        body.light-mode .card-icon-btn.btn-route:hover, body.light-mode .card-icon-btn.btn-config:hover {
             background: rgba(0,0,0,0.05);
             box-shadow: inset 0 0 0 1px rgba(0,0,0,0.32);
             color: #222;
@@ -1148,7 +1177,7 @@ window.UI_ACTIONS = {
         .edit-label { font-size: 11px; color: var(--accent-color); margin-left: 2px; } 
         .edit-input { background: var(--edit-bg); color: var(--text-color); border: 1px solid var(--edit-border); padding: 6px 10px; border-radius: 6px; font-size: 14px; outline: none; }
         .edit-input:focus { border-color: var(--accent-color); }
-        .link-drag-handle { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; font-size: 15px; color: #777; padding: 6px 2px 6px 4px; line-height: 1; flex-shrink: 0; opacity: 0.6; }
+        .link-drag-handle { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; font-size: 15px; color: var(--text-faint); padding: 6px 2px 6px 4px; line-height: 1; flex-shrink: 0; opacity: 0.6; }
         .link-item:hover .link-drag-handle { opacity: 1; }
         /* ── 自訂連結 ── */
         .link-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
@@ -1163,7 +1192,7 @@ window.UI_ACTIONS = {
         .link-act { width: 30px; height: 30px; border-radius: 8px; border: 0; background: transparent; color: #8a8a8a; font-size: 13px; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
         .link-act:hover { background: rgba(var(--accent-rgb),0.14); color: var(--accent-color); }
         .link-act.danger:hover { background: rgba(255,83,112,0.14); color: #ff5370; }
-        .link-empty { font-size: 13px; color: #888; text-align: center; padding: 14px 8px; border: 1px dashed var(--edit-border); border-radius: 10px; }
+        .link-empty { font-size: 13px; color: var(--text-muted); text-align: center; padding: 14px 8px; border: 1px dashed var(--edit-border); border-radius: 10px; }
         .link-item.editing { flex-wrap: wrap; gap: 8px; padding: 10px; border-color: var(--accent-color); }
         .link-item.editing .edit-input { width: 100%; box-sizing: border-box; }
         .link-ed-actions { display: flex; justify-content: flex-end; gap: 8px; width: 100%; }
@@ -1175,7 +1204,7 @@ window.UI_ACTIONS = {
         .link-add .edit-input { width: 100%; box-sizing: border-box; }
         .link-add-btn { height: 36px; border-radius: 8px; border: 0; background: var(--accent-color); color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
         .link-add-btn:hover { filter: brightness(1.08); }
-        body.light-mode .link-host, body.light-mode .link-act{ color: #777; }
+        body.light-mode .link-host, body.light-mode .link-act{ color: var(--text-faint); }
         .link-drag-handle:active { cursor: grabbing; }
         .link-item { transition: box-shadow var(--duration-quick) var(--ease-smooth-out); }
         .link-placeholder { flex-shrink: 0; }
@@ -1228,7 +1257,7 @@ window.UI_ACTIONS = {
         #timerListHead > [data-col=an] { grid-area: an; }
         /* 條列：配件代碼（例如 1121、4改2改5改4改） */
         .list-parts-in { display: none; }
-        #timerList.list-mode .list-parts-in { display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 500; color: #888; margin-left: 6px; }
+        #timerList.list-mode .list-parts-in { display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--text-muted); margin-left: 6px; }
         /* 船名太長時，配件代碼換到下一行，不要被截斷 */
         #timerList.list-mode .timer-card .timer-name { white-space: normal; overflow: visible; line-height: 1.35; }
         #timerList.list-mode .timer-name > span:first-child { white-space: nowrap; }
@@ -1325,7 +1354,7 @@ window.UI_ACTIONS = {
         #timerList.list-mode .route-line-txt { font-size: 12px; color: color-mix(in srgb, var(--text-color) 55%, transparent); }
         #timerList.list-mode .route-line-txt .rl-v { color: color-mix(in srgb, var(--text-color) 88%, transparent); font-weight: 600; }
         #timerList.list-mode .route-next { font-size: 12.5px; color: color-mix(in srgb, var(--text-color) 78%, transparent); }
-        #timerList.list-mode .route-next b { font-size: 13px; color: var(--hl-return); }
+        #timerList.list-mode .route-next b { font-size: 13px; color: var(--text-strong); }
         /* 次要操作：平常淡一點，滑到那一列才清楚 */
         #timerList.list-mode .card-group-select { background: transparent; border-color: transparent; color: color-mix(in srgb, var(--text-color) 72%, transparent); transition: border-color var(--duration-quick) var(--ease-smooth-out), background-color var(--duration-quick) var(--ease-smooth-out); }
         #timerList.list-mode .timer-card:hover .card-group-select, #timerList.list-mode .card-group-select:focus { border-color: var(--edit-border); background-color: var(--card-color); color: var(--text-color); }
@@ -1452,19 +1481,19 @@ window.UI_ACTIONS = {
             user-select: none;
         }
         /* 頁尾：資料來源（小字） */
-        .site-credits { margin: 36px 0 18px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.07); font-size: 11px; line-height: 1.7; color: #777; }
-        body.light-mode .site-credits { border-top-color: rgba(0,0,0,0.08); color: #888; }
+        .site-credits { margin: 36px 0 18px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.07); font-size: 11px; line-height: 1.7; color: var(--text-faint); }
+        body.light-mode .site-credits { border-top-color: rgba(0,0,0,0.08); color: var(--text-muted); }
         .site-credits b { font-weight: 700; margin-right: 6px; color: #8a8a8a; }
         .site-credits a { color: inherit; text-decoration: underline; text-decoration-color: rgba(128,128,128,.5); text-underline-offset: 2px; }
         .site-credits a:hover { color: var(--accent-color); }
         @media (max-width: 640px) { .site-credits { margin: 24px 12px 90px; } }
         /* ══ 海圖設定分頁 ══ */
         #panelSeamap .sm-groups { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 14px; align-items: center; }
-        #panelSeamap .map-group-tab { background: transparent; font-family: inherit; font-size: 13px; padding: 5px 13px; color: #b5b5b5; }
+        #panelSeamap .map-group-tab { background: transparent; font-family: inherit; font-size: 13px; padding: 6px 14px; color: #b5b5b5; border-radius: 9px; min-height: 32px; }
         body.light-mode #panelSeamap .map-group-tab { color: #555; border-color: rgba(0,0,0,0.15); }
         #panelSeamap .map-group-tab:hover { border-color: rgba(var(--accent-rgb),0.5); color: var(--accent-color); }
         #panelSeamap .map-group-tab.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
-        #panelSeamap .sm-groups-lbl { font-size: 12.5px; color: #888; margin-right: 4px; }
+        #panelSeamap .sm-groups-lbl { font-size: 12.5px; color: var(--text-muted); margin-right: 4px; }
         .sm-grid { display: grid; grid-template-columns: minmax(0, var(--sm-left, 52%)) 16px minmax(0, 1fr); gap: 0; align-items: start; }
         /* 左右欄中間的拖曳把手：拖曳、方向鍵調整寬度，雙擊恢復預設 */
         .sm-split { align-self: stretch; cursor: col-resize; position: relative; touch-action: none; outline: none; }
@@ -1479,7 +1508,7 @@ window.UI_ACTIONS = {
         .sm-card + .sm-card { margin-top: 16px; }
         .sm-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
         .sm-card-head h3 { margin: 0; font-size: 15px; font-weight: 800; flex: 1; min-width: 0; }
-        .sm-card-head .sm-sub { font-size: 12px; color: #888; font-weight: 500; margin-left: 6px; }
+        .sm-card-head .sm-sub { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-left: 6px; }
         .sm-mini-btn { font-size: 12px; padding: 4px 10px; border-radius: 7px; cursor: pointer; background: transparent; color: var(--text-color); border: 1px solid rgba(255,255,255,0.15); }
         .sm-mini-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
         body.light-mode .sm-mini-btn { border-color: rgba(0,0,0,0.15); }
@@ -1494,14 +1523,14 @@ window.UI_ACTIONS = {
         .sm-links line { stroke: rgba(255,255,255,.75); stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: round; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.9)); }
         .sm-links line.on { stroke: var(--accent-color); stroke-dasharray: none; stroke-width: 2.5; }
         .sm-home { position: absolute; width: 22px; height: 22px; transform: translate(-50%, -50%) rotate(45deg); background: #e9b949; border: 2px solid #fff; border-radius: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.6); }
-        .sm-nodes-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 8px; font-size: 12px; color: #888; }
+        .sm-nodes-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 8px; font-size: 12px; color: var(--text-muted); }
         .sm-nodes-head b { font-size: 14px; color: var(--text-color); }
         .sm-legend { display: inline-flex; gap: 12px; flex-wrap: wrap; margin-left: auto; }
         .sm-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
         .sm-hint { font-size: 12.5px; color: #e0a84a; background: rgba(224,168,74,0.1); border: 1px solid rgba(224,168,74,0.3); border-radius: 8px; padding: 7px 10px; margin-bottom: 10px; }
         .sm-nodes { display: flex; flex-wrap: wrap; gap: 5px; }
         .sm-node { min-width: 34px; height: 30px; padding: 0 6px; border-radius: 7px; cursor: pointer; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.03); color: #9aa3b2; font: inherit; font-size: 13px; font-weight: 800; }
-        body.light-mode .sm-node { border-color: rgba(0,0,0,0.12); background: rgba(0,0,0,0.02); color: #777; }
+        body.light-mode .sm-node { border-color: rgba(0,0,0,0.12); background: rgba(0,0,0,0.02); color: var(--text-faint); }
         .sm-node.on { border-color: var(--accent-color); background: var(--accent-color); color: #fff; }
         .sm-node:hover, .sm-node.hl { border-color: #ffd36b; }
         /* 可撈到的物品：一列一項，✓＝已開的海點撈得到 */
@@ -1557,6 +1586,20 @@ window.UI_ACTIONS = {
         .sorting { opacity: .9; outline: 2px dashed var(--accent-color); outline-offset: -2px; border-radius: 8px; z-index: 5; position: relative; }
         .is-sorting, .is-sorting * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
         #deskRail.rail-custom .rail-sep { display: none; }
+        #mobileBottomNav .mob-nav-item.mn-overflow, #mobileBottomNav #mobNavTools { display: none !important; }
+        .mob-more-sheet { position: fixed; inset: 0; z-index: 190; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; }
+        .mob-more-sheet[hidden] { display: none; }
+        .mms-box { width: 100%; background: var(--card-color); border-radius: 16px 16px 0 0; padding: 14px 14px calc(78px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 30px rgba(0,0,0,.35); animation: mmsIn var(--duration-fast) var(--ease-smooth-out); }
+        @keyframes mmsIn { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+        .mms-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 4px 12px; }
+        .mms-head b { font-size: 15px; }
+        .mms-head span { font-size: 11.5px; color: color-mix(in srgb, var(--text-color) 60%, transparent); }
+        .mms-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .mms-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: 12px; border: 1px solid var(--edit-border); background: transparent; color: var(--text-color); font: inherit; font-size: 12.5px; cursor: pointer; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+        .mms-item svg.ic { width: 22px; height: 22px; stroke-width: 1.8; }
+        .mms-item.active { border-color: var(--accent-color); color: var(--accent-color); background: rgba(var(--accent-rgb), .1); }
+        .mms-item.in-bar::after { content: ''; position: absolute; top: 7px; right: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-color); opacity: .8; }
+        .mms-sep { grid-column: 1 / -1; height: 1px; background: var(--edit-border); margin: 2px 0; }
         #mobileBottomNav .mob-nav-item { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
         .ginv-fields { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--edit-border); display: flex; flex-direction: column; gap: 8px; }
         .ginv-head { font-size: 13px; font-weight: 700; }
@@ -1569,6 +1612,8 @@ window.UI_ACTIONS = {
         .ginv-bar[hidden] { display: none; }
         .ginv-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 6px 10px; border: 1px solid var(--edit-border); border-radius: 9px; background: color-mix(in srgb, var(--text-color) 3%, transparent); }
         .ginv-g { font-weight: 700; margin-right: -4px; }
+        .ginv-sum .ginv-item { white-space: normal; }
+        .ginv-sum .ginv-item b { font-size: 13px; }
         .ginv-item { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
         .ginv-item b { font-size: 14px; font-variant-numeric: tabular-nums; }
         .ginv-item small { opacity: .6; font-size: 11.5px; }
@@ -1614,7 +1659,7 @@ window.UI_ACTIONS = {
             .sm-row .sm-pr { margin: 0; min-width: 0; }
             .sm-prob-k { display: none; }
             .sm-prob { font-variant-numeric: tabular-nums; }
-            .sm-thead { position: sticky; top: 0; z-index: 2; background: var(--card-color); font-size: 11.5px; font-weight: 700; color: #888; padding: 4px 4px 6px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+            .sm-thead { position: sticky; top: 0; z-index: 2; background: var(--card-color); font-size: 11.5px; font-weight: 700; color: var(--text-muted); padding: 4px 4px 6px; border-bottom: 1px solid rgba(255,255,255,0.12); }
             body.light-mode .sm-thead { border-bottom-color: rgba(0,0,0,0.12); }
             .sm-thead span:last-child { text-align: right; }
             .sm-thead span { white-space: nowrap; }
@@ -1622,10 +1667,10 @@ window.UI_ACTIONS = {
         .sm-right { margin-left: auto; display: inline-flex; align-items: center; flex: none; }
         .sm-right .sm-pts { margin-left: 0; }
         .sm-prob { flex: none; font-size: 11px; color: #9aa0aa; white-space: nowrap; }
-        body.light-mode .sm-prob { color: #777; }
+        body.light-mode .sm-prob { color: var(--text-faint); }
         .sm-stat.ok { color: #7fc99a; } .sm-stat.ex { color: #e0b15a; background: rgba(224,168,74,.12); }
         .sm-stat.lv { color: #ef8a8a; background: rgba(239,83,80,.10); } .sm-stat.off { color: #8a8f99; }
-        body.light-mode .sm-stat.ok { color: #2e7d32; } body.light-mode .sm-stat.ex { color: #a06a00; } body.light-mode .sm-stat.lv { color: #c62828; } body.light-mode .sm-stat.off { color: #888; }
+        body.light-mode .sm-stat.ok { color: #2e7d32; } body.light-mode .sm-stat.ex { color: #a06a00; } body.light-mode .sm-stat.lv { color: #c62828; } body.light-mode .sm-stat.off { color: var(--text-muted); }
         .sm-only { margin-left: auto; font-size: 12px; color: #999; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
         .sm-only input { accent-color: var(--accent-color); margin: 0; }
         #smLootSub b { color: var(--success-color, #4caf50); font-size: 13px; }
@@ -1675,9 +1720,9 @@ window.UI_ACTIONS = {
         .sm-sortbtn.on { background: var(--accent-color); border-color: var(--accent-color); color: #fff; }
         .sm-pr { margin-left: 10px; flex: none; min-width: 96px; text-align: right; font-size: 13px; font-weight: 800; color: #e9c46a; font-variant-numeric: tabular-nums; white-space: nowrap; }
         body.light-mode .sm-pr { color: #a06a00; }
-        .sm-pr small { font-size: 10.5px; font-weight: 500; color: #888; margin-left: 4px; }
-        .sm-pr.na, .sm-pr.ld { color: #777; font-weight: 500; font-size: 11.5px; }
-        body.light-mode .sm-pr.na, body.light-mode .sm-pr.ld { color: #888; }
+        .sm-pr small { font-size: 10.5px; font-weight: 500; color: var(--text-muted); margin-left: 4px; }
+        .sm-pr.na, .sm-pr.ld { color: var(--text-faint); font-weight: 500; font-size: 11.5px; }
+        body.light-mode .sm-pr.na, body.light-mode .sm-pr.ld { color: var(--text-muted); }
         .sm-pts { margin-left: auto; flex: none; display: inline-flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; max-width: 46%; }
         .sm-help { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; margin-left: 3px; border-radius: 50%; font-style: normal; font-size: 9.5px; font-weight: 800; line-height: 1; vertical-align: 1px; cursor: help; color: #9aa0aa; border: 1px solid rgba(154,160,170,.55); }
         .sm-help:hover, .sm-help:focus-visible { color: rgb(var(--accent-rgb)); border-color: rgb(var(--accent-rgb)); outline: none; }
@@ -1701,27 +1746,27 @@ window.UI_ACTIONS = {
         body.light-mode .sm-hint { color: #8a5a00; background: rgba(224,168,74,0.12); border-color: rgba(176,120,20,0.35); }
         body.light-mode .sm-sortbtn { color: #555; border-color: rgba(0,0,0,0.18); }
         body.light-mode .sm-sortbtn.on { color: #fff; border-color: var(--accent-color); }
-        body.light-mode .sm-grp { color: #666; border-bottom-color: rgba(0,0,0,0.1); }
+        body.light-mode .sm-grp { color: var(--text-faint); border-bottom-color: rgba(0,0,0,0.1); }
         body.light-mode .sm-grp.rare { color: #7a3fb5; } body.light-mode .sm-grp.workshop { color: #1f6fa8; }
         body.light-mode .sm-row.ex .sm-nm { color: #8a5a00; }
-        body.light-mode .sm-help { color: #666; border-color: rgba(0,0,0,0.35); }
-        body.light-mode .sm-only, body.light-mode .sm-mkt, body.light-mode .sm-ship, body.light-mode #panelSeamap .sm-groups-lbl { color: #666; }
+        body.light-mode .sm-help { color: var(--text-faint); border-color: rgba(0,0,0,0.35); }
+        body.light-mode .sm-only, body.light-mode .sm-mkt, body.light-mode .sm-ship, body.light-mode #panelSeamap .sm-groups-lbl { color: var(--text-faint); }
         .sm-cat-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
         .sm-loot { display: flex; flex-direction: column; gap: 6px; max-height: 640px; overflow-y: auto; padding-right: 2px; }
-        .sm-empty { font-size: 13px; color: #888; padding: 14px 4px; text-align: center; }
+        .sm-empty { font-size: 13px; color: var(--text-muted); padding: 14px 4px; text-align: center; }
         @media (max-width: 900px) { .sm-grid { display: flex; flex-direction: column; gap: 14px; } .sm-grid > .sm-card, .sm-col > .sm-card { min-width: 0; max-width: 100%; box-sizing: border-box; } .sm-col { display: contents; } .sm-split { display: none; } .sm-card + .sm-card { margin-top: 0; } .sm-o1 { order: 1; } .sm-o2 { order: 2; } .sm-o4 { order: 4; } .sm-loot { max-height: none; } }
         @media (max-width: 640px) { #panelSeamap { padding: 0 10px 16px; } }
         @media (max-width: 640px) { .sm-row { row-gap: 2px; } .sm-br { display: block; flex-basis: 100%; height: 0; margin-top: -2px; } .sm-tr { margin-left: 26px; } .sm-stat { padding-left: 0; } .sm-right { order: 5; flex-basis: calc(100% - 26px); margin-left: 26px; justify-content: space-between; } .sm-namec { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 30px); } .sm-row .sm-nm { flex: 0 1 auto; max-width: none; white-space: normal; } .sm-pr { min-width: 0; } .sm-right .sm-pts { justify-content: flex-start; max-width: none; } }
         @media (max-width: 640px) { .sm-mapbox { width: 100%; } .sm-pin { min-width: 40px; height: 40px; font-size: 16px; border-width: 2px; } .sm-legend { margin-left: 0; } }
         .map-group-tab:hover { border-color: rgba(var(--accent-rgb),0.4); color: var(--accent-color); }
         .map-group-tab.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
-        body.light-mode .map-group-tab { border-color: rgba(0,0,0,0.12); color: #666; }
+        body.light-mode .map-group-tab { border-color: rgba(0,0,0,0.12); color: var(--text-faint); }
         body.light-mode .map-group-tab:hover { border-color: rgba(var(--accent-rgb),0.4); color: var(--accent-color); }
         body.light-mode .map-group-tab.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
         /* ── 折疊箭頭 ── */
         .map-collapse-arrow {
             font-size: 9px;
-            color: #888;
+            color: var(--text-muted);
             margin-right: 4px;
             display: inline-block;
             transition: transform var(--duration-quick) var(--ease-smooth-out);
@@ -1733,7 +1778,7 @@ window.UI_ACTIONS = {
         .map-entry-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
         .map-entry-title { font-size:13px; font-weight:bold; color:var(--accent-color); }
         .map-entry-actions { display:flex; gap:6px; }
-        .map-node-btn { background:none; border:none; font-size:11px; color:#888; cursor:pointer; padding:2px 4px; border-radius:4px; }
+        .map-node-btn { background:none; border:none; font-size:11px; color:var(--text-muted); cursor:pointer; padding:2px 4px; border-radius:4px; }
         .map-node-btn:hover { color:var(--accent-color); }
         .map-nodes {
             display: flex;
@@ -1768,6 +1813,17 @@ window.UI_ACTIONS = {
             width: 100%;
         }
         .group-tabs::-webkit-scrollbar { display: none; }
+        .group-tab.gt-hide, .map-group-tab.gt-hide { display: none !important; }
+        @media (min-width: 641px) and (max-width: 1060px) {
+            .rp-panel-tabs { overflow-x: auto; scrollbar-width: none; }
+            .rp-panel-tabs::-webkit-scrollbar { display: none; }
+            .rp-panel-tab { padding: 8px 10px; font-size: 13.5px; white-space: nowrap; flex-shrink: 0; }
+        }
+        @media (min-width: 641px) and (max-width: 900px) { .rp-panel-tab > svg.ic { display: none; } }
+        #panelSeamap .map-group-more { border-style: dashed; color: var(--text-muted); }
+        #panelSeamap .map-group-more b { color: var(--accent-color); }
+        .group-tab-more { justify-content: center; font: inherit; font-size: 13px; cursor: pointer; border-style: dashed !important; color: color-mix(in srgb, var(--text-color) 75%, transparent) !important; }
+        .group-tab-more b { color: var(--accent-color); font-weight: 700; }
         .group-tab {
             display: inline-flex; align-items: center; gap: 4px;
             background: transparent;
@@ -1841,7 +1897,7 @@ window.UI_ACTIONS = {
         .group-tab-add:hover { opacity: 1; background: rgba(var(--accent-rgb),0.1); }
         /* Light mode */
         body.light-mode .group-tab {
-            border-color: rgba(0,0,0,0.12); color: #666;
+            border-color: rgba(0,0,0,0.12); color: var(--text-faint);
         }
         body.light-mode .group-tab:hover { background: rgba(0,0,0,0.05); color: #333; }
         body.light-mode .group-tab.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
@@ -1866,7 +1922,7 @@ window.UI_ACTIONS = {
         body.light-mode .fleet-seg-control { background: rgba(0,0,0,0.07); }
         .fleet-view-tab {
             padding: 5px 14px; border-radius: 16px; font-size: 12.5px; font-weight: 700;
-            cursor: pointer; border: none; background: transparent; color: #888;
+            cursor: pointer; border: none; background: transparent; color: var(--text-muted);
             transition: background var(--duration-quick) var(--ease-smooth-out), color var(--duration-quick) var(--ease-smooth-out), box-shadow var(--duration-quick) var(--ease-smooth-out);
             white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
         }
@@ -1947,7 +2003,7 @@ window.UI_ACTIONS = {
         .rp-view-btn:hover:not(.active) { color: var(--accent-color); }
         .rp-view-btn.active { background: var(--accent-color); color: #fff; }
         body.light-mode .rp-view-toggle { background: #f1f2f6; border-color: #dcdde1; }
-        body.light-mode .rp-view-btn { color: #777; }
+        body.light-mode .rp-view-btn { color: var(--text-faint); }
         body.light-mode .rp-view-btn.active { color: #fff; }
 
         /* 排序選單 */
@@ -1958,7 +2014,7 @@ window.UI_ACTIONS = {
             transition: border-color var(--duration-quick) var(--ease-smooth-out);
         }
         .fleet-sort-wrap:focus-within { border-color: var(--accent-color); }
-        .fleet-sort-icon { font-size: 13px; color: #888; flex-shrink: 0; }
+        .fleet-sort-icon { font-size: 13px; color: var(--text-muted); flex-shrink: 0; }
         .fleet-sort-wrap select {
             background: var(--edit-bg); border: none; color: var(--text-color);
             font-size: 12px; font-weight: 600; cursor: pointer; outline: none;
@@ -2029,7 +2085,7 @@ window.UI_ACTIONS = {
         body.light-mode .dur-low { color: #b8700f; }
         /* 性能欄位：wrap 排列，樣式與 edit-input 統一，移除 spinner */
         .sub-stat-grid { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:4px; }
-        .sub-stat-updated { font-size:11px; color:#888; margin-top:8px; text-align:right; }
+        .sub-stat-updated { font-size:11px; color:var(--text-muted); margin-top:8px; text-align:right; }
         .sub-stat-item { display:flex; flex-direction:column; gap:4px; flex:0 0 auto; }
         .sub-stat-item label { font-size:11px; color: var(--accent-color); margin-left:2px; }
         .sub-stat-value { width:110px; box-sizing:border-box; background: rgba(var(--accent-rgb),0.08); color: var(--accent-color); border:1px dashed var(--edit-border); padding:6px 10px; border-radius:6px; font-size:15px; font-weight:800; text-align:center; user-select:none; }
@@ -2038,7 +2094,7 @@ window.UI_ACTIONS = {
 
         /* 手機版工具面板：只在窄畫面（≤640px）切到「工具」分頁時顯示，寬畫面一律隱藏 */
         #mobileToolPanel { display: none; }
-        .sub-config-summary { font-size:12px; color:#888; margin-top:6px; line-height:1.6; }
+        .sub-config-summary { font-size:12px; color:var(--text-muted); margin-top:6px; line-height:1.6; }
         .sub-route-line { display: none; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 6px 8px 6px 10px; border-radius: 8px; background: rgba(var(--accent-rgb),0.08); }
         .route-line-txt { font-size: 12px; color: #aaa; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .route-line-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
@@ -2046,7 +2102,7 @@ window.UI_ACTIONS = {
         /* ── 配色風格選擇 ── */
         .palette-wrap { padding: 12px 4px 16px; }
         .pal-hint { font-size: 12.5px; color: #999; line-height: 1.6; margin: 0 0 12px; }
-        body.light-mode .pal-hint { color: #666; }
+        body.light-mode .pal-hint { color: var(--text-faint); }
         .pal-group-title { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--accent-color); margin: 14px 0 8px; }
         .pal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
         .pal-swatch { display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 10px; border: 1px solid transparent; background: transparent; cursor: pointer; font-family: inherit; text-align: left; transition: border-color var(--duration-quick) var(--ease-smooth-out), background var(--duration-quick) var(--ease-smooth-out); }
@@ -2060,7 +2116,7 @@ window.UI_ACTIONS = {
         .pal-dots i { width: 8px; height: 8px; border-radius: 50%; display: block; }
         .pal-name { font-size: 12.5px; font-weight: 600; color: var(--text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .route-next { font-size: 13px; color: #d8d6e2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .route-next b { color: var(--hl-return); font-weight: 800; font-variant-numeric: tabular-nums; }
+        .route-next b { color: var(--text-strong); font-weight: 800; font-variant-numeric: tabular-nums; }
         .route-next-dur { color: #999; font-size: 12px; margin-left: 2px; }
         .route-next.warn { color: #ffcb6b; font-size: 12px; }
         /* ── 自動導航 ── */
@@ -2207,20 +2263,20 @@ window.UI_ACTIONS = {
         .cfg-an-hours { font-size: 12px; opacity: .7; }
         body.light-mode .route-next { color: #333; }
         body.light-mode .route-next.warn { color: #a05a00; }
-        body.light-mode .route-line-txt { color: #666; }
+        body.light-mode .route-line-txt { color: var(--text-faint); }
         .card-icon-btn.btn-redepart { height: 30px; padding: 0 14px; flex-shrink: 0; background: transparent; color: var(--accent-color); box-shadow: inset 0 0 0 1px var(--accent-color); }
         .card-icon-btn.btn-redepart:hover { background: rgba(var(--accent-rgb),0.15); }
         .card-icon-btn.btn-redepart.ready { background: var(--accent-color); color: #fff; box-shadow: none; }
         .card-icon-btn.btn-redepart.ready:hover { filter: brightness(1.1); }
         .cfg-exp-wrap { display: flex; align-items: center; gap: 6px; }
-        .cfg-exp-need { font-size: 12px; color: #888; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .cfg-exp-need { font-size: 12px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
         #customConfirmMsg { white-space: pre-line; }
-        body.light-mode .sub-config-summary { color:#888; }
+        body.light-mode .sub-config-summary { color:var(--text-muted); }
         body.light-mode .sub-stat-value { background: rgba(var(--accent-rgb),0.08); }
 
         /* ── 右側面板分頁 ── */
         .rp-panel-tabs { display: flex; gap: 0; margin-bottom: 16px; border-bottom: 2px solid #333; position: sticky; top: 0; z-index: 50; background: var(--bg-color); }
-        .rp-panel-tab { background: transparent; border: none; border-bottom: 3px solid transparent; color: #888; cursor: pointer; padding: 8px 18px; font-size: 14px; font-weight: bold; margin-bottom: -2px; transition: color var(--duration-quick) var(--ease-smooth-out), border-color var(--duration-quick) var(--ease-smooth-out); white-space: nowrap; }
+        .rp-panel-tab { background: transparent; border: none; border-bottom: 3px solid transparent; color: var(--text-muted); cursor: pointer; padding: 8px 18px; font-size: 14px; font-weight: bold; margin-bottom: -2px; transition: color var(--duration-quick) var(--ease-smooth-out), border-color var(--duration-quick) var(--ease-smooth-out); white-space: nowrap; }
         .rp-panel-tab:hover { color: var(--text-color); }
         .rp-panel-tab.active { color: var(--accent-color); border-bottom-color: var(--accent-color); }
         .rp-tab-ink { position: absolute; left: 0; bottom: -2px; height: 3px; width: 0; border-radius: 3px 3px 0 0; background: var(--accent-color); pointer-events: none; opacity: 0; }
@@ -2253,7 +2309,7 @@ window.UI_ACTIONS = {
             font-size: 12px; font-weight: 800; flex-shrink: 0;
         }
         .rp-section-title { font-size: 15px; font-weight: 800; color: var(--accent-color); margin: 0; letter-spacing: 0.3px; }
-        .rp-section-hint-inline { font-size: 11px; color: #888; font-weight: 400; margin-left: 6px; align-self: center; }
+        .rp-section-hint-inline { font-size: 11px; color: var(--text-muted); font-weight: 400; margin-left: 6px; align-self: center; }
         body.light-mode .rp-section-hint-inline { color: #8a94a3; }
 
         .rp-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
@@ -2262,7 +2318,7 @@ window.UI_ACTIONS = {
         .rp-field { display: flex; flex-direction: column; gap: 5px; }
         .rp-field label {
             font-size: 11px; font-weight: 700;
-            color: #888;
+            color: var(--text-muted);
             letter-spacing: 0.4px;
             text-transform: uppercase;
         }
@@ -2273,6 +2329,12 @@ window.UI_ACTIONS = {
             transition: border-color var(--duration-quick) var(--ease-smooth-out);
         }
         .rp-field select:focus, .rp-field input:focus { border-color: var(--accent-color); }
+        /* 原生下拉選單：外觀對齊自訂下拉（同樣的圓角、內距和箭頭） */
+        .rp-field select, #panelSeamap select, #panelStock select, #panelCraft select {
+            -webkit-appearance: none; appearance: none; padding-right: 32px; cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 11px center; background-size: 12px;
+        }
 
         /* ── 四部位配件：2×2 grid ── */
         /* ── 自訂配件下拉 ── */
@@ -2316,7 +2378,7 @@ window.UI_ACTIONS = {
         .rp-suggest-box { display:none; position:absolute; top: 100%; left:0; z-index: 20; background: var(--card-color); border: 1px solid var(--edit-border); border-radius: 6px; max-height: 220px; overflow-y:auto; width: 260px; box-shadow: 0 6px 12px rgba(0,0,0,0.4); margin-top:4px; }
         .rp-suggest-item { padding: 6px 10px; font-size: 12.5px; cursor: pointer; }
         .rp-suggest-item:hover { background: rgba(var(--accent-rgb),0.15); }
-        .rp-suggest-empty { padding: 8px 10px; font-size: 12px; color: #888; }
+        .rp-suggest-empty { padding: 8px 10px; font-size: 12px; color: var(--text-muted); }
         .rp-suggest-group, .cfg-an-sug-group { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 6px; padding: 7px 10px; font-size: 13.5px; font-weight: 800; letter-spacing: .5px; color: #fff; background: color-mix(in srgb, var(--accent-color) 78%, #000); border-left: 4px solid var(--accent-color); box-shadow: 0 1px 0 rgba(0,0,0,.25); }
         .rp-suggest-group svg.ic, .cfg-an-sug-group svg.ic { width: 1.05em; height: 1.05em; }
         .rp-suggest-group em, .cfg-an-sug-group em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 700; padding: 0 8px; border-radius: 999px; background: rgba(255,255,255,.2); }
@@ -2337,7 +2399,7 @@ window.UI_ACTIONS = {
         .rp-search-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 5px 12px rgba(var(--accent-rgb),0.35); }
         .rp-search-btn:disabled { opacity: 0.6; cursor: default; transform:none; box-shadow:none; }
         /* 小字：搜尋狀態列 */
-        #rpStatusText { font-size: 12px; color: #888; }
+        #rpStatusText { font-size: 12px; color: var(--text-muted); }
 
         .rp-results { margin-top: 4px; display: flex; flex-direction: column; gap: 12px; }
         /* 大字：路線排名 */
@@ -2351,7 +2413,7 @@ window.UI_ACTIONS = {
         /* 未開航點：上鎖樣式 */
         .rp-route-letter { display: inline-block; }
         .rp-route-letter.rp-node-locked {
-            color: #666 !important;
+            color: var(--text-faint) !important;
             opacity: 0.6;
             position: relative;
         }
@@ -2382,7 +2444,7 @@ window.UI_ACTIONS = {
         .rp-loot-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; padding: 6px 10px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid #2e2e2e; }
         .rp-loot-legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #999; }
         .rp-loot-legend-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid; flex-shrink: 0; }
-        body.light-mode .rp-loot-tag { background: #eef1f5; border-color: #dcdde1; color: #666; }
+        body.light-mode .rp-loot-tag { background: #eef1f5; border-color: #dcdde1; color: var(--text-faint); }
         body.light-mode .rp-loot-workshop { border-color: #4a90d9; color: #4a90d9; background: rgba(74,144,217,0.08); }
         body.light-mode .rp-loot-rare { border-color: var(--accent-color); color: var(--accent-color); background: rgba(var(--accent-rgb),0.08); }
         body.light-mode .rp-loot-tag.rp-unmet { background: #f2f3f5 !important; border: 1px dashed #c8ccd2 !important; color: #999ea6 !important; font-weight: 400 !important; }
@@ -2400,7 +2462,7 @@ window.UI_ACTIONS = {
         .rp-hm.on[data-mode="inc"] { background: var(--accent-color); color: #fff; }
         .rp-hm.on[data-mode="exc"] { background: #c8665d; color: #fff; }
         .rp-hours-sum { font-size: 12.5px; color: var(--text-color); font-variant-numeric: tabular-nums; flex: 1; min-width: 0; }
-        .rp-hours-sum.empty { color: #888; }
+        .rp-hours-sum.empty { color: var(--text-muted); }
         .rp-hours-sum b { font-weight: 800; margin-right: 2px; }
         .rp-hours-sum b.i { color: var(--accent-color); }
         .rp-hours-sum b.e { color: #e0827a; }
@@ -2418,7 +2480,7 @@ window.UI_ACTIONS = {
         .rp-list-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 2px 2px 8px; }
         .rp-list-map { font-size: 16px; font-weight: 800; }
         .rp-list-sub { font-size: 12px; color: #999; }
-        body.light-mode .rp-list-sub { color: #777; }
+        body.light-mode .rp-list-sub { color: var(--text-faint); }
         .rp-results .rp-loot-legend { margin-bottom: 10px; }
         .rp-list { border: 1px solid var(--edit-border); border-radius: 10px; overflow: hidden; background: var(--edit-bg); }
         .rp-li-head, .rp-li-row {
@@ -2440,7 +2502,7 @@ window.UI_ACTIONS = {
         .rp-li-rank { grid-area: rank; color: #999; font-weight: 700; }
         .rp-li-top .rp-li-rank { color: var(--accent-color); }
         .rp-li-route { grid-area: route; font-size: 15px; font-weight: 800; letter-spacing: 0.3px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .rp-arrow { color: #888; font-weight: 400; margin: 0 4px; }
+        .rp-arrow { color: var(--text-muted); font-weight: 400; margin: 0 4px; }
         .rp-li-map { font-size: 12px; font-weight: 600; color: #999; margin-right: 6px; }
         .rp-li-epm { grid-area: epm; text-align: right; font-size: 16px; font-weight: 800; }
         .rp-li-top .rp-li-epm { color: var(--accent-color); }
@@ -2492,7 +2554,7 @@ window.UI_ACTIONS = {
         }
         .dt-trigger:hover { border-color: var(--accent-color); }
         .dt-trigger-icon { font-size: 13px; opacity: 0.85; flex-shrink: 0; }
-        .dt-trigger-text { color: #888; }
+        .dt-trigger-text { color: var(--text-muted); }
         .dt-trigger-text.has-value { color: var(--text-color); font-weight: 600; }
 
         .dt-popup {
@@ -2513,7 +2575,7 @@ window.UI_ACTIONS = {
             display: flex; align-items: center; justify-content: center;
         }
         .dt-cal-nav button:hover { border-color: var(--accent-color); color: var(--accent-color); }
-        .dt-cal-weekdays { display: grid; grid-template-columns: repeat(7, 28px); gap: 2px; text-align: center; font-size: 11px; color: #888; margin-bottom: 4px; }
+        .dt-cal-weekdays { display: grid; grid-template-columns: repeat(7, 28px); gap: 2px; text-align: center; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
         .dt-cal-grid { display: grid; grid-template-columns: repeat(7, 28px); gap: 2px; }
         .dt-day {
             width: 28px; height: 28px; flex-shrink: 0;
@@ -2523,7 +2585,7 @@ window.UI_ACTIONS = {
             box-sizing: border-box;
         }
         .dt-day:hover { background: rgba(var(--accent-rgb),0.15); }
-        .dt-day-other { color: #666; }
+        .dt-day-other { color: var(--text-faint); }
         body.light-mode .dt-day-other { color: #b7bfc9; }
         .dt-day-today { font-weight: 800; color: var(--accent-color); box-shadow: inset 0 0 0 1px var(--accent-color); }
         .dt-day-selected { background: var(--accent-color) !important; color: #fff !important; font-weight: 800; }
@@ -2546,7 +2608,7 @@ window.UI_ACTIONS = {
 
         .dt-time-item {
             height: 32px; display: flex; align-items: center; justify-content: center;
-            font-size: 13px; color: #888; cursor: pointer; border-radius: 6px; font-variant-numeric: tabular-nums;
+            font-size: 13px; color: var(--text-muted); cursor: pointer; border-radius: 6px; font-variant-numeric: tabular-nums;
         }
         .dt-time-item:hover { color: var(--text-color); }
         .dt-time-item.active { color: var(--accent-color); font-weight: 800; font-size: 14.5px; }
@@ -2555,7 +2617,7 @@ window.UI_ACTIONS = {
         .dt-btn-cancel, .dt-btn-confirm {
             border: none; padding: 6px 16px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer;
         }
-        .dt-btn-cancel { background: transparent; color: #888; }
+        .dt-btn-cancel { background: transparent; color: var(--text-muted); }
         .dt-btn-cancel:hover { color: var(--text-color); }
         .dt-btn-confirm { background: var(--accent-color); color: #fff; }
         .dt-btn-confirm:hover { opacity: 0.9; }
@@ -2586,7 +2648,7 @@ window.UI_ACTIONS = {
         .sector-popup-title { font-size: 13px; font-weight: 800; color: var(--accent-color); }
         .sector-popup-close {
             width: 22px; height: 22px; border-radius: 6px; border: none; background: transparent;
-            color: #888; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center;
+            color: var(--text-muted); cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center;
         }
         .sector-popup-close:hover { background: rgba(var(--accent-rgb),0.15); color: var(--text-color); }
 
@@ -2620,7 +2682,7 @@ window.UI_ACTIONS = {
             display: flex; align-items: center; justify-content: space-between;
             padding: 9px 14px; border-top: 1px solid var(--edit-border); background: var(--edit-bg); flex-shrink: 0;
         }
-        .sector-popup-count { font-size: 11.5px; color: #888; }
+        .sector-popup-count { font-size: 11.5px; color: var(--text-muted); }
 
         /* ── 自製 Alert Modal ── */
         .custom-alert-overlay {
@@ -2692,9 +2754,9 @@ window.UI_ACTIONS = {
             display: flex; align-items: center; gap: 8px;
             padding: 18px 22px 10px; font-size: 17px; font-weight: 700; color: var(--accent-color);
         }
-        .update-notice-date { margin-left: auto; font-size: 12px; font-weight: 400; color: #888; }
+        .update-notice-date { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--text-muted); }
         .update-notice-box { max-width: 500px; }
-        .un-close { margin-left: 6px; width: 30px; height: 30px; border-radius: 8px; border: 0; background: transparent; color: #888; font-size: 14px; cursor: pointer; }
+        .un-close { margin-left: 6px; width: 30px; height: 30px; border-radius: 8px; border: 0; background: transparent; color: var(--text-muted); font-size: 14px; cursor: pointer; }
         .un-close:hover { background: rgba(var(--accent-rgb),0.14); color: var(--text-color); }
         .un-tabs { display: flex; gap: 6px; padding: 0 22px 12px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--edit-border); }
         .un-tab { flex-shrink: 0; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--edit-border); background: transparent; color: #999; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
@@ -2705,7 +2767,7 @@ window.UI_ACTIONS = {
         .un-ico { width: 46px; height: 46px; border-radius: 12px; background: rgba(var(--accent-rgb),0.16); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
         .un-title { font-size: 18px; font-weight: 800; color: var(--text-color); line-height: 1.35; }
         .un-lead { font-size: 13.5px; color: #999; margin-top: 3px; line-height: 1.6; }
-        body.light-mode .un-lead { color: #666; }
+        body.light-mode .un-lead { color: var(--text-faint); }
         .un-list { list-style: none; margin: 0; padding: 0; }
         .un-list li { position: relative; padding: 7px 0 7px 22px; font-size: 14px; line-height: 1.65; color: var(--text-color); }
         .un-list li::before { content: "✓"; position: absolute; left: 0; top: 7px; color: var(--accent-color); font-weight: 800; }
@@ -2883,7 +2945,7 @@ window.UI_ACTIONS = {
         }
         body.light-mode .rp-reset-btn {
             border-color: #ced6e0;
-            color: #888;
+            color: var(--text-muted);
         }
         body.light-mode .rp-reset-btn:hover {
             border-color: #e74c3c;
@@ -2895,12 +2957,21 @@ window.UI_ACTIONS = {
         .gp-diff-box { border: 1px solid var(--edit-border); border-radius: 12px; overflow: hidden; }
         .gp-diff-header { background: rgba(var(--accent-rgb),0.12); border-bottom: 1px solid var(--edit-border); padding: 12px 18px; font-size: 15px; font-weight: 800; color: var(--accent-color); }
         body.light-mode .gp-diff-header { background: rgba(var(--accent-rgb),0.08); }
-        .gp-no-change { padding: 16px 6px; font-size: 13px; color: #888; font-style: italic; }
+        .gp-no-change { padding: 16px 6px; font-size: 13px; color: var(--text-muted); font-style: italic; }
         /* ── 空狀態／輕量提示／欄位錯誤（以圖示與顏色取代說明文字）── */
         .empty-state { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 12px; font-size: 14px; color: color-mix(in srgb, var(--text-color) 55%, transparent); text-align: center; }
         .empty-state .empty-ico { font-size: 30px; opacity: .8; }
         .fleet-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 56px 16px 64px; text-align: center; }
         .fleet-empty[hidden] { display: none; }
+        .fleet-empty-intro { max-width: 460px; display: flex; flex-direction: column; gap: 14px; margin-bottom: 6px; }
+        .fleet-empty-intro[hidden] { display: none; }
+        .fleet-empty-intro p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted, #b5b5b5); }
+        .fleet-empty-steps { margin: 0; padding: 0; list-style: none; counter-reset: fes; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+        .fleet-empty-steps li { counter-increment: fes; display: grid; grid-template-columns: 26px 1fr; column-gap: 10px; align-items: start; padding: 10px 14px; border: 1px solid var(--edit-border); border-radius: 10px; }
+        .fleet-empty-steps li::before { content: counter(fes); grid-row: span 2; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; background: rgba(var(--accent-rgb), .18); color: var(--accent-color); }
+        .fleet-empty-steps b { font-size: 14px; }
+        .fleet-empty-steps span { font-size: 12.5px; line-height: 1.55; color: var(--text-muted, #b5b5b5); }
+        .fleet-toolbar.fleet-none .fleet-toolbar-right, .fleet-toolbar.fleet-none #groupInvBar { display: none !important; }
         .fleet-empty-ico { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; background: rgba(var(--accent-rgb), .12); color: var(--accent-color); }
         .fleet-empty-title { font-size: 17px; font-weight: 700; }
         .fleet-empty-acts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
@@ -2937,7 +3008,7 @@ window.UI_ACTIONS = {
         @media (max-width: 640px) { .an-mini-mode { min-height: 30px; padding: 4px 8px; } .an-mini-switch { min-height: 30px; } }
 
         /* ── 欄位說明問號圖示 ── */
-        .gp-th-help { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #666; color: #666; font-size: 9px; font-weight: 700; font-style: normal; line-height: 1; cursor: default; margin-left: 4px; vertical-align: middle; flex-shrink: 0; user-select: none; transition: border-color var(--duration-quick) var(--ease-smooth-out), color var(--duration-quick) var(--ease-smooth-out); }
+        .gp-th-help { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #666; color: var(--text-faint); font-size: 9px; font-weight: 700; font-style: normal; line-height: 1; cursor: default; margin-left: 4px; vertical-align: middle; flex-shrink: 0; user-select: none; transition: border-color var(--duration-quick) var(--ease-smooth-out), color var(--duration-quick) var(--ease-smooth-out); }
         .gp-th-help:hover { border-color: #aaa; color: #aaa; }
         body.light-mode .gp-th-help { border-color: #b2bec3; color: #b2bec3; }
         body.light-mode .gp-th-help:hover { border-color: #636e72; color: #636e72; }
@@ -2950,7 +3021,7 @@ window.UI_ACTIONS = {
         /* 性能徽章 */
         .gp-stat-badge { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--edit-border); border-radius: 8px; padding: 4px 10px; font-size: 12px; background: rgba(255,255,255,0.03); }
         body.light-mode .gp-stat-badge { background: rgba(0,0,0,0.02); }
-        .gp-stat-badge-label { color: #888; font-size: 11px; }
+        .gp-stat-badge-label { color: var(--text-muted); font-size: 11px; }
         .gp-stat-badge-val { font-weight: 800; color: var(--accent-color); font-size: 13px; }
 
         /* 物品卡片 */
@@ -2959,7 +3030,7 @@ window.UI_ACTIONS = {
         .gp-item-card:last-child { border-bottom: none; }
         .gp-item-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
         .gp-item-name { font-size: 15px; font-weight: 800; color: var(--text-color); }
-        .gp-item-remove { cursor: pointer; font-size: 12px; color: #666; padding: 2px 6px; border-radius: 4px; }
+        .gp-item-remove { cursor: pointer; font-size: 12px; color: var(--text-faint); padding: 2px 6px; border-radius: 4px; }
         .gp-item-remove:hover { color: #ff5370; background: rgba(255,83,112,0.1); }
 
         /* 差距顯示 */
@@ -2979,7 +3050,7 @@ window.UI_ACTIONS = {
         }
         .gp-stat-table thead th {
             text-align: center; font-size: 11px; font-weight: 700;
-            color: #888; padding: 4px 10px 5px;
+            color: var(--text-muted); padding: 4px 10px 5px;
             border-bottom: 1px solid rgba(255,255,255,0.08);
             white-space: nowrap;
         }
@@ -3067,8 +3138,8 @@ window.UI_ACTIONS = {
         }
         .gp-send-btn:disabled { opacity: 0.38; cursor: not-allowed; box-shadow: none; }
         .gp-send-btn:not(:disabled):hover { opacity: 0.88; transform: translateY(-1px); }
-        .gp-send-count { font-size: 12px; color: #888; }
-        body.light-mode .gp-send-count { color: #888; }
+        .gp-send-count { font-size: 12px; color: var(--text-muted); }
+        body.light-mode .gp-send-count { color: var(--text-muted); }
 
         /* ── 使用此路線按鈕（路線結果小卡）── */
         .rp-use-route-btn {
@@ -3125,7 +3196,7 @@ window.UI_ACTIONS = {
         }
         .craft-inv-table th {
             padding: 5px 4px; font-size: 10.5px; font-weight: 700;
-            color: #888; text-align: center; white-space: nowrap;
+            color: var(--text-muted); text-align: center; white-space: nowrap;
             position: sticky; top: 0; background: var(--card-color); z-index: 1;
         }
         body.light-mode .craft-inv-table th { background: #ffffff; color: #999; }
@@ -3150,7 +3221,7 @@ window.UI_ACTIONS = {
         .craft-mkt select { background: var(--card-color); color: var(--text-color); border: 1px solid rgba(255,255,255,0.15); border-radius: 7px; padding: 3px 6px; font: inherit; font-size: 12.5px; }
         body.light-mode .craft-mkt select { border-color: rgba(0,0,0,0.15); }
         .craft-mkt select option { background: #26252c; color: #f2f2f2; } body.light-mode .craft-mkt select option { background: #fff; color: #222; }
-        .craft-mkt-note { font-size: 12px; color: #999; } body.light-mode .craft-mkt-note { color: #666; }
+        .craft-mkt-note { font-size: 12px; color: #999; } body.light-mode .craft-mkt-note { color: var(--text-faint); }
         /* 市場價格：載入中閃爍，載入完成淡入 */
         @keyframes mktIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes mktWait { 0%, 100% { opacity: .3; } 50% { opacity: .9; } }
@@ -3165,9 +3236,9 @@ window.UI_ACTIONS = {
         .craft-inv-pu, .craft-inv-pt { text-align: right; white-space: nowrap; font-size: 12px; font-weight: 700; color: #e9c46a; font-variant-numeric: tabular-nums; padding-left: 4px !important; padding-right: 2px !important; }
         .craft-inv-pt { opacity: .85; }
         body.light-mode .craft-inv-pu, body.light-mode .craft-inv-pt { color: #9a6200; }
-        .craft-inv-pu.na, .craft-inv-pt.na, body.light-mode .craft-inv-pu.na, body.light-mode .craft-inv-pt.na { color: #888; font-weight: 500; font-size: 11.5px; }
+        .craft-inv-pu.na, .craft-inv-pt.na, body.light-mode .craft-inv-pu.na, body.light-mode .craft-inv-pt.na { color: var(--text-muted); font-weight: 500; font-size: 11.5px; }
         .craft-inv-pw { white-space: nowrap; font-size: 11.5px; color: #999; padding-left: 5px !important; padding-right: 0 !important; }
-        body.light-mode .craft-inv-pw { color: #666; }
+        body.light-mode .craft-inv-pw { color: var(--text-faint); }
         .craft-mkt-on .craft-mat-col:first-child .craft-inv-name { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.25; }   /* 欄位太窄：伺服器名稱只放在提示裡 */
         .craft-inv-th-pw { text-align: left !important; font-size: 11px !important; padding-left: 6px !important; }
         /* 繁中服多一欄「最低」：名稱太長時換行（價格仍在同一列），欄距縮小 */
@@ -3206,7 +3277,7 @@ window.UI_ACTIONS = {
         .craft-mat-col-cost { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: #e9c46a; letter-spacing: 0; }
         body.light-mode .craft-mat-col-cost { color: #9a6200; }
         .craft-mat-col-cost:empty { display: none; }
-        .craft-mat-col-cost small { font-weight: 500; color: #888; margin-left: 3px; }
+        .craft-mat-col-cost small { font-weight: 500; color: var(--text-muted); margin-left: 3px; }
         .craft-group-label { font-size: 13px; opacity: .7; }
         body.light-mode .craft-inv-cat-row td {
             background: rgba(var(--accent-rgb),0.10);
@@ -3375,7 +3446,7 @@ window.UI_ACTIONS = {
             #panelRoute .rp-section-head, #panelGear .rp-section-head { margin-bottom: 10px; }
         }
         @media (min-width: 1300px) {
-            #panelRoute > .rp-body, #panelGear > .rp-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; align-items: stretch; }
+            #panelRoute > .rp-body, #panelGear > .rp-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; align-items: start; }
             #panelRoute > .rp-body > *, #panelGear > .rp-body > * { grid-column: 1 / -1; min-width: 0; }
             #panelRoute > .rp-body > .rp-section, #panelGear > .rp-body > .rp-section { grid-column: auto; }
             #panelRoute .rp-hours { margin-top: 10px; padding-top: 10px; }
@@ -3413,7 +3484,7 @@ window.UI_ACTIONS = {
         /* ── 配件製作：放大素材表文字，提高可讀性 ── */
         .craft-inv-table { font-size: 14px; }
         .craft-inv-table th { font-size: 12px; padding: 7px 4px; color: #a3a3a3; }
-        body.light-mode .craft-inv-table th { color: #777; }
+        body.light-mode .craft-inv-table th { color: var(--text-faint); }
         .craft-mat-col-header { font-size: 14px; padding: 10px 12px; }
         .craft-mat-col-count { font-size: 13px; }
         .craft-inv-cat-row td { font-size: 13px; padding: 7px 10px 6px; letter-spacing: .5px; }
@@ -3457,7 +3528,7 @@ window.UI_ACTIONS = {
             background: var(--edit-bg); color: #aaa; font-weight: 700;
             font-size: 13px; text-align: left; padding-left: 12px;
         }
-        body.light-mode .craft-grid-table .craft-row-head { color: #666; }
+        body.light-mode .craft-grid-table .craft-row-head { color: var(--text-faint); }
         .craft-grid-cell {
             cursor: pointer; transition: background var(--duration-quick) var(--ease-smooth-out), color var(--duration-quick) var(--ease-smooth-out);
             font-weight: 700; color: var(--text-color); font-size: 14px;
@@ -3472,7 +3543,7 @@ window.UI_ACTIONS = {
             .craft-grid-cell { min-width: 0; }
         }
         .craft-grid-table .craft-group-head { font-size: 12px; font-weight: 700; color: #999; background: var(--edit-bg); padding: 4px 8px; letter-spacing: 1px; }
-        body.light-mode .craft-grid-table .craft-group-head { color: #777; }
+        body.light-mode .craft-grid-table .craft-group-head { color: var(--text-faint); }
         .craft-grid-table .craft-row-head, .craft-grid-table .craft-corner { position: sticky; left: 0; z-index: 2; }
         .craft-grid-cell { position: relative; min-width: 74px; height: 42px; padding: 0 10px !important; user-select: none; }
         .craft-grid-cell:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
@@ -3517,13 +3588,20 @@ window.UI_ACTIONS = {
         .cfg-lv-spin .num-spinner-btns button { padding: 0 7px; font-size: 9px; }
         .craft-clear-btn {
             display: inline-flex; align-items: center; gap: 4px;
-            background: #3a2020; color: #ff7070;
-            border: 1px solid #6a3535; border-radius: 8px;
+            background: transparent; color: var(--text-muted);
+            border: 1px solid var(--edit-border); border-radius: 8px;
             padding: 5px 13px; font-size: 13px; font-weight: 700;
             cursor: pointer; white-space: nowrap; transition: opacity var(--duration-quick) var(--ease-smooth-out), background var(--duration-quick) var(--ease-smooth-out);
         }
         .craft-clear-btn:hover { background: #c0392b; color: #fff; border-color: #c0392b; }
-        body.light-mode .craft-clear-btn { background: #fde8e8; color: #c0392b; border-color: #f5b7b1; }
+        body.light-mode .craft-clear-btn { background: transparent; color: var(--text-muted); border-color: var(--edit-border); }
+        body.light-mode .craft-clear-btn:hover { background: #c0392b; color: #fff; border-color: #c0392b; }
+        .craft-quick { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .craft-quick-lbl { font-size: 12.5px; color: var(--text-muted); }
+        .craft-quick-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 640px; }
+        .craft-quick-list button { border: 1px solid var(--edit-border); background: transparent; color: var(--text-color); border-radius: 9px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+        .craft-quick-list button:hover { border-color: var(--accent-color); color: var(--accent-color); }
+        .craft-quick-list button small { margin-left: 6px; font-size: 11.5px; color: var(--text-muted); }
         body.light-mode .craft-clear-btn:hover { background: #c0392b; color: #fff; border-color: #c0392b; }
 
         /* ── 獲得機率欄 ── */
@@ -3671,14 +3749,14 @@ window.UI_ACTIONS = {
                 line-height: 1;
             }
             .mob-nav-item .mob-nav-label {
-                font-size: 10px;
-                color: #666;
+                font-size: 11px;
+                color: #8d8d8d;
                 font-weight: 500;
                 white-space: nowrap;
                 transition: color var(--duration-quick) var(--ease-smooth-out);
             }
             .mob-nav-item.active .mob-nav-label {
-                color: #82aaff;
+                color: var(--accent-color);
             }
             .mob-nav-item.active .mob-nav-icon {
                 filter: drop-shadow(0 0 4px rgba(130,170,255,0.5));
@@ -3764,7 +3842,7 @@ window.UI_ACTIONS = {
 
             /* 素材列表 Tab 切換 */
             .craft-mob-tabs { display: flex !important; background: var(--edit-bg); border-bottom: 1px solid var(--edit-border); }
-            .craft-mob-tab { flex: 1; padding: 9px 4px; font-size: 11.5px; font-weight: 700; color: #888; text-align: center; cursor: pointer; border: none; background: transparent; border-bottom: 2px solid transparent; white-space: nowrap; transition: color var(--duration-quick) var(--ease-smooth-out), border-color var(--duration-quick) var(--ease-smooth-out); }
+            .craft-mob-tab { flex: 1; padding: 9px 4px; font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-align: center; cursor: pointer; border: none; background: transparent; border-bottom: 2px solid transparent; white-space: nowrap; transition: color var(--duration-quick) var(--ease-smooth-out), border-color var(--duration-quick) var(--ease-smooth-out); }
             .craft-mob-tab.active { color: var(--accent-color); border-bottom-color: var(--accent-color); }
             .craft-mat-cols { display: block !important; min-width: 0 !important; }
             .craft-mat-col { display: none !important; border-right: none; }
@@ -3866,7 +3944,7 @@ window.UI_ACTIONS = {
                 content: ''; position: absolute; left: -6px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0;
                 background: var(--accent-color);
             }
-            body.light-mode .rail-btn { color: #777; }
+            body.light-mode .rail-btn { color: var(--text-faint); }
             body.light-mode .rail-btn.active { color: var(--accent-color); }
             .rail-sep { width: 36px; height: 1px; background: rgba(255,255,255,0.08); margin: 8px 0; flex-shrink: 0; }
             body.light-mode .rail-sep { background: rgba(0,0,0,0.1); }
@@ -3888,7 +3966,7 @@ window.UI_ACTIONS = {
             }
             body.light-mode .drawer-head { border-bottom-color: rgba(0,0,0,0.08); }
             .drawer-head h2 { margin: 0; font-size: 17px; font-weight: 800; color: var(--text-color); }
-            .drawer-head p { margin: 3px 0 0; font-size: 12.5px; color: #888; }
+            .drawer-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--text-muted); }
             .drawer-close {
                 flex-shrink: 0; width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12);
                 background: transparent; color: var(--text-color); cursor: pointer; font-size: 14px;
@@ -3911,7 +3989,7 @@ window.UI_ACTIONS = {
             .left-panel[data-view="content_log"] .collapsible-wrapper > #content_log { display: block !important; max-height: none !important; overflow: visible !important; }
             .left-panel[data-view] .content { background: transparent; border: 0; box-shadow: none; }
         .desk-brand { display: block; font-size: 15px; font-weight: 800; color: var(--text-color); margin: 2px 0 10px; letter-spacing: 0.2px; }
-            .desk-brand span { font-size: 12px; color: #888; font-weight: 400; margin-left: 6px; }
+            .desk-brand span { font-size: 12px; color: var(--text-muted); font-weight: 400; margin-left: 6px; }
             .right-panel { width: 100%; }
         }
         @media (min-width: 641px) and (max-width: 860px) {
@@ -4133,7 +4211,7 @@ window.SubPalette = (function () {
 </script>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><!-- 圖示：Lucide (ISC License) --><symbol id="i-alarm-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2" /><path d="M5 3 2 6" /><path d="m22 6-3-3" /><path d="M6.38 18.7 4 21" /><path d="M17.64 18.67 20 21" /></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></symbol><symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" /></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /><circle cx="12" cy="13" r="3" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></symbol><symbol id="i-coins" viewBox="0 0 24 24"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" /><path d="M15 6h1v4" /><path d="m6.134 14.768.866-.5 2 3.464" /><circle cx="16" cy="8" r="6" /></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /></symbol><symbol id="i-fish" viewBox="0 0 24 24"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z" /><path d="M18 12v.5" /><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86" /><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33" /><path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4" /><path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98" /></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><path d="M3.29 7 12 12l8.71-5" /><path d="m7.5 4.27 9 5.15" /></symbol><symbol id="i-gem" viewBox="0 0 24 24"><path d="M10.5 3 8 9l4 13 4-13-2.5-6" /><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z" /><path d="M2 9h20" /></symbol><symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9" /><path d="m18 15 4-4" /><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5" /></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14" /><path d="M5 2h14" /><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol><symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /><path d="M15 5.764v15" /><path d="M9 3.236v15" /></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></symbol><symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /><path d="M8 6v8" /></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol><symbol id="i-notebook-pen" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /><path d="M2 6h4" /><path d="M2 10h4" /><path d="M2 14h4" /><path d="M2 18h4" /><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></symbol><symbol id="i-party-popper" viewBox="0 0 24 24"><path d="M5.8 11.3 2 22l10.7-3.79" /><path d="M4 3h.01" /><path d="M22 8h.01" /><path d="M15 2h.01" /><path d="M22 20h.01" /><path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10" /><path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17" /><path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7" /><path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z" /></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol><symbol id="i-pointer" viewBox="0 0 24 24"><path d="M22 14a8 8 0 0 1-8 8" /><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2" /><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1" /><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10" /><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol><symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" /><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z" /><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></symbol><symbol id="i-ship-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 2v7.5" /><path d="m19 5-5.23 5.23" /><path d="M22 12h-7.5" /><path d="m19 19-5.23-5.23" /><path d="M12 14.5V22" /><path d="M10.23 13.77 5 19" /><path d="M9.5 12H2" /><path d="M10.23 10.23 5 5" /><circle cx="12" cy="12" r="2.5" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-trending-up" viewBox="0 0 24 24"><path d="M16 7h6v6" /><path d="m22 7-8.5 8.5-5-5L2 17" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></symbol><symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></symbol><symbol id="i-layout-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-sub" viewBox="0 0 24 24"><path d="M9.5 4h3v4"/><path d="M7.5 11V9a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2"/><path d="M5.5 11h11a3.5 3.5 0 0 1 0 7h-11a3.5 3.5 0 0 1 0-7z"/><circle cx="7.5" cy="14.5" r=".6"/><circle cx="11.5" cy="14.5" r=".6"/><path d="M20 14.5h1.5"/><path d="M22 12.5v4"/><path d="M3 21.5c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1"/></symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><!-- 圖示：Lucide (ISC License) --><symbol id="i-alarm-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2" /><path d="M5 3 2 6" /><path d="m22 6-3-3" /><path d="M6.38 18.7 4 21" /><path d="M17.64 18.67 20 21" /></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></symbol><symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" /></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /><circle cx="12" cy="13" r="3" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></symbol><symbol id="i-coins" viewBox="0 0 24 24"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" /><path d="M15 6h1v4" /><path d="m6.134 14.768.866-.5 2 3.464" /><circle cx="16" cy="8" r="6" /></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /></symbol><symbol id="i-fish" viewBox="0 0 24 24"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z" /><path d="M18 12v.5" /><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86" /><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33" /><path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4" /><path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98" /></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><path d="M3.29 7 12 12l8.71-5" /><path d="m7.5 4.27 9 5.15" /></symbol><symbol id="i-gem" viewBox="0 0 24 24"><path d="M10.5 3 8 9l4 13 4-13-2.5-6" /><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z" /><path d="M2 9h20" /></symbol><symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9" /><path d="m18 15 4-4" /><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5" /></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14" /><path d="M5 2h14" /><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol><symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /><path d="M15 5.764v15" /><path d="M9 3.236v15" /></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></symbol><symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /><path d="M8 6v8" /></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol><symbol id="i-notebook-pen" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /><path d="M2 6h4" /><path d="M2 10h4" /><path d="M2 14h4" /><path d="M2 18h4" /><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></symbol><symbol id="i-party-popper" viewBox="0 0 24 24"><path d="M5.8 11.3 2 22l10.7-3.79" /><path d="M4 3h.01" /><path d="M22 8h.01" /><path d="M15 2h.01" /><path d="M22 20h.01" /><path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10" /><path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17" /><path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7" /><path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z" /></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol><symbol id="i-pointer" viewBox="0 0 24 24"><path d="M22 14a8 8 0 0 1-8 8" /><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2" /><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1" /><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10" /><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol><symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" /><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z" /><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></symbol><symbol id="i-ship-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 2v7.5" /><path d="m19 5-5.23 5.23" /><path d="M22 12h-7.5" /><path d="m19 19-5.23-5.23" /><path d="M12 14.5V22" /><path d="M10.23 13.77 5 19" /><path d="M9.5 12H2" /><path d="M10.23 10.23 5 5" /><circle cx="12" cy="12" r="2.5" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-trending-up" viewBox="0 0 24 24"><path d="M16 7h6v6" /><path d="m22 7-8.5 8.5-5-5L2 17" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></symbol><symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></symbol><symbol id="i-layout-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-sub" viewBox="0 0 24 24"><path d="M9.5 4h3v4"/><path d="M7.5 11V9a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2"/><path d="M5.5 11h11a3.5 3.5 0 0 1 0 7h-11a3.5 3.5 0 0 1 0-7z"/><circle cx="7.5" cy="14.5" r=".6"/><circle cx="11.5" cy="14.5" r=".6"/><path d="M20 14.5h1.5"/><path d="M22 12.5v4"/><path d="M3 21.5c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1"/></symbol></svg>
 <script>
 // 圖示：IC('名稱') 產生線條圖示；icHtml(文字) 會跳脫 HTML，並把文字裡的 emoji 換成對應圖示
 window.IC = function (n) { return '<svg class="ic ic-' + n + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
@@ -4237,6 +4315,10 @@ window.icHtml = function (t) {
     <button type="button" class="mob-nav-item" id="mobNavStock" data-on-click="a212">
         <span class="mob-nav-icon"><svg class="ic ic-package" aria-hidden="true"><use href="#i-package"/></svg></span>
         <span class="mob-nav-label">庫存</span>
+    </button>
+    <button type="button" class="mob-nav-item" id="mobNavMore" aria-haspopup="dialog" aria-expanded="false">
+        <span class="mob-nav-icon"><svg class="ic ic-more" aria-hidden="true"><use href="#i-more"/></svg></span>
+        <span class="mob-nav-label">更多</span>
     </button>
     <button type="button" class="mob-nav-item" id="mobNavTools" data-on-click="a10">
         <span class="mob-nav-icon"><svg class="ic ic-wrench" aria-hidden="true"><use href="#i-wrench"/></svg></span>
@@ -4388,7 +4470,7 @@ window.icHtml = function (t) {
             <div id="cloudSyncContent" class="content">
                     <div class="u10" style="background: var(--edit-bg); border: 1px solid var(--edit-border); border-radius: 0 0 8px 8px;">
                         <div class="u11">
-                            <div class="u12" style="color: #888;">我的裝置 ID（換裝置時輸入此 ID 可還原資料）</div>
+                            <div class="u12" style="color: var(--text-muted);">我的裝置 ID（換裝置時輸入此 ID 可還原資料）</div>
                             <div class="u13" style="display: flex;">
                                 <input class="u14" id="myUUIDDisplay" type="text" readonly style="background: var(--card-color); border: 1px solid var(--edit-border); color: var(--accent-color); border-radius: 6px;" value="載入中...">
                                 <button type="button" class="u15" data-on-click="a25" style="background: var(--accent-color); color: #fff; border: none; border-radius: 6px; cursor: pointer;">複製</button>
@@ -4396,7 +4478,7 @@ window.icHtml = function (t) {
                         </div>
                         <!-- 暱稱設定 -->
                         <div class="u16">
-                            <div class="u12" style="color: #888;">我的暱稱（在共同編輯房間中顯示）</div>
+                            <div class="u12" style="color: var(--text-muted);">我的暱稱（在共同編輯房間中顯示）</div>
                             <div class="u13" style="display: flex;">
                                 <input class="u17" id="myNicknameInput" type="text" maxlength="16" placeholder="輸入暱稱（最多16字）"
                                     style="background: var(--edit-bg); border: 1px solid var(--edit-border); color: var(--text-color); border-radius: 6px;">
@@ -4411,7 +4493,7 @@ window.icHtml = function (t) {
                             <button type="button" class="u19" data-on-click="a27" style="width: 100%; background: rgba(var(--accent-rgb),0.15); border: 1px solid var(--accent-color); color: var(--accent-color); border-radius: 8px; cursor: pointer;"><svg class="ic ic-cloud" aria-hidden="true"><use href="#i-cloud"/></svg> 啟用雲端同步</button>
                         </div>
                         <details class="u16">
-                            <summary class="u20" style="color: #888; cursor: pointer;">換裝置 / 輸入已有 ID</summary>
+                            <summary class="u20" style="color: var(--text-muted); cursor: pointer;">換裝置 / 輸入已有 ID</summary>
                             <div class="u21" style="display: flex;">
                                 <input class="u14" id="importUUIDInput" type="text" placeholder="貼上你的裝置 ID" style="background: var(--edit-bg); border: 1px solid var(--edit-border); color: var(--text-color); border-radius: 6px;">
                                 <button type="button" class="u15" data-on-click="a28" style="background: #2a4a3a; border: 1px solid #4caf50; color: #4caf50; border-radius: 6px; cursor: pointer;">載入</button>
@@ -4420,7 +4502,7 @@ window.icHtml = function (t) {
                         <div class="u22">
                             <div class="u23" style="color: var(--text-color);">共同編輯</div>
                             <div class="u24" id="currentRoomWrap" style="display: none; background: rgba(var(--accent-rgb),0.08); border: 1px solid rgba(var(--accent-rgb),0.2); border-radius: 8px;">
-                                <div class="u25" style="color: #888;" id="currentRoomLabel">目前加入的房間</div>
+                                <div class="u25" style="color: var(--text-muted);" id="currentRoomLabel">目前加入的房間</div>
                                 <div class="u26" style="display: flex;">
                                     <span class="u27" id="currentRoomCode" style="color: var(--accent-color);"></span>
                                     <div class="u28" style="display: flex;">
@@ -4450,7 +4532,7 @@ window.icHtml = function (t) {
                                     style="width: 100%; background: var(--edit-bg); border: 1px solid var(--edit-border); color: var(--text-color); border-radius: 8px;">
                                 <div class="u28" style="display: flex;">
                                     <button type="button" class="u34" data-on-click="a33" style="background: rgba(var(--accent-rgb),0.15); border: 1px solid var(--accent-color); color: var(--accent-color); border-radius: 8px; cursor: pointer;">確認建立</button>
-                                    <button type="button" class="u35" data-on-click="a34" style="background: transparent; border: 1px solid var(--edit-border); color: #888; border-radius: 8px; cursor: pointer;">取消</button>
+                                    <button type="button" class="u35" data-on-click="a34" style="background: transparent; border: 1px solid var(--edit-border); color: var(--text-muted); border-radius: 8px; cursor: pointer;">取消</button>
                                 </div>
                             </div>
                             <div class="u32" id="joinRoomWrap" style="display: none;">
@@ -4803,6 +4885,14 @@ window.icHtml = function (t) {
             <div class="fleet-empty" id="fleetEmpty" hidden>
                 <div class="fleet-empty-ico" aria-hidden="true"><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg></div>
                 <div class="fleet-empty-title" id="fleetEmptyTitle">還沒有潛水艇</div>
+                <div class="fleet-empty-intro" id="fleetEmptyIntro">
+                    <p>記下每艘潛水艇的回港時間，回港時提醒你，也能幫你排航線、算經驗和材料。</p>
+                    <ol class="fleet-empty-steps">
+                        <li><b>加入船艇</b><span>手動輸入，或上傳遊戲截圖自動辨識船名、等級和剩餘時間</span></li>
+                        <li><b>設定配件和航線</b><span>性能、經驗、可撈到的物品都會自動計算</span></li>
+                        <li><b>回港收到提醒</b><span>按一下「再出發」就開始下一趟</span></li>
+                    </ol>
+                </div>
                 <div class="fleet-empty-acts">
                     <button type="button" class="fleet-empty-btn primary" data-on-click="a147"><span aria-hidden="true">＋</span> 手動新增</button>
                     <button type="button" class="fleet-empty-btn" data-on-click="a148"><span aria-hidden="true"><svg class="ic ic-camera" aria-hidden="true"><use href="#i-camera"/></svg></span> 上傳截圖</button>
@@ -5403,6 +5493,16 @@ window.icHtml = function (t) {
 </div>
 
 <!-- ══ 群組 新增/重新命名 Modal ══ -->
+<div id="mobMoreSheet" class="mob-more-sheet" role="dialog" aria-modal="true" aria-label="所有功能" hidden>
+    <div class="mms-box">
+        <div class="mms-head"><b>所有功能</b><span>長按拖曳排序，前 4 個顯示在底部</span></div>
+        <div class="mms-grid" id="mobMoreGrid"></div>
+    </div>
+</div>
+<div id="cardMorePop" class="card-more-pop" role="menu" hidden>
+    <label class="cmp-row"><span>移到群組</span><select id="cardMoreGroup" class="edit-input"></select></label>
+    <button type="button" class="cmp-del" id="cardMoreDelete" role="menuitem"><svg class="ic ic-trash-2" aria-hidden="true"><use href="#i-trash-2"/></svg> 刪除這艘船</button>
+</div>
 <div id="repairModal" role="dialog" aria-modal="true" aria-labelledby="repairModalTitle" class="sub-modal-overlay">
     <div class="sub-modal-box" style="width:360px;" data-stop-click>
         <div class="sub-modal-title">
@@ -6069,6 +6169,8 @@ window.showConfirm = showConfirm;
     function unGo(i) { _unPage = Math.max(0, Math.min(UPDATE_NOTICE.pages.length - 1, i)); renderUpdateNotice(); }
     function showUpdateNoticeIfNeeded() {
         try { if (localStorage.getItem('sub_seen_update') === UPDATE_NOTICE.id) return; } catch (e) { return; }
+        // 第一次來、還沒有任何船：先看新手引導，不用讀更新內容
+        if (!savedTimers.length && !localStorage.getItem('sub_seen_update')) { try { localStorage.setItem('sub_seen_update', UPDATE_NOTICE.id); } catch (e) {} return; }
         document.getElementById('updateNoticeTitle').innerHTML = icHtml(UPDATE_NOTICE.title);
         document.getElementById('updateNoticeDate').textContent = UPDATE_NOTICE.date;
         _unPage = 0; renderUpdateNotice();
@@ -6226,7 +6328,46 @@ window.showConfirm = showConfirm;
         refreshGroupTabCounts();
         renderGroupInvBar();
         renderStockPanel();
+        applyGroupTabCollapse();
     }
+    // 手機版群組標籤太多時只顯示前兩排（含目前選的），點「展開」看全部
+    const GTAB_OPEN_KEY = 'sub_gtabs_open', GTAB_SHOW = 5;
+    // 海圖設定的群組標籤：手機上一樣只顯示前幾個，可以展開／收起
+    function smGroupCollapse() {
+        const box = document.getElementById('smGroups'); if (!box) return;
+        const tabs = [...box.querySelectorAll('.map-group-tab')];
+        box.querySelector('.map-group-more')?.remove();
+        if (innerWidth > 640 || tabs.length <= 6) { tabs.forEach(t => t.classList.remove('gt-hide')); return; }
+        let open = false; try { open = localStorage.getItem('sub_smgroups_open') === '1'; } catch (e) {}
+        let n = 0;
+        tabs.forEach((t, i) => { const h = !open && i >= 5 && !t.classList.contains('active'); t.classList.toggle('gt-hide', h); if (h) n++; });
+        const tg = document.createElement('button'); tg.type = 'button'; tg.className = 'map-group-tab map-group-more';
+        tg.innerHTML = open ? '收起 ▴' : `展開 <b>+${n}</b> ▾`;
+        tg.setAttribute('aria-expanded', String(open));
+        tg.onclick = () => { try { localStorage.setItem('sub_smgroups_open', open ? '0' : '1'); } catch (e) {} smGroupCollapse(); };
+        box.appendChild(tg);
+    }
+    window.addEventListener('resize', () => smGroupCollapse());
+    function applyGroupTabCollapse() {
+        const box = document.getElementById('groupTabsContainer'); if (!box) return;
+        const tabs = [...box.querySelectorAll(':scope > .group-tab')];
+        let tg = box.querySelector(':scope > .group-tab-more');
+        const mobile = innerWidth <= 640, need = mobile && tabs.length > GTAB_SHOW + 1;
+        if (!need) { tabs.forEach(t => t.classList.remove('gt-hide')); tg?.remove(); return; }
+        let open = false; try { open = localStorage.getItem(GTAB_OPEN_KEY) === '1'; } catch (e) {}
+        const hidden = [];
+        tabs.forEach((t, i) => { const h = !open && i >= GTAB_SHOW && !t.classList.contains('active'); t.classList.toggle('gt-hide', h); if (h) hidden.push(t); });
+        if (!tg) {
+            tg = document.createElement('button'); tg.type = 'button'; tg.className = 'group-tab group-tab-more';
+            tg.addEventListener('click', () => { let o = false; try { o = localStorage.getItem(GTAB_OPEN_KEY) === '1'; localStorage.setItem(GTAB_OPEN_KEY, o ? '0' : '1'); } catch (e) {} applyGroupTabCollapse(); });
+        }
+        box.appendChild(tg);
+        const n = hidden.filter(t => t.dataset.group).length;
+        tg.innerHTML = open ? `收起 <span aria-hidden="true">▴</span>` : `展開 ${n ? `<b>+${n}</b>` : ''} <span aria-hidden="true">▾</span>`;
+        tg.setAttribute('aria-expanded', String(open));
+        tg.title = open ? '只顯示前兩排群組' : '顯示全部群組';
+    }
+    window.addEventListener('resize', () => applyGroupTabCollapse());
 
     // 每個標籤顯示船數；有已回港的船時加一個綠點
     function refreshGroupTabCounts() {
@@ -7795,7 +7936,7 @@ window.showConfirm = showConfirm;
     }
     document.addEventListener('input', e => { const el = e.target; if (el.id && el.id.startsWith('cfg-dur-')) { const v = el.value.trim(), n = Number(v); el.classList.toggle('low', v !== '' && n > 0 && n < DUR_LOW); el.classList.toggle('broken', v !== '' && n <= 0); } });
 
-    function formatConfigSummary(t) {
+    function formatConfigSummary(t, opts) {
         const parts = t.parts || createEmptyParts();
         const partStr = PART_KEYS.map(k => parts[k]).some(v => v) ? PART_KEYS.map(k => parts[k] || "-").join("") : "";
         const hasAnyPart = PART_KEYS.some(k => parts[k]);
@@ -7803,7 +7944,7 @@ window.showConfirm = showConfirm;
         const lines = [];
         const dm = shipDurMin(t);
         let durTxt = '';
-        if (dm != null) {
+        if (dm != null && !opts?.noDurAlert) {
             const left = shipVoyagesLeft(t), broken = dm.v <= 0 || left === 0, low = !broken && (dm.v < DUR_LOW || (left != null && left <= 1));
             const leftTxt = left == null ? '' : left === 0 ? '・已損壞，要修理' : `・約可再出 ${left} 趟`;
             const cls = broken ? 'dur-broken' : low ? 'dur-low' : '';
@@ -7825,12 +7966,24 @@ window.showConfirm = showConfirm;
         if (!el) return;
         const t = getActiveTimers().find(x => x.id === id);
         if (!t) return;
-        const summary = formatConfigSummary(t);
+        const dmA = shipDurMin(t), leftA = dmA ? shipVoyagesLeft(t) : null;
+        const alertOn = !!(dmA && (dmA.v <= 0 || leftA === 0 || dmA.v < DUR_LOW || (leftA != null && leftA <= 1)));
+        const summary = formatConfigSummary(t, { noDurAlert: alertOn && !document.getElementById('timerList')?.classList.contains('list-mode') });
         el.innerHTML = summary;
         el.style.display = summary ? 'block' : 'none';
         // 條列用的配件代碼
         const parts = t.parts || {};
         const code = PART_KEYS.some(k => parts[k]) ? PART_KEYS.map(k => parts[k] || '-').join('') : '';
+        const da = document.getElementById(`dur-alert-${id}`);
+        if (da) {
+            const dm = shipDurMin(t), left = dm ? shipVoyagesLeft(t) : null;
+            const broken = dm && (dm.v <= 0 || left === 0), low = dm && !broken && (dm.v < DUR_LOW || (left != null && left <= 1));
+            da.hidden = !(broken || low);
+            if (broken || low) {
+                da.className = 'dur-alert ' + (broken ? 'dur-broken' : 'dur-low');
+                da.innerHTML = `${IC('triangle-alert')} ${broken ? `${PART_NAME_ZH[dm.k] || ''}已損壞，修理後才能出港` : `耐久最低 ${dm.v}%（${PART_NAME_ZH[dm.k] || ''}）${left != null ? `・約可再出 ${left} 趟` : ''}`}`;
+            }
+        }
         const lpi = document.getElementById(`lpartsin-${id}`);
         if (lpi) { lpi.textContent = code; lpi.title = code ? `配件：${code}（船體・船尾・船首・艦橋）` : ''; }
         applyNameDisplay(t);
@@ -7904,11 +8057,53 @@ window.showConfirm = showConfirm;
     }, true);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && _nameEditId) closeNameEdit(); });
     
+    // ── 船卡：詳細（配件、性能、耐久）收合；記住哪些船是展開的 ──
+    const CARD_DETAIL_KEY = 'sub_card_detail';
+    let _cardDetail = (() => { try { return new Set(JSON.parse(localStorage.getItem(CARD_DETAIL_KEY) || '[]')); } catch (e) { return new Set(); } })();
+    function cardToggleDetail(id) {
+        const card = document.getElementById(`card-${id}`); if (!card) return;
+        const on = !card.classList.contains('show-detail');
+        card.classList.toggle('show-detail', on);
+        card.querySelector('.card-detail-btn')?.setAttribute('aria-expanded', String(on));
+        if (on) _cardDetail.add(id); else _cardDetail.delete(id);
+        try { localStorage.setItem(CARD_DETAIL_KEY, JSON.stringify([..._cardDetail])); } catch (e) {}
+    }
+    // ── 船卡「⋯」：移到群組、刪除 ──
+    let _cardMoreId = null;
+    function cardMoreOpen(btn, id) {
+        const pop = document.getElementById('cardMorePop');
+        if (_cardMoreId === id && !pop.hidden) return cardMoreClose();
+        const t = getActiveTimers().find(x => x.id === id); if (!t) return;
+        _cardMoreId = id;
+        document.getElementById('cardMoreGroup').innerHTML = groupSelectOptionsHtml(t.group || DEFAULT_GROUP);
+        pop.hidden = false;
+        const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+        let left = Math.min(innerWidth - w - 8, Math.max(8, r.right - w)), top = r.bottom + 6;
+        if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 6);
+        pop.style.left = left + 'px'; pop.style.top = top + 'px';
+        btn.setAttribute('aria-expanded', 'true');
+        document.getElementById('cardMoreGroup').focus();
+    }
+    function cardMoreClose() {
+        const pop = document.getElementById('cardMorePop'); if (!pop || pop.hidden) return;
+        pop.hidden = true;
+        document.querySelector(`.card-more-btn[aria-expanded="true"]`)?.setAttribute('aria-expanded', 'false');
+        _cardMoreId = null;
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        const pop = document.getElementById('cardMorePop'); if (!pop) return;
+        document.getElementById('cardMoreGroup').addEventListener('change', e => { const id = _cardMoreId; if (!id) return; changeCardGroup(id, e.target.value); cardMoreClose(); });
+        document.getElementById('cardMoreDelete').addEventListener('click', () => { const id = _cardMoreId; cardMoreClose(); if (id) deleteTimer(id); });
+        document.addEventListener('pointerdown', e => { if (!pop.hidden && !e.target.closest('#cardMorePop, .card-more-btn')) cardMoreClose(); }, true);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') cardMoreClose(); });
+        window.addEventListener('scroll', cardMoreClose, { passive: true });
+    });
+
     function createTimerCard(timer) { 
         const card = document.createElement('div'); 
         card.className = 'timer-card'; 
         card.id = `card-${timer.id}`; 
-        card.innerHTML = `<div class="timer-header" id="header-${timer.id}"><span class="timer-name"><span id="name-${timer.id}">${escapeHtml(String(timer.name||''))}</span> <span class="timer-level" id="level-${timer.id}">${timer.level ? `[${escapeHtml(String(timer.level))}]` : ''}</span><span class="list-parts-in" id="lpartsin-${timer.id}"></span><button type="button" class="name-edit-btn" data-tid="${timer.id}" data-on-click="a202" title="顯示設定與備註" aria-label="${escapeHtml(String(timer.name||''))} 的顯示設定與備註">${IC('pencil')}</button><span class="timer-note" id="note-${timer.id}"></span></span><span class="timer-countdown" id="count-${timer.id}">計算中...</span></div><div class="progress-bar-bg" id="bg-${timer.id}"><div class="progress-bar" id="bar-${timer.id}" style="width: 100%"></div></div><div class="timer-footer"><span>出航：<span class="time-highlight">${formatDateTime(timer.startTime)}</span></span><span>回港：<span class="time-highlight target">${formatDateTime(timer.endTime)}</span></span></div><div class="sub-config-summary" id="config-summary-${timer.id}"></div><div class="sub-route-line" id="route-line-${timer.id}"></div><div class="sub-an-line" id="an-line-${timer.id}"></div><div class="delete-btn-wrapper"><select class="card-group-select" id="group-select-${timer.id}" data-tid="${timer.id}" data-on-change="a164">${groupSelectOptionsHtml(timer.group || DEFAULT_GROUP)}</select><div class="card-action-btns"><button class="card-icon-btn btn-route" data-tid="${timer.id}" data-on-click="a165">路線規劃</button><button class="card-icon-btn btn-config" data-tid="${timer.id}" data-on-click="a166">船艇設定</button><button class="card-icon-btn btn-delete" data-tid="${timer.id}" data-on-click="a167" aria-label="刪除 ${escapeHtml(String(timer.name||''))}"><span aria-hidden="true"><svg class="ic ic-trash-2" aria-hidden="true"><use href="#i-trash-2"/></svg></span> 刪除</button></div></div>`; 
+        card.innerHTML = `<div class="timer-header" id="header-${timer.id}"><span class="timer-name"><span id="name-${timer.id}">${escapeHtml(String(timer.name||''))}</span> <span class="timer-level" id="level-${timer.id}">${timer.level ? `[${escapeHtml(String(timer.level))}]` : ''}</span><span class="list-parts-in" id="lpartsin-${timer.id}"></span><button type="button" class="name-edit-btn" data-tid="${timer.id}" data-on-click="a202" title="顯示設定與備註" aria-label="${escapeHtml(String(timer.name||''))} 的顯示設定與備註">${IC('pencil')}</button><span class="timer-note" id="note-${timer.id}"></span></span><span class="timer-countdown" id="count-${timer.id}">計算中...</span></div><div class="progress-bar-bg" id="bg-${timer.id}"><div class="progress-bar" id="bar-${timer.id}" style="width: 100%"></div></div><div class="timer-footer"><span>出航：<span class="time-highlight">${formatDateTime(timer.startTime)}</span></span><span>回港：<span class="time-highlight target">${formatDateTime(timer.endTime)}</span></span></div><div class="dur-alert" id="dur-alert-${timer.id}" hidden></div><div class="sub-config-summary" id="config-summary-${timer.id}"></div><div class="sub-route-line" id="route-line-${timer.id}"></div><div class="sub-an-line" id="an-line-${timer.id}"></div><div class="delete-btn-wrapper"><button type="button" class="card-detail-btn" data-tid="${timer.id}" data-on-click="a213" aria-expanded="false" aria-controls="config-summary-${timer.id}">詳細<svg class="ic ic-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><select class="card-group-select" id="group-select-${timer.id}" data-tid="${timer.id}" data-on-change="a164">${groupSelectOptionsHtml(timer.group || DEFAULT_GROUP)}</select><div class="card-action-btns"><button class="card-icon-btn btn-route" data-tid="${timer.id}" data-on-click="a165">路線規劃</button><button class="card-icon-btn btn-config" data-tid="${timer.id}" data-on-click="a166">船艇設定</button><button class="card-icon-btn btn-delete" data-tid="${timer.id}" data-on-click="a167" aria-label="刪除 ${escapeHtml(String(timer.name||''))}"><span aria-hidden="true"><svg class="ic ic-trash-2" aria-hidden="true"><use href="#i-trash-2"/></svg></span> 刪除</button><button type="button" class="card-more-btn" data-tid="${timer.id}" data-on-click="a214" aria-haspopup="menu" aria-label="${escapeHtml(String(timer.name||''))} 的更多動作" title="更多">${IC('more')}</button></div></div>`; 
         // 先停掉這艘船舊卡片的倒數，避免舊計時器把舊卡片又塞回清單（造成重複卡片）
         _timerIntervals.delete(timer.id);
         timerList.appendChild(card); 
@@ -7917,6 +8112,7 @@ window.showConfirm = showConfirm;
         // 只先決定這張卡要不要顯示；整體的篩選、船數、標籤計數合併成一次（一次建很多張卡時不會重複跑 N 次）
         card.style.display = (activeGroup === GROUP_ALL || (timer.group || DEFAULT_GROUP) === activeGroup) ? '' : 'none';
         queueGroupFilter();
+        if (_cardDetail.has(timer.id)) { card.classList.add('show-detail'); card.querySelector('.card-detail-btn')?.setAttribute('aria-expanded', 'true'); }
         if (timer.endTime - Date.now() <= 0) {
             document.getElementById(`count-${timer.id}`).innerHTML = IC('sparkles') + " 已回港！";
             document.getElementById(`bg-${timer.id}`).classList.add('finished');
@@ -8272,11 +8468,13 @@ window.showConfirm = showConfirm;
         const list = getActiveTimers();
         const visible = activeGroup === GROUP_ALL ? list.length : list.filter(t => (t.group || DEFAULT_GROUP) === activeGroup).length;
         box.hidden = visible > 0;
+        document.querySelector('#panelFleet .fleet-toolbar')?.classList.toggle('fleet-none', list.length === 0);
         if (visible > 0) return;
         const none = list.length === 0;
         box.classList.toggle('compact', !none);
         document.getElementById('fleetEmptyTitle').textContent = none ? '還沒有潛水艇' : `「${activeGroup}」還沒有船`;
         document.getElementById('fleetEmptyKbd').hidden = !none;
+        document.getElementById('fleetEmptyIntro').hidden = !none;
     }
     function updateFleetCount() {
         refreshFleetEmpty();
@@ -8404,8 +8602,23 @@ window.showConfirm = showConfirm;
     function renderGroupInvBar(force) {
         const bar = document.getElementById('groupInvBar'); if (!bar) return;
         if (typeof _viewGroups !== 'undefined' && _viewGroups !== null) { if (!bar.hidden) { bar.hidden = true; _ginvHtml = ''; } return; }
-        const list = activeGroup === GROUP_ALL ? allGroupNames().filter(g => groupInv[g]) : [activeGroup];
         let html = '';
+        if (activeGroup === GROUP_ALL) {
+            const gs = allGroupNames().filter(g => groupInv[g]);
+            if (gs.length) {
+                const shortT = gs.filter(g => groupInv[g].tank != null && groupInv[g].tank < groupTankToday(g).need);
+                const shortR = gs.filter(g => { const v = groupInv[g].repair, all = groupRepairAll(g); return v != null && all && v < all; });
+                const parts = [];
+                if (shortT.length) parts.push(`<span class="ginv-item warn">今天青磷水不夠：<b>${escapeHtml(shortT.join('、'))}</b></span>`);
+                if (shortR.length) parts.push(`<span class="ginv-item warn">修理材料不夠全修：<b>${escapeHtml(shortR.join('、'))}</b></span>`);
+                if (!parts.length) parts.push(`<span class="ginv-item">庫存：${gs.length} 個群組今天都夠用</span>`);
+                html = `<div class="ginv-row ginv-sum">${parts.join('')}<span class="ginv-acts"><button type="button" class="ginv-btn" data-ginv-open="1">庫存管理</button></span></div>`;
+            }
+            if (!force && html === _ginvHtml) return;
+            _ginvHtml = html; bar.innerHTML = html; bar.hidden = !html;
+            return;
+        }
+        const list = [activeGroup];
         list.forEach(g => {
             const inv = groupInv[g] || {}, ga = escAttr(g);
             const name = activeGroup === GROUP_ALL ? `<span class="ginv-g">${escapeHtml(g)}</span>` : '';
@@ -8502,6 +8715,7 @@ window.showConfirm = showConfirm;
     document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('groupInvBar')?.addEventListener('click', e => {
             const ed = e.target.closest('[data-ginv-edit]'), rp = e.target.closest('[data-ginv-repair]');
+            if (e.target.closest('[data-ginv-open]')) { innerWidth <= 640 ? switchMobileTab('stock') : switchRpTab('stock'); return; }
             if (ed) openRenameGroupModal(ed.dataset.ginvEdit);
             else if (rp) openRepairModal(rp.dataset.ginvRepair);
         });
@@ -8540,7 +8754,12 @@ window.showConfirm = showConfirm;
         if (!_railDefault) _railDefault = rail.map(railKeyOf);
         const to = mergeOrder(readOrder(TAB_ORDER_KEY), _tabDefault), ro = mergeOrder(readOrder(RAIL_ORDER_KEY), _railDefault);
         reorderChildren(tabs, to, tabKeyOf);
-        reorderChildren([...document.querySelectorAll('#mobileBottomNav > .mob-nav-item:not(#mobNavTools)')], to, tabKeyOf);
+        const mobItems = [...document.querySelectorAll('#mobileBottomNav > .mob-nav-item:not(#mobNavTools):not(#mobNavMore)')];
+        reorderChildren(mobItems, to, tabKeyOf);
+        const mm = document.getElementById('mobNavMore'); if (mm) mm.parentNode.appendChild(mm);
+        [...document.querySelectorAll('#mobileBottomNav > .mob-nav-item:not(#mobNavTools):not(#mobNavMore)')].forEach((el, i) => el.classList.toggle('mn-overflow', i >= MOB_BAR_N));
+        mobMoreSync();
+        renderMobMore();
         reorderChildren(rail, ro, railKeyOf);
         document.getElementById('deskRail')?.classList.toggle('rail-custom', ro.join() !== _railDefault.join());
         // 手機「工具」頁的摺疊區塊也跟著左側順序
@@ -8553,6 +8772,25 @@ window.showConfirm = showConfirm;
         }
         if (typeof rpTabInk === 'function') rpTabInk();
     }
+    const MOB_BAR_N = 4;
+    const MOB_LABEL = { fleet: '艦隊', seamap: '海圖', route: '路線', gear: '配件', craft: '製作', stock: '庫存', tools: '工具' };
+    const MOB_ICON = { fleet: 'sub', seamap: 'map', route: 'compass', gear: 'settings', craft: 'hammer', stock: 'package', tools: 'wrench' };
+    let _mobActive = 'fleet';
+    function renderMobMore() {
+        const grid = document.getElementById('mobMoreGrid'); if (!grid) return;
+        const keys = [...document.querySelectorAll('#mobileBottomNav > .mob-nav-item:not(#mobNavTools):not(#mobNavMore)')].map(tabKeyOf);
+        grid.innerHTML = keys.map((k, i) => `<button type="button" class="mms-item${i < MOB_BAR_N ? ' in-bar' : ''}${k === _mobActive ? ' active' : ''}" data-k="${k}">${IC(MOB_ICON[k])}<span>${MOB_LABEL[k]}</span></button>`).join('')
+            + `<div class="mms-sep" aria-hidden="true"></div><button type="button" class="mms-item${_mobActive === 'tools' ? ' active' : ''}" data-k="tools">${IC('wrench')}<span>工具</span></button>`;
+    }
+    // 目前的分頁在「更多」裡時，「更多」按鈕亮起來
+    function mobMoreSync() {
+        const mm = document.getElementById('mobNavMore'); if (!mm) return;
+        const el = document.getElementById('mobNav' + _mobActive.charAt(0).toUpperCase() + _mobActive.slice(1));
+        mm.classList.toggle('active', _mobActive === 'tools' || !!(el && el.classList.contains('mn-overflow')));
+    }
+    function mobMoreOpen() { renderMobMore(); document.getElementById('mobMoreSheet').hidden = false; document.getElementById('mobNavMore')?.setAttribute('aria-expanded', 'true'); }
+    function mobMoreClose() { const sh = document.getElementById('mobMoreSheet'); if (!sh || sh.hidden) return; sh.hidden = true; document.getElementById('mobNavMore')?.setAttribute('aria-expanded', 'false'); }
+
     function saveNavOrder(key, order, def) {
         try { if (order.join() === def.join()) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(order)); } catch (e) {}
         window.SubSync?.changed();
@@ -8588,7 +8826,9 @@ window.showConfirm = showConfirm;
             e.preventDefault();
             const list = items().filter(n => n !== st.it), pos = axis === 'x' ? e.clientX : e.clientY;
             let before = null;
-            for (const n of list) { const r = n.getBoundingClientRect(); if (pos < (axis === 'x' ? r.left + r.width / 2 : r.top + r.height / 2)) { before = n; break; } }
+            if (axis === 'xy') {
+                for (const n of list) { const r = n.getBoundingClientRect(); if (e.clientY < r.top) { before = n; break; } if (e.clientY <= r.bottom && e.clientX < r.left + r.width / 2) { before = n; break; } }
+            } else for (const n of list) { const r = n.getBoundingClientRect(); if (pos < (axis === 'x' ? r.left + r.width / 2 : r.top + r.height / 2)) { before = n; break; } }
             const target = before || (list.length ? list[list.length - 1].nextSibling : null);
             if (target === st.it || st.it.nextSibling === target) return;
             const rects = new Map(list.map(n => [n, n.getBoundingClientRect()]));
@@ -8615,7 +8855,15 @@ window.showConfirm = showConfirm;
     document.addEventListener('DOMContentLoaded', () => {
         applyNavOrders();
         makeSortable(document.getElementById('rpPanelTabs'), '.rp-panel-tab', 'x', () => saveNavOrder(TAB_ORDER_KEY, [...document.querySelectorAll('#rpPanelTabs > .rp-panel-tab')].map(tabKeyOf), _tabDefault));
-        makeSortable(document.getElementById('mobileBottomNav'), '.mob-nav-item:not(#mobNavTools)', 'x', () => saveNavOrder(TAB_ORDER_KEY, [...document.querySelectorAll('#mobileBottomNav > .mob-nav-item:not(#mobNavTools)')].map(tabKeyOf), _tabDefault));
+        makeSortable(document.getElementById('mobileBottomNav'), '.mob-nav-item:not(#mobNavTools):not(#mobNavMore)', 'x', () => saveNavOrder(TAB_ORDER_KEY, [...document.querySelectorAll('#mobileBottomNav > .mob-nav-item:not(#mobNavTools):not(#mobNavMore)')].map(tabKeyOf), _tabDefault));
+        makeSortable(document.getElementById('mobMoreGrid'), '.mms-item[data-k]:not([data-k="tools"])', 'xy', () => saveNavOrder(TAB_ORDER_KEY, [...document.querySelectorAll('#mobMoreGrid > .mms-item[data-k]:not([data-k="tools"])')].map(b => b.dataset.k), _tabDefault));
+        document.getElementById('mobNavMore')?.addEventListener('click', () => { const sh = document.getElementById('mobMoreSheet'); sh.hidden ? mobMoreOpen() : mobMoreClose(); });
+        document.getElementById('mobMoreSheet')?.addEventListener('click', e => {
+            const it = e.target.closest('.mms-item[data-k]');
+            if (it) { mobMoreClose(); switchMobileTab(it.dataset.k); return; }
+            if (e.target.id === 'mobMoreSheet') mobMoreClose();
+        });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') mobMoreClose(); });
         makeSortable(document.getElementById('deskRail'), '.rail-btn', 'y', () => saveNavOrder(RAIL_ORDER_KEY, [...document.querySelectorAll('#deskRail > .rail-btn')].map(railKeyOf), _railDefault));
     });
 
@@ -8977,7 +9225,7 @@ window.showConfirm = showConfirm;
             header.innerHTML = `
                 <span class="map-entry-title">
                     <span class="map-collapse-arrow">${collapsed ? '▶' : '▼'}</span>
-                    ${map.name} <span id="map-count-${map.id}" style="font-size:11px; color:#888; font-weight:normal;">(${count}/${total})</span>
+                    ${map.name} <span id="map-count-${map.id}" style="font-size:11px; color:var(--text-muted); font-weight:normal;">(${count}/${total})</span>
                 </span>
                 <div class="map-entry-actions">
                     <button class="map-node-btn" data-map="${map.id}" data-all="1" data-on-click="a172">全選</button>
@@ -9260,6 +9508,7 @@ window.showConfirm = showConfirm;
         const gWrap = document.getElementById('smGroups');
         gWrap.innerHTML = '<span class="sm-groups-lbl">群組</span>' + allGroups.map(g => `<button type="button" class="map-group-tab${g === activeMapGroup ? ' active' : ''}" data-g="${escapeHtml(g)}">${escapeHtml(g)}</button>`).join('');
         gWrap.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { activeMapGroup = b.dataset.g; renderMapNodes(); });
+        smGroupCollapse();
         // 房間提示
         const room = mapRoom();
         const hintEl = document.getElementById('smRoomHint');
@@ -10502,12 +10751,33 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         craftRenderResult();
     }
 
+    // 配件製作空白時：常用配置一鍵加入一整艘（四個部位各 1 件）
+    function craftQuickHtml() {
+        const list = craftQuickList(); if (!list.length) return '';
+        return `<div class="craft-quick"><span class="craft-quick-lbl">或一鍵加入一整艘常用配置</span><div class="craft-quick-list">${list.map(x => `<button type="button" data-craft-quick="${escAttr(x.key)}" title="${escAttr(x.group)}">${escapeHtml(x.label)}<small>${escapeHtml(x.group)}</small></button>`).join('')}</div></div>`;
+    }
+    function craftQuickList() {
+        const out = [];
+        document.querySelectorAll('#gpPresetSelect option[value]').forEach(o => { if (o.value && !o.value.startsWith('my:')) { const p = GP_PRESETS[o.value]; if (p) out.push({ key: o.value, label: o.textContent.trim(), group: o.parentElement.label || '', parts: p }); } });
+        myPresets.forEach(p => out.push({ key: 'my:' + p.id, label: p.name, group: '我的配置', parts: p.parts }));
+        return out;
+    }
+    function craftQuickAdd(key) {
+        const it = craftQuickList().find(x => x.key === key); if (!it) return;
+        PART_KEYS.forEach((k, i) => {
+            const code = it.parts[k]; if (!code) return;
+            const m = /^(\d+)(改)?$/.exec(code); if (!m) return;
+            craftCellStep(+m[1] + (m[2] ? 5 : 0), i + 1, 1);
+        });
+    }
+    document.addEventListener('click', e => { const b = e.target.closest('[data-craft-quick]'); if (b) craftQuickAdd(b.dataset.craftQuick); });
+
     function craftRenderResult() {
         const box = document.getElementById('craftResult');
         if (!box) return;
 
         if (craftSelectedParts.length === 0) {
-            box.innerHTML = '<div class="empty-state"><span class="empty-ico" aria-hidden="true"><svg class="ic ic-pointer" aria-hidden="true"><use href="#i-pointer"/></svg></span>點上方格子，加入要製作的配件</div>';
+            box.innerHTML = '<div class="empty-state"><span class="empty-ico" aria-hidden="true"><svg class="ic ic-pointer" aria-hidden="true"><use href="#i-pointer"/></svg></span>點上方格子，加入要製作的配件</div>' + craftQuickHtml();
             return;
         }
 
@@ -12855,7 +13125,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         playerExplore = playerExplore || 0;
         const box = document.getElementById('routeResults');
         if (!list.length) {
-            box.innerHTML = '<div style="padding:14px 4px; color:#888; font-size:13px;">沒有符合條件的路線，試著放寬時間限制、目標道具或地圖／地點篩選。</div>';
+            box.innerHTML = '<div style="padding:14px 4px; color:var(--text-muted); font-size:13px;">沒有符合條件的路線，試著放寬時間限制、目標道具或地圖／地點篩選。</div>';
             return;
         }
         const mapSet = [...new Set(list.map(r => r.mapStr))];
@@ -13309,6 +13579,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') window.close
             if (btn) { btn.classList.toggle('active', t === tab); if (t === tab) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current'); }
         });
 
+        if (typeof mobMoreSync === 'function') { _mobActive = tab; mobMoreSync(); mobMoreClose(); }
         const toolPanel = document.getElementById('mobileToolPanel');
         const rightPanel = document.querySelector('.right-panel');
 
@@ -13613,11 +13884,11 @@ window.toggleUploadZone = function(btn) {
         const members = Object.entries(memberNames).filter(([uuid]) => uuid !== myUUID);
         if (!members.length) {
             el.style.display = 'block';
-            el.innerHTML = '<div style="font-size:11px; color:#666;">尚無成員加入</div>';
+            el.innerHTML = '<div style="font-size:11px; color:var(--text-faint);">尚無成員加入</div>';
             return;
         }
         el.style.display = 'block';
-        el.innerHTML = '<div style="font-size:11px; color:#888; margin-bottom:5px; font-weight:700;">已加入的成員</div>' +
+        el.innerHTML = '<div style="font-size:11px; color:var(--text-muted); margin-bottom:5px; font-weight:700;">已加入的成員</div>' +
             members.map(([uuid, name]) =>
                 `<div style="display:flex; align-items:center; justify-content:space-between; padding:3px 0;">
                     <span style="font-size:12px; color:var(--text-color);">${name || uuid.slice(0,8)}</span>
@@ -13734,7 +14005,7 @@ window.toggleUploadZone = function(btn) {
         const roomIds = Object.keys(_rooms).filter(id => id !== window._ownedRoomId && _rooms[id].owner !== myId);
         if (!roomIds.length) { wrap.style.display = 'none'; wrap.innerHTML = ''; return; }
         wrap.style.display = 'flex';
-        wrap.innerHTML = '<div style="font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:#666; margin-bottom:4px;">已加入的房間</div>';
+        wrap.innerHTML = '<div style="font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--text-faint); margin-bottom:4px;">已加入的房間</div>';
         roomIds.forEach(roomId => {
             const room = _rooms[roomId];
             const memberNames = room.memberNames || {};
