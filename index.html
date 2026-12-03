@@ -5107,7 +5107,7 @@ window.icHtml = function (t) {
         <div id="panelStock" role="tabpanel" aria-labelledby="tabStock" style="display:none;">
             <div class="stk-head">
                 <h2>庫存管理</h2>
-                <p>每個群組各自記一份青磷水和魔導機械修理材料。從這個網站出發會自動扣青磷水，修好船後按「修理」扣材料。欄位留空＝不追蹤。</p>
+                <p>每個群組各自記一份青磷水和魔導機械修理材料。船真的送出（在網站出發、再出發，或截圖判斷是新的一趟）才扣青磷水；修好船後按「修理」扣材料。「今天」只估算今天已回港或會回港、可以再派出的船。欄位留空＝不追蹤。</p>
             </div>
             <div id="stkSummary" class="stk-summary"></div>
             <div id="stkGroups" class="stk-groups"></div>
@@ -8258,15 +8258,19 @@ window.showConfirm = showConfirm;
         setTimeout(() => { renderGroupInvBar(true); renderStockPanel(); }, 0);
         return n;
     }
-    // 每天大約用掉幾桶：每艘船依上一趟路線的青磷水 ÷ 航行天數
-    function groupTankPerDay(g) {
-        let r = 0;
+    // 今天預計用掉幾桶：只算今天（到午夜前）已回港或會回港、可以再派出去的船，
+    // 依下次航線（自動導航規劃的路線，沒有就用上一趟）估算。實際扣除仍然是送出時才扣
+    function groupTankToday(g) {
+        const eod = new Date().setHours(24, 0, 0, 0);
+        let need = 0, n = 0;
         savedTimers.forEach(t => {
-            if (groupOf(t) !== g) return;
-            const n = routeTanksOf(t.lastRoute), d = (t.endTime - t.startTime) / 864e5;
-            if (n && d > 0.04) r += n / d;
+            if (groupOf(t) !== g || !t.endTime || t.endTime > eod) return;
+            let r = t.lastRoute;
+            try { const plan = subPlanRedepart(t); if (plan && !plan.pending && !plan.err && plan.r) r = plan.r; } catch (e) {}
+            const c = routeTanksOf(r);
+            if (c) { need += c; n++; }
         });
-        return r;
+        return { need, n };
     }
     const groupRepairAll = g => savedTimers.filter(t => groupOf(t) === g).reduce((a, t) => a + shipRepairCost(t), 0);
     let _ginvHtml = '';
@@ -8282,8 +8286,8 @@ window.showConfirm = showConfirm;
             if (inv.tank == null && inv.repair == null) items = `<span class="ginv-none">還沒設定這個群組的庫存</span>`;
             else {
                 if (inv.tank != null) {
-                    const rate = groupTankPerDay(g), days = rate ? inv.tank / rate : null;
-                    items += `<span class="ginv-item${days != null && days < 2 ? ' warn' : ''}" title="${rate ? `依每艘船上一趟的路線估算，每天約 ${rate.toFixed(1)} 桶` : '船還沒有路線紀錄，無法估算'}">青磷水 <b>${inv.tank}</b> 桶${days != null ? `<small>約 ${days < 10 ? days.toFixed(1) : Math.round(days)} 天</small>` : ''}</span>`;
+                    const td = groupTankToday(g);
+                    items += `<span class="ginv-item${inv.tank < td.need ? ' warn' : ''}" title="今天已回港或會回港、可以派出的船，依下次航線估算">青磷水 <b>${inv.tank}</b> 桶<small>${td.n ? `今天需 ${td.need} 桶（${td.n} 艘）${inv.tank < td.need ? `，差 ${td.need - inv.tank}` : ''}` : '今天沒有船要派'}</small></span>`;
                 }
                 if (inv.repair != null) {
                     const all = groupRepairAll(g);
@@ -8481,32 +8485,31 @@ window.showConfirm = showConfirm;
     });
 
     // ══ 庫存管理分頁 ══
-    function stkFmtDays(d) { return d < 10 ? d.toFixed(1) : String(Math.round(d)); }
-    function stkRunOut(days) { const t = new Date(Date.now() + days * 864e5); return `${t.getMonth() + 1}/${t.getDate()}`; }
     function renderStockPanel(force) {
         const panel = document.getElementById('panelStock');
         if (!panel || panel.style.display === 'none') return;
         if (!force && panel.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
         const groups = allGroupNames().filter(g => g !== GROUP_ALL);
-        let totTank = 0, totRate = 0, totRep = 0, tracked = 0, soonest = null;
+        let totTank = 0, totNeed = 0, totShips = 0, totRep = 0, tracked = 0; const short = [];
         const cards = groups.map(g => {
             const inv = groupInv[g] || {}, ga = escAttr(g), ships = savedTimers.filter(t => groupOf(t) === g);
-            const rate = groupTankPerDay(g), all = groupRepairAll(g);
-            if (inv.tank != null) { tracked++; totTank += inv.tank; totRate += rate; if (rate) { const d = inv.tank / rate; if (!soonest || d < soonest.d) soonest = { g, d }; } }
+            const td = groupTankToday(g), all = groupRepairAll(g);
+            const lack = inv.tank != null && inv.tank < td.need;
+            if (inv.tank != null) { tracked++; totTank += inv.tank; totNeed += td.need; totShips += td.n; if (lack) short.push(g); }
             if (inv.repair != null) totRep += inv.repair;
-            const days = inv.tank != null && rate ? inv.tank / rate : null;
-            const tankMeta = inv.tank == null ? '輸入數量開始追蹤' : rate ? `每天約 ${rate.toFixed(1)} 桶・約 ${stkFmtDays(days)} 天（${stkRunOut(days)} 用完）` : '船還沒有路線紀錄，無法估算天數';
+            const tankMeta = inv.tank == null ? '輸入數量開始追蹤'
+                : td.n ? `今天有 ${td.n} 艘回港可派出，約需 ${td.need} 桶${lack ? `，還差 ${td.need - inv.tank} 桶` : ''}` : '今天沒有船會回港';
             const repMeta = inv.repair == null ? '輸入數量開始追蹤' : all ? `全修一次 ${all} 個・可修 ${Math.floor(inv.repair / all)} 次` : '船還沒有設定配件';
             const item = (k, label, unit, val, meta, warn) => `<div class="stk-item${warn ? ' warn' : ''}"><span class="stk-label">${label}</span><span class="stk-ctl"><input type="number" min="0" step="1" inputmode="numeric" class="edit-input stk-cur" data-stk="${k}" data-g="${ga}" value="${val ?? ''}" placeholder="未追蹤" aria-label="${escAttr(g)} ${label}"><span class="stk-unit">${unit}</span><input type="number" min="1" step="1" inputmode="numeric" class="edit-input stk-add-in" data-stk-add-in="${k}" data-g="${ga}" placeholder="補貨" aria-label="${escAttr(g)} ${label}補貨數量"><button type="button" class="ginv-btn" data-stk-add="${k}" data-g="${ga}">加入</button></span><span class="stk-meta">${meta}</span></div>`;
             return `<div class="stk-card"><div class="stk-card-head"><b>${escapeHtml(g)}</b><span>${ships.length} 艘</span>${inv.repair != null ? `<button type="button" class="ginv-btn" data-ginv-repair="${ga}">修理</button>` : ''}</div>`
-                + item('tank', '青磷水', '桶', inv.tank, tankMeta, days != null && days < 2)
+                + item('tank', '青磷水', '桶', inv.tank, tankMeta, lack)
                 + item('repair', '修理材料', '個', inv.repair, repMeta, inv.repair != null && all && inv.repair < all) + '</div>';
         }).join('');
         document.getElementById('stkGroups').innerHTML = cards || '<div class="stk-empty">還沒有群組</div>';
         document.getElementById('stkSummary').innerHTML = tracked || totRep ? [
             `<div class="stk-sum"><small>青磷水合計</small><b>${totTank}</b><span>桶</span></div>`,
-            `<div class="stk-sum"><small>每天消耗（估算）</small><b>${totRate ? totRate.toFixed(1) : '—'}</b><span>桶</span></div>`,
-            `<div class="stk-sum${soonest && soonest.d < 2 ? ' warn' : ''}"><small>最先用完</small><b>${soonest ? stkFmtDays(soonest.d) : '—'}</b><span>${soonest ? '天・' + escapeHtml(soonest.g) : ''}</span></div>`,
+            `<div class="stk-sum" title="今天已回港或會回港、可以派出的船，依下次航線估算"><small>今天預計消耗</small><b>${totNeed}</b><span>桶・${totShips} 艘</span></div>`,
+            `<div class="stk-sum${short.length ? ' warn' : ''}"><small>今天不夠的群組</small><b>${short.length}</b><span>${short.length ? escapeHtml(short.join('、')) : '都夠用'}</span></div>`,
             `<div class="stk-sum"><small>修理材料合計</small><b>${totRep}</b><span>個</span></div>`
         ].join('') : '';
         const rows = shipLog.filter(e => e.type === 'stock' || e.type === 'repair' || (e.type === 'depart' && e.text.includes('青磷水'))).slice(-15).reverse();
