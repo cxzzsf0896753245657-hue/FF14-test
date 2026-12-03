@@ -1597,11 +1597,15 @@ window.UI_ACTIONS = {
         .stk-item { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; align-items: center; padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--text-color) 7%, transparent); }
         .stk-label { font-size: 13px; font-weight: 700; }
         .stk-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-        .stk-ctl input { width: 84px; text-align: right; font-variant-numeric: tabular-nums; padding: 5px 8px; }
-        .stk-ctl input.stk-add-in { width: 70px; }
+        .stk-spin { height: 34px; border-radius: 8px; }
+        .stk-spin input[type="text"] { width: 76px; text-align: right; font-variant-numeric: tabular-nums; padding: 0 8px; font-size: 14px; }
+        .stk-spin input.stk-add-in { width: 62px; font-weight: 400; }
+        .stk-spin input::placeholder { font-weight: 400; color: var(--text-muted); }
+        .stk-spin .num-spinner-btns button { padding: 0 7px; }
+        .stk-spin:focus-within { border-color: var(--accent-color); }
         .stk-unit { font-size: 12px; opacity: .6; margin-right: 6px; }
         .stk-meta { grid-column: 2; font-size: 12px; opacity: .65; }
-        .stk-item.warn .stk-meta, .stk-item.warn .stk-cur { color: var(--warning-color, #e07b7b); opacity: 1; }
+        .stk-item.warn .stk-meta, .stk-item.warn .stk-cur { color: #e8a33d; opacity: 1; }
         .stk-empty { opacity: .6; font-size: 13px; }
         .stk-log { margin-top: 18px; }
         .stk-log-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
@@ -9078,7 +9082,8 @@ window.showConfirm = showConfirm;
             const tankMeta = inv.tank == null ? '輸入數量開始追蹤'
                 : td.n ? `今天有 ${td.n} 艘回港可派出，約需 ${td.need} 桶${lack ? `，還差 ${td.need - inv.tank} 桶` : ''}` : '今天沒有船會回港';
             const repMeta = inv.repair == null ? '輸入數量開始追蹤' : all ? `全修一次 ${all} 個・可修 ${Math.floor(inv.repair / all)} 次` : '船還沒有設定配件';
-            const item = (k, label, unit, val, meta, warn) => `<div class="stk-item${warn ? ' warn' : ''}"><span class="stk-label">${label}</span><span class="stk-ctl"><input type="number" min="0" step="1" inputmode="numeric" class="edit-input stk-cur" data-stk="${k}" data-g="${ga}" value="${val ?? ''}" placeholder="未追蹤" aria-label="${escAttr(g)} ${label}"><span class="stk-unit">${unit}</span><input type="number" min="1" step="1" inputmode="numeric" class="edit-input stk-add-in" data-stk-add-in="${k}" data-g="${ga}" placeholder="補貨" aria-label="${escAttr(g)} ${label}補貨數量"><button type="button" class="ginv-btn" data-stk-add="${k}" data-g="${ga}">加入</button></span><span class="stk-meta">${meta}</span></div>`;
+            const spin = inner => `<span class="num-spinner stk-spin">${inner}<span class="num-spinner-btns"><button type="button" data-stk-step="1" tabindex="-1" aria-label="增加" title="增加">▲</button><button type="button" data-stk-step="-1" tabindex="-1" aria-label="減少" title="減少">▼</button></span></span>`;
+            const item = (k, label, unit, val, meta, warn) => `<div class="stk-item${warn ? ' warn' : ''}"><span class="stk-label">${label}</span><span class="stk-ctl">${spin(`<input type="text" inputmode="numeric" class="stk-cur" data-stk="${k}" data-g="${ga}" value="${val ?? ''}" placeholder="未追蹤" aria-label="${escAttr(g)} ${label}">`)}<span class="stk-unit">${unit}</span>${spin(`<input type="text" inputmode="numeric" class="stk-add-in" data-stk-add-in="${k}" data-g="${ga}" placeholder="補貨" aria-label="${escAttr(g)} ${label}補貨數量">`)}<button type="button" class="ginv-btn" data-stk-add="${k}" data-g="${ga}">加入</button></span><span class="stk-meta">${meta}</span></div>`;
             return `<div class="stk-card"><div class="stk-card-head"><b>${escapeHtml(g)}</b><span>${ships.length} 艘</span>${inv.repair != null ? `<button type="button" class="ginv-btn" data-ginv-repair="${ga}">修理</button>` : ''}</div>`
                 + item('tank', '青磷水', '桶', inv.tank, tankMeta, lack)
                 + item('repair', '修理材料', '個', inv.repair, repMeta, inv.repair != null && all && inv.repair < all) + '</div>';
@@ -9117,6 +9122,24 @@ window.showConfirm = showConfirm;
             stkSet(g, k, ((groupInv[g] || {})[k] || 0) + n);
             showToast(`${g}：${k === 'tank' ? '青磷水' : '修理材料'} +${n}`);
         };
+        // 自製上下箭頭：連按時先改數字，停 0.7 秒後才寫入庫存（避免每按一下就記一筆日誌）
+        const stepTimers = new WeakMap();
+        panel.addEventListener('click', e => {
+            const st = e.target.closest('[data-stk-step]'); if (!st) return;
+            const inp = st.closest('.stk-spin').querySelector('input'); if (!inp) return;
+            const cur = parseInt(inp.value, 10), d = +st.dataset.stkStep;
+            const min = inp.matches('.stk-add-in') ? 1 : 0;
+            inp.value = Math.max(min, (Number.isFinite(cur) ? cur : (d > 0 ? min - 1 : min)) + d);
+            if (inp.matches('[data-stk]')) {
+                clearTimeout(stepTimers.get(inp));
+                stepTimers.set(inp, setTimeout(() => inp.dispatchEvent(new Event('change', { bubbles: true })), 700));
+            }
+        });
+        panel.addEventListener('keydown', e => {
+            const inp = e.target.closest('.stk-spin input'); if (!inp || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+            e.preventDefault();
+            inp.closest('.stk-spin').querySelector(`[data-stk-step="${e.key === 'ArrowUp' ? 1 : -1}"]`).click();
+        });
         panel.addEventListener('click', e => {
             const add = e.target.closest('[data-stk-add]'), rp = e.target.closest('[data-ginv-repair]');
             if (add) doAdd(add); else if (rp) openRepairModal(rp.dataset.ginvRepair);
