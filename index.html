@@ -5250,7 +5250,7 @@ window.icHtml = function (t) {
             </div>
         </div>
 
-        <div class="sub-modal-section-title">配件（部位等級）<span class="cfg-rt-note">耐久選填，照遊戲裡的百分比填；記錄修理後會自動回到 100%</span></div>
+        <div class="sub-modal-section-title">配件（部位等級）<span class="cfg-rt-note">耐久選填，照遊戲裡的百分比填；之後每次送出會依路線自動扣，記錄修理後回到 100%</span></div>
         <div class="sub-part-grid">
             <div class="sub-part-item"><label for="cfg-part-hull">船體</label><select id="cfg-part-hull"></select><span class="cfg-dur"><input type="number" id="cfg-dur-hull" min="0" max="100" step="0.01" inputmode="decimal" placeholder="耐久" aria-label="船體耐久"><span>%</span></span></div>
             <div class="sub-part-item"><label for="cfg-part-stern">船尾</label><select id="cfg-part-stern"></select><span class="cfg-dur"><input type="number" id="cfg-dur-stern" min="0" max="100" step="0.01" inputmode="decimal" placeholder="耐久" aria-label="船尾耐久"><span>%</span></span></div>
@@ -7707,6 +7707,55 @@ window.showConfirm = showConfirm;
         PART_KEYS.forEach(k => { const v = t.dur[k]; if (v != null && (m == null || v < m.v)) m = { k, v }; });
         return m;
     }
+    // 每趟耐久消耗（來源：SubmarineTracker 的公式）：每經過一個海區，每個部件扣
+    // (335 + 海區解鎖等級 − 部件需求等級) × 7；滿耐久 30000＝100%，所以 1% = 300
+    const DUR_FULL = 30000;
+    function partRankOf(k, code) { const row = code && (PARTS[k] || []).find(r => PART_CODE_TO_GRADE[r[0]] === code); return row && row[9] != null ? row[9] : null; }
+    function routeDurLoss(t, r) {
+        const out = {}; if (!r || !r.secIds || !r.secIds.length) return out;
+        const p = t.parts || {};
+        PART_KEYS.forEach(k => {
+            const pr = partRankOf(k, p[k]); if (pr == null) return;
+            let d = 0;
+            r.secIds.forEach(id => { const sec = SECTOR_MAP.get(id); if (sec) d += Math.max(0, 335 + (sec[5] || 0) - pr) * 7; });
+            out[k] = d;
+        });
+        return out;
+    }
+    // 下一趟的路線：自動導航規劃的，沒有就用上一趟
+    function nextRouteOf(t) {
+        let r = t.lastRoute;
+        try { const plan = subPlanRedepart(t); if (plan && !plan.pending && !plan.err && plan.r) r = plan.r; } catch (e) {}
+        return r;
+    }
+    // 照下一趟路線，還能出港幾趟（任一部件到 0 就不能出港）
+    function shipVoyagesLeft(t) {
+        if (!t.dur) return null;
+        const loss = routeDurLoss(t, nextRouteOf(t));
+        let left = null;
+        PART_KEYS.forEach(k => {
+            const v = t.dur[k]; if (v == null) return;
+            const units = Math.round(v * 300);
+            const n = units <= 0 ? 0 : loss[k] ? Math.ceil(units / loss[k]) : null;
+            if (n != null && (left == null || n < left)) left = n;
+        });
+        return left;
+    }
+    // 送出時扣耐久，回傳日誌用的文字
+    function shipDurApplyVoyage(t) {
+        if (!t.dur) return '';
+        const loss = routeDurLoss(t, t.lastRoute);
+        let max = 0;
+        PART_KEYS.forEach(k => {
+            if (t.dur[k] == null || !loss[k]) return;
+            const nv = Math.max(0, Math.round(t.dur[k] * 300 - loss[k]) / 300);
+            max = Math.max(max, t.dur[k] - nv);
+            t.dur[k] = Math.round(nv * 100) / 100;
+        });
+        if (!max) return '';
+        setTimeout(() => updateConfigSummary(t.id), 0);
+        return `耐久 −${max.toFixed(2)}%`;
+    }
     document.addEventListener('input', e => { const el = e.target; if (el.id && el.id.startsWith('cfg-dur-')) { const v = el.value.trim(); el.classList.toggle('low', v !== '' && Number(v) < DUR_LOW); } });
 
     function formatConfigSummary(t) {
@@ -7716,7 +7765,12 @@ window.showConfirm = showConfirm;
         const hasLevel = !!LEVEL_STAT_TABLE[String(parseInt(t.level, 10))];
         const lines = [];
         const dm = shipDurMin(t);
-        const durTxt = dm == null ? '' : `耐久 ${dm.v < DUR_LOW ? `<span class="dur-low" title="${escAttr(PART_NAME_ZH[dm.k] || '')}耐久偏低，記得修理">最低 ${dm.v}%</span>` : `最低 ${dm.v}%`}`;
+        let durTxt = '';
+        if (dm != null) {
+            const left = shipVoyagesLeft(t), low = dm.v < DUR_LOW || (left != null && left <= 1);
+            const leftTxt = left == null ? '' : left === 0 ? '・已損壞，要修理' : `・約可再出 ${left} 趟`;
+            durTxt = `耐久 ${low ? `<span class="dur-low" title="${escAttr(PART_NAME_ZH[dm.k] || '')}耐久偏低，記得修理">最低 ${dm.v}%${leftTxt}</span>` : `最低 ${dm.v}%${leftTxt}`}`;
+        }
         if (partStr && t.showParts !== false) lines.push(`配件：${partStr}${durTxt ? '・' + durTxt : ''}`);
         else if (durTxt) lines.push(durTxt);
         if (hasAnyPart || hasLevel) {
@@ -8251,8 +8305,8 @@ window.showConfirm = showConfirm;
             // 新的一趟：開始時間往後移，而且上一趟已經（差不多）回港。截圖更新同一趟只會微調時間，不算
             if (b.start && b.end > b.start && b.start !== a.start && (!a.start || (b.start - a.start > 10 * 60e3 && b.start >= a.end - 30 * 60e3))) {
                 const rt = b.route && b.route !== a.route ? shipLogRouteText(t) : '';
-                const used = groupInvUseTanks(t);
-                add(t, 'depart', `${rt ? '出發：' + rt + '，' : '開始計時，'}預計 ${subFmtEta(b.end)} 回港${used ? `，青磷水 −${used}` : ''}`);
+                const used = groupInvUseTanks(t), worn = shipDurApplyVoyage(t);
+                add(t, 'depart', `${rt ? '出發：' + rt + '，' : '開始計時，'}預計 ${subFmtEta(b.end)} 回港${used ? `，青磷水 −${used}` : ''}${worn ? '，' + worn : ''}`);
             }
         });
         _shipLogSnap.forEach((a, id) => { if (!seen.has(id)) shipLog.push({ at: now, id, ship: a.name, type: 'ship', text: '刪除船艇' }); });
@@ -8374,7 +8428,8 @@ window.showConfirm = showConfirm;
         document.getElementById('repairList').innerHTML = ships.length ? ships.map(t => {
             const c = shipRepairCost(t);
             const dm = shipDurMin(t);
-            const durTxt = dm == null ? '' : `<small class="${dm.v < DUR_LOW ? 'dur-low' : ''}">耐久最低 ${dm.v}%</small>`;
+            const left = shipVoyagesLeft(t);
+            const durTxt = dm == null ? '' : `<small class="${dm.v < DUR_LOW || (left != null && left <= 1) ? 'dur-low' : ''}">耐久最低 ${dm.v}%${left == null ? '' : left === 0 ? '・已損壞' : `・可再出 ${left} 趟`}</small>`;
             return `<label class="repair-row${c ? '' : ' off'}"><input type="checkbox" value="${escAttr(t.id)}"${c ? '' : ' disabled'}><span>${escapeHtml(t.name)} ${durTxt}</span><span>${c ? c + ' 個' : '未設定配件'}</span></label>`;
         }).join('') : '<div class="repair-row off">這個群組沒有船</div>';
         repairUpdateSum();
