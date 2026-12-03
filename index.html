@@ -5355,10 +5355,6 @@ window.icHtml = function (t) {
             </div>
             <div id="stkSummary" class="stk-summary"></div>
             <div id="stkGroups" class="stk-groups"></div>
-            <div class="stk-log">
-                <div class="stk-log-head"><h3>最近的庫存變動</h3><button type="button" class="ginv-btn" id="stkOpenLog">完整日誌</button></div>
-                <div id="stkLog" class="slog-list"></div>
-            </div>
         </div>
 
         <div id="panelCraft" role="tabpanel" aria-labelledby="tabCraft" style="display:none;">
@@ -9095,7 +9091,8 @@ window.showConfirm = showConfirm;
             `<div class="stk-sum"><small>修理材料合計</small><b>${totRep}</b><span>個</span></div>`
         ].join('') : '';
         const rows = shipLog.filter(e => e.type === 'stock' || e.type === 'repair' || (e.type === 'depart' && e.text.includes('青磷水'))).slice(-15).reverse();
-        document.getElementById('stkLog').innerHTML = rows.length ? rows.map(e => slogItemHtml(e, { stock: '庫存', repair: '修理', depart: '出發' }, true)).join('') : '<div class="slog-empty">還沒有紀錄</div>';
+        const stkLogEl = document.getElementById('stkLog');
+        if (stkLogEl) stkLogEl.innerHTML = rows.length ? rows.map(e => slogItemHtml(e, { stock: '庫存', repair: '修理', depart: '出發' }, true)).join('') : '<div class="slog-empty">還沒有紀錄</div>';
     }
     function stkSet(g, k, val) {
         const cur = groupInv[g] || {};
