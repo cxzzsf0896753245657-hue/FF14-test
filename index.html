@@ -3778,8 +3778,25 @@ window.UI_ACTIONS = {
             .left-panel[data-view="content_palette"] .collapsible-wrapper > #content_palette { display: block !important; max-height: none !important; overflow: visible !important; }
             .left-panel[data-view="cloudSyncContent"] .collapsible-wrapper > #cloudSyncContent { display: block !important; max-height: none !important; overflow: visible !important; }
             .left-panel[data-view="content4"] .collapsible-wrapper > #content4 { display: block !important; max-height: none !important; overflow: visible !important; }
+            .left-panel[data-view="content_log"] .collapsible-wrapper > #content_log { display: block !important; max-height: none !important; overflow: visible !important; }
             .left-panel[data-view] .content { background: transparent; border: 0; box-shadow: none; }
-            .desk-brand { display: block; font-size: 15px; font-weight: 800; color: var(--text-color); margin: 2px 0 10px; letter-spacing: 0.2px; }
+            .slog-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+        .slog-bar select { flex: 1 1 120px; min-width: 0; padding: 5px 8px; font-size: 12.5px; }
+        .slog-clear { border: 1px solid var(--edit-border); background: transparent; color: inherit; border-radius: 7px; padding: 5px 10px; font-size: 12px; cursor: pointer; opacity: .75; }
+        .slog-clear:hover { opacity: 1; border-color: var(--warning-color, #e07b7b); color: var(--warning-color, #e07b7b); }
+        .slog-list { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+        .slog-day { margin: 10px 0 4px; font-size: 12px; font-weight: 700; color: var(--accent-color); }
+        .slog-day:first-child { margin-top: 0; }
+        .slog-item { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 8px; padding: 5px 4px; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 7%, transparent); line-height: 1.45; }
+        .slog-time { font-size: 11.5px; opacity: .55; font-variant-numeric: tabular-nums; padding-top: 1px; }
+        .slog-ship { font-weight: 700; margin-right: 6px; }
+        .slog-tag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 4px; font-size: 11px; font-weight: 700; background: color-mix(in srgb, var(--text-color) 10%, transparent); }
+        .slog-tag.depart { background: rgba(var(--accent-rgb), .18); color: var(--accent-color); }
+        .slog-tag.level { background: rgba(93,186,138,.18); color: #5dba8a; }
+        .slog-tag.parts { background: rgba(233,196,106,.18); color: #d9a93e; }
+        .slog-empty, .slog-note { font-size: 12px; opacity: .6; }
+        .slog-note { margin: 10px 0 0; }
+        .desk-brand { display: block; font-size: 15px; font-weight: 800; color: var(--text-color); margin: 2px 0 10px; letter-spacing: 0.2px; }
             .desk-brand span { font-size: 12px; color: #888; font-weight: 400; margin-left: 6px; }
             .right-panel { width: 100%; }
         }
@@ -4124,7 +4141,8 @@ window.icHtml = function (t) {
     <div class="rail-sep" aria-hidden="true"></div>
     <button type="button" class="rail-btn" data-view="content_links" data-title="自訂連結" data-desc="常用網站的快速連結"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-link" aria-hidden="true"><use href="#i-link"/></svg></span><span class="rail-lbl">連結</span></button>
     <button type="button" class="rail-btn" data-view="cloudSyncContent" data-title="雲端同步" data-desc="跨裝置同步資料、與部隊成員共用艦隊"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-cloud" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="rail-lbl">同步</span><span class="rail-dot" id="railCloudDot" hidden></span></button>
-    <button type="button" class="rail-btn" data-view="content4" data-title="開發日記" data-desc="版本更新紀錄"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-notebook-pen" aria-hidden="true"><use href="#i-notebook-pen"/></svg></span><span class="rail-lbl">日記</span></button>
+    <button type="button" class="rail-btn" data-view="content_log" data-title="船艇日誌" data-desc="自動記錄出發、升級、換配件、新增與刪除"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-list" aria-hidden="true"><use href="#i-list"/></svg></span><span class="rail-lbl">日誌</span></button>
+    <button type="button" class="rail-btn" data-view="content4" data-title="開發日記" data-desc="版本更新紀錄"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-notebook-pen" aria-hidden="true"><use href="#i-notebook-pen"/></svg></span><span class="rail-lbl">開發</span></button>
 </nav>
 <div id="deskDrawerBackdrop" hidden></div>
 
@@ -4325,6 +4343,16 @@ window.icHtml = function (t) {
                             <div class="u37" id="roomListWrap" style="display: none;"></div>
                         </div>
                     </div>
+            </div>
+            <button type="button" class="collapsible-btn" data-on-click="a36" aria-expanded="false" aria-controls="content_log"><span>+</span> 船艇日誌</button>
+            <div id="content_log" class="content">
+                <div class="slog-bar">
+                    <select id="slogShip" aria-label="篩選船艇"><option value="">全部船艇</option></select>
+                    <select id="slogType" aria-label="篩選類型"><option value="">全部類型</option><option value="depart">出發</option><option value="level">升級</option><option value="parts">配件</option><option value="ship">新增／刪除／改名</option></select>
+                    <button type="button" class="slog-clear" id="slogClear" title="清除全部日誌">清除</button>
+                </div>
+                <div id="slogList" class="slog-list"></div>
+                <p class="slog-note">只記錄在這台裝置上的變更，最多保留 500 筆。</p>
             </div>
             <button type="button" class="collapsible-btn" data-on-click="a36" aria-expanded="false" aria-controls="content4"><span>+</span> 開發日記</button>
             <div id="content4" class="content">
@@ -5862,7 +5890,7 @@ window.showConfirm = showConfirm;
                       '滑過配件或常用配件選項時，性能會即時顯示增減',
                       '改完立刻存到船上，下方哪些物品撈得到也會跟著重新判斷'] },
             { tab: '其他', icon: 'sparkles', title: '其他修正',
-              lead: '完整內容請看左側「日記」。',
+              lead: '完整內容請看左側「開發」。',
               items: ['修正物品名稱：翠銀沙、鈀金沙、小水滴輕飄飄玩偶',
                       '整理不再使用的程式與舊的價格暫存資料'] }
         ]
@@ -8041,7 +8069,71 @@ window.showConfirm = showConfirm;
         applyGroupFilter();
         if (typeof refreshRpShipSelect === 'function') refreshRpShipSelect();
     }
-    function saveTimersToStorage() { localStorage.setItem('ffxiv_submarine_timers', JSON.stringify(savedTimers)); window.SubSync?.changed(); }
+    function saveTimersToStorage() { shipLogDiff(); localStorage.setItem('ffxiv_submarine_timers', JSON.stringify(savedTimers)); window.SubSync?.changed(); }
+
+    // ══ 船艇日誌：每次存檔時和上一次比較，記錄出發、升級、換配件、新增／刪除／改名 ══
+    const SHIP_LOG_KEY = 'sub_ship_log', SHIP_LOG_MAX = 500;
+    let shipLog = (() => { try { const v = JSON.parse(localStorage.getItem(SHIP_LOG_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
+    let _shipLogSnap = null;
+    const shipLogPartsCode = t => { const p = t.parts || {}; return PART_KEYS.some(k => p[k]) ? PART_KEYS.map(k => p[k] || '-').join('') : ''; };
+    const shipLogShot = t => ({ name: t.name || '', lv: parseInt(t.level, 10) || 0, parts: shipLogPartsCode(t), start: t.startTime || 0, end: t.endTime || 0, route: t.lastRoute && t.lastRoute.secIds ? t.lastRoute.secIds.join(',') : '' });
+    function shipLogSync() { _shipLogSnap = new Map(savedTimers.map(t => [t.id, shipLogShot(t)])); }
+    function shipLogRouteText(t) {
+        const r = t.lastRoute; if (!r || !r.secIds || !r.secIds.length) return '';
+        const s0 = SECTOR_MAP.get(r.secIds[0]);
+        return (s0 && MAP_NAMES[s0[1]] ? MAP_NAMES[s0[1]] + ' ' : '') + subRouteLetters(r);
+    }
+    function shipLogDiff() {
+        if (!_shipLogSnap) { shipLogSync(); return; }
+        const now = Date.now(), add = (t, type, text) => shipLog.push({ at: now, id: t.id, ship: t.name || '', type, text });
+        const seen = new Set();
+        savedTimers.forEach(t => {
+            seen.add(t.id);
+            const a = _shipLogSnap.get(t.id), b = shipLogShot(t);
+            if (!a) { add(t, 'ship', `新增船艇${b.lv ? `（Lv ${b.lv}${b.parts ? '・' + b.parts : ''}）` : ''}`); return; }
+            if (a.name !== b.name) add(t, 'ship', `改名：${a.name} → ${b.name}`);
+            if (a.lv !== b.lv && b.lv) add(t, 'level', a.lv ? `等級 ${a.lv} → ${b.lv}` : `等級設為 ${b.lv}`);
+            if (a.parts !== b.parts) add(t, 'parts', a.parts && b.parts ? `配件 ${a.parts} → ${b.parts}` : b.parts ? `配件設為 ${b.parts}` : '清除配件');
+            if (b.start && b.start !== a.start && b.end > b.start) {
+                const rt = b.route && b.route !== a.route ? shipLogRouteText(t) : '';
+                add(t, 'depart', `${rt ? '出發：' + rt + '，' : '開始計時，'}預計 ${subFmtEta(b.end)} 回港`);
+            }
+        });
+        _shipLogSnap.forEach((a, id) => { if (!seen.has(id)) shipLog.push({ at: now, id, ship: a.name, type: 'ship', text: '刪除船艇' }); });
+        shipLogSync();
+        if (shipLog.length > SHIP_LOG_MAX) shipLog = shipLog.slice(-SHIP_LOG_MAX);
+        try { localStorage.setItem(SHIP_LOG_KEY, JSON.stringify(shipLog)); } catch (e) {}
+        shipLogRender();
+    }
+    function shipLogRender() {
+        const list = document.getElementById('slogList'); if (!list) return;
+        const shipSel = document.getElementById('slogShip'), typeSel = document.getElementById('slogType');
+        const names = [...new Set(shipLog.map(e => e.ship).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+        const keep = shipSel.value;
+        shipSel.innerHTML = '<option value="">全部船艇</option>' + names.map(n => `<option value="${escAttr(n)}"${n === keep ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('');
+        const fs = shipSel.value, ft = typeSel.value;
+        const rows = shipLog.filter(e => (!fs || e.ship === fs) && (!ft || e.type === ft)).slice().reverse();
+        if (!rows.length) { list.innerHTML = `<div class="slog-empty">${shipLog.length ? '沒有符合的紀錄' : '還沒有紀錄。出發、升級、換配件、新增或刪除船艇時會自動記在這裡。'}</div>`; return; }
+        const TAG = { depart: '出發', level: '升級', parts: '配件', ship: '船艇' };
+        let html = '', day = '';
+        rows.forEach(e => {
+            const d = new Date(e.at), dk = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+            if (dk !== day) { day = dk; html += `<div class="slog-day">${dk}</div>`; }
+            html += `<div class="slog-item"><span class="slog-time">${_pad2(d.getHours())}:${_pad2(d.getMinutes())}</span><span><span class="slog-tag ${e.type}">${TAG[e.type] || ''}</span><span class="slog-ship">${escapeHtml(e.ship)}</span>${escapeHtml(e.text)}</span></div>`;
+        });
+        list.innerHTML = html;
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        ['slogShip', 'slogType'].forEach(id => document.getElementById(id)?.addEventListener('change', shipLogRender));
+        document.getElementById('slogClear')?.addEventListener('click', () => {
+            if (!shipLog.length) return;
+            const old = shipLog; shipLog = [];
+            try { localStorage.removeItem(SHIP_LOG_KEY); } catch (e) {}
+            shipLogRender();
+            showToast('已清除船艇日誌', { action: { label: '復原', fn: () => { shipLog = old; try { localStorage.setItem(SHIP_LOG_KEY, JSON.stringify(shipLog)); } catch (e) {} shipLogRender(); } } });
+        });
+        shipLogRender();
+    });
 
     // ── 房間視圖的 timers 寫回 Firebase ──
     async function saveRoomTimers(roomId) {
@@ -8146,6 +8238,7 @@ window.showConfirm = showConfirm;
             const sorted = getSortedTimers();
             sorted.forEach(timer => createTimerCard(timer));
         }
+        shipLogSync();
         renderGroupTabs();
         applyGroupFilter();
     }
@@ -12482,7 +12575,8 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         <div class="mh-rail-item"><span class="mh-rail-ico"><svg class="ic ic-alarm-clock" aria-hidden="true"><use href="#i-alarm-clock"/></svg></span><span class="mh-rail-name">巨集</span><span class="mh-rail-desc">產生遊戲內的回港鬧鐘巨集，貼到遊戲即可使用</span></div>
         <div class="mh-rail-item"><span class="mh-rail-ico"><svg class="ic ic-link" aria-hidden="true"><use href="#i-link"/></svg></span><span class="mh-rail-name">連結</span><span class="mh-rail-desc">常用網站的快速連結，可以自訂</span></div>
         <div class="mh-rail-item"><span class="mh-rail-ico"><svg class="ic ic-cloud" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="mh-rail-name">同步</span><span class="mh-rail-desc">雲端同步與共同編輯</span></div>
-        <div class="mh-rail-item"><span class="mh-rail-ico"><svg class="ic ic-notebook-pen" aria-hidden="true"><use href="#i-notebook-pen"/></svg></span><span class="mh-rail-name">日記</span><span class="mh-rail-desc">版本更新紀錄</span></div>
+        <div class="mh-rail-item"><span class="mh-rail-ico"><svg class="ic ic-list" aria-hidden="true"><use href="#i-list"/></svg></span><span class="mh-rail-name">日誌</span><span class="mh-rail-desc">自動記錄每艘船的出發、升級、換配件、新增與刪除</span></div>
+        <div class="mh-rail-item"><span class="mh-rail-ico"><svg class="ic ic-notebook-pen" aria-hidden="true"><use href="#i-notebook-pen"/></svg></span><span class="mh-rail-name">開發</span><span class="mh-rail-desc">版本更新紀錄（開發日記）</span></div>
       </div>
     </section>
 
@@ -13089,6 +13183,7 @@ window.toggleUploadZone = function(btn) {
         if (typeof loadGroups === 'function') loadGroups();             // 先載群組，供 loadTimersFromStorage 補齊使用
         if (typeof _currentFleetView !== 'undefined' && _currentFleetView !== 'mine') {
             try { savedTimers = JSON.parse(localStorage.getItem('ffxiv_submarine_timers') || '[]'); } catch (e) {}
+            if (typeof shipLogSync === 'function') shipLogSync();
         } else if (typeof loadTimersFromStorage === 'function') loadTimersFromStorage();
         if (typeof loadCustomLinks === 'function') loadCustomLinks();
         if (typeof gpLoadMyPresets === 'function') gpLoadMyPresets();
@@ -13274,7 +13369,7 @@ window.toggleUploadZone = function(btn) {
             if (useR) { if (applyEntry(arr, id, R)) changed = true; }
             else { if (!L.x && L.t <= R.t) st.shipT[id] = Date.now(); st.dirty[id] = 1; }
         });
-        if (changed) { savedTimers = arr; localStorage.setItem('ffxiv_submarine_timers', JSON.stringify(arr)); }
+        if (changed) { savedTimers = arr; localStorage.setItem('ffxiv_submarine_timers', JSON.stringify(arr)); if (typeof shipLogSync === 'function') shipLogSync(); }
         let mchanged = false;
         Object.keys(META).forEach(k => {
             const L = localMeta(k), R = rmeta[k];
@@ -13526,7 +13621,7 @@ window.toggleUploadZone = function(btn) {
             st.msnap.mapNodes = hash(rm.d); st.metaT.mapNodes = +rm.t; st.mdirty.mapNodes = 1; mapChanged = true;
         } else if (!rm || rm.d !== lm) patch['meta/mapNodes'] = { t: raw.perm === 'view' && rm && (+rm.t || 0) >= lmt ? Date.now() : lmt, d: lm };
         if (legacy) { patch.timers = null; patch.groups = null; }
-        if (changed) { savedTimers = arr; localStorage.setItem('ffxiv_submarine_timers', JSON.stringify(arr)); }
+        if (changed) { savedTimers = arr; localStorage.setItem('ffxiv_submarine_timers', JSON.stringify(arr)); if (typeof shipLogSync === 'function') shipLogSync(); }
         if (changed || mapChanged) { save(); refreshUI(); push(); }
         if (Object.keys(patch).length) window.CloudSync.writeRoom(roomId, patch).catch(() => {});
     }
