@@ -8297,7 +8297,7 @@ window.showConfirm = showConfirm;
                 const need = shipRepairNeed(t), sh = repairStockShort(t);
                 da.className = 'dur-alert ' + (broken ? 'dur-broken' : 'dur-low');
                 da.innerHTML = broken && need
-                    ? `${IC('triangle-alert')} <span>${need.parts.map(k => PART_NAME_ZH[k]).join('、')}已損壞・再出發時自動修理（魔導機械修理材料 ${need.cost} 個）${sh ? `<b class="dur-short">魔導機械修理材料不夠：需 ${sh.need}，剩 ${sh.have}</b>` : ''}</span>`
+                    ? `${IC('triangle-alert')} <span>${need.parts.map(k => PART_NAME_ZH[k]).join('、')}已損壞・再出發時自動扣除材料（魔導機械修理材料 ${need.cost} 個）${sh ? `<b class="dur-short">魔導機械修理材料不足：需 ${sh.need}，剩 ${sh.have}</b>` : ''}</span>`
                     : `${IC('triangle-alert')} ${broken ? `${PART_NAME_ZH[dm.k] || ''}已損壞，修理後才能出港` : `耐久最低 ${dm.v}%（${PART_NAME_ZH[dm.k] || ''}）${left != null ? `・約可再出 ${left} 趟` : ''}`}`;
             }
         }
@@ -8922,7 +8922,7 @@ window.showConfirm = showConfirm;
         if (inv && inv.repair != null) {
             const before = inv.repair;
             inv.repair = Math.max(0, before - need.cost);
-            tail = `，魔導機械修理材料 −${need.cost}${before < need.cost ? `（庫存不夠，只剩 ${before}，已扣到 0）` : ''}`;
+            tail = `，魔導機械修理材料 −${need.cost}${before < need.cost ? `（庫存不足，只剩 ${before}，已扣到 0）` : ''}`;
             try { localStorage.setItem(GROUP_INV_KEY, JSON.stringify(groupInv)); } catch (e) {}
             setTimeout(() => { renderGroupInvBar(true); renderStockPanel(); }, 0);
         } else if (need.cost) tail = `（這個群組沒有追蹤魔導機械修理材料，未扣庫存）`;
@@ -8968,7 +8968,7 @@ window.showConfirm = showConfirm;
         // 損壞待修（不分有沒有追蹤庫存）
         const scope = activeGroup === GROUP_ALL ? savedTimers : savedTimers.filter(t => groupOf(t) === activeGroup);
         const broken = scope.filter(t => shipRepairNeed(t)), brokeShort = broken.filter(t => repairStockShort(t));
-        const fixHtml = broken.length ? `<span class="ginv-item ${brokeShort.length ? 'bad' : 'warn'}" title="${escAttr(broken.map(t => t.name).join('、'))}">待修理 <b>${broken.length}</b> 艘${brokeShort.length ? `・材料不夠修 <b>${escapeHtml(brokeShort.map(t => t.name).join('、'))}</b>` : '・再出發時自動修理'}</span>` : '';
+        const fixHtml = broken.length ? `<span class="ginv-item ${brokeShort.length ? 'bad' : 'warn'}" title="${escAttr(broken.map(t => t.name).join('、'))}">待修理 <b>${broken.length}</b> 艘${brokeShort.length ? `・魔導機械修理材料不足 <b>${escapeHtml(brokeShort.map(t => t.name).join('、'))}</b>` : '・再出發時自動扣除材料'}</span>` : '';
         if (activeGroup === GROUP_ALL) {
             const gs = allGroupNames().filter(g => groupInv[g]);
             if (gs.length || fixHtml) {
@@ -8976,10 +8976,10 @@ window.showConfirm = showConfirm;
                 const shortR = gs.filter(g => { const v = groupInv[g].repair, all = groupRepairAll(g); return v != null && all && v < all; });
                 const lowT = gs.filter(g => invLow(groupInv[g], 'tank')), lowR = gs.filter(g => invLow(groupInv[g], 'repair'));
                 const parts = [];
-                if (lowT.length) parts.push(`<span class="ginv-item warn">青磷水低於水位：<b>${escapeHtml(lowT.join('、'))}</b></span>`);
-                if (lowR.length) parts.push(`<span class="ginv-item warn">魔導機械修理材料低於水位：<b>${escapeHtml(lowR.join('、'))}</b></span>`);
-                if (shortT.length) parts.push(`<span class="ginv-item warn">今天青磷水不夠：<b>${escapeHtml(shortT.join('、'))}</b></span>`);
-                if (shortR.length) parts.push(`<span class="ginv-item warn">魔導機械修理材料不夠全修：<b>${escapeHtml(shortR.join('、'))}</b></span>`);
+                if (shortT.length) parts.push(`<span class="ginv-item warn">今天青磷水不足：<b>${escapeHtml(shortT.join('、'))}</b></span>`);
+                if (shortR.length) parts.push(`<span class="ginv-item warn">魔導機械修理材料不足：<b>${escapeHtml(shortR.join('、'))}</b></span>`);
+                if (lowT.length) parts.push(`<span class="ginv-item warn">青磷水建議補貨：<b>${escapeHtml(lowT.join('、'))}</b></span>`);
+                if (lowR.length) parts.push(`<span class="ginv-item warn">魔導機械修理材料建議補貨：<b>${escapeHtml(lowR.join('、'))}</b></span>`);
                 if (!parts.length) parts.push(`<span class="ginv-item">庫存：${gs.length} 個群組今天都夠用</span>`);
                 if (!gs.length) parts.length = 0;
                 html = `<div class="ginv-row ginv-sum">${fixHtml}${parts.join('')}<span class="ginv-acts"><button type="button" class="ginv-btn" data-ginv-open="1">庫存管理</button></span></div>`;
@@ -8997,11 +8997,11 @@ window.showConfirm = showConfirm;
             else {
                 if (inv.tank != null) {
                     const td = groupTankToday(g);
-                    items += `<span class="ginv-item${inv.tank < td.need || invLow(inv, 'tank') ? ' warn' : ''}" title="今天已回港或會回港、可以派出的船，依下次航線估算">青磷水 <b>${inv.tank}</b> 桶<small>${td.n ? `今天需 ${td.need} 桶（${td.n} 艘）${inv.tank < td.need ? `，差 ${td.need - inv.tank}` : ''}` : '今天沒有船要派'}${invLow(inv, 'tank') ? `・低於水位 ${invLevel.tankMin}` : ''}</small></span>`;
+                    items += `<span class="ginv-item${inv.tank < td.need || invLow(inv, 'tank') ? ' warn' : ''}" title="今天已回港或會回港、可以派出的船，依下次航線估算">青磷水 <b>${inv.tank}</b> 桶<small>${td.n ? `今天需 ${td.need} 桶（${td.n} 艘）${inv.tank < td.need ? `，差 ${td.need - inv.tank}` : ''}` : '今天沒有船要派'}${invLow(inv, 'tank') ? `・建議補貨（水位 ${invLevel.tankMin}）` : ''}</small></span>`;
                 }
                 if (inv.repair != null) {
                     const all = groupRepairAll(g);
-                    items += `<span class="ginv-item${(all && inv.repair < all) || invLow(inv, 'repair') ? ' warn' : ''}" title="${all ? `這個群組的船全部修一次要 ${all} 個` : '船還沒有設定配件'}">魔導機械修理材料 <b>${inv.repair}</b> 個<small>${all ? `全修一次 ${all} 個` : ''}${invLow(inv, 'repair') ? `・低於水位 ${invLevel.repairMin}` : ''}</small></span>`;
+                    items += `<span class="ginv-item${(all && inv.repair < all) || invLow(inv, 'repair') ? ' warn' : ''}" title="${all ? `這個群組的船全部修一次要 ${all} 個` : '船還沒有設定配件'}">魔導機械修理材料 <b>${inv.repair}</b> 個<small>${all ? `全修一次 ${all} 個` : ''}${invLow(inv, 'repair') ? `・建議補貨（水位 ${invLevel.repairMin}）` : ''}</small></span>`;
                 }
             }
             const acts = `<span class="ginv-acts">${inv.repair != null ? `<button type="button" class="ginv-btn" data-ginv-repair="${ga}">修理</button>` : ''}<button type="button" class="ginv-btn" data-ginv-edit="${ga}">${inv.tank == null && inv.repair == null ? '設定庫存' : '設定'}</button></span>`;
@@ -9314,7 +9314,7 @@ window.showConfirm = showConfirm;
                 : `需 <b>${td.need}</b> 桶<span class="stk-dim">（${td.n} 艘）</span>${lack ? `<span class="stk-short">差 ${td.need - inv.tank}</span>` : ''}`;
             const repWarn = inv.repair != null && all && inv.repair < all;
             const full = inv.repair == null || !all ? '<span class="stk-dim">—</span>'
-                : `${all} 個<span class="stk-dim">・可修 ${Math.floor(inv.repair / all)} 次</span>${repWarn ? '<span class="stk-short">不夠</span>' : ''}`;
+                : `${all} 個<span class="stk-dim">・可修 ${Math.floor(inv.repair / all)} 次</span>${repWarn ? '<span class="stk-short">不足</span>' : ''}`;
             rowsHtml.push(`<div class="stk-tr${lack || repWarn ? ' warn' : ''}" role="row">`
                 + `<span class="stk-td stk-g" role="cell"><b>${escapeHtml(g)}</b><small>${nShips} 艘</small></span>`
                 + `<span class="stk-td" role="cell" data-label="青磷水">${spin('tank', ga, inv.tank, g + ' 青磷水')}${addBtn('tank', ga, g + ' 青磷水')}${minTxt('tank')}${lowTag('tank')}</span>`
@@ -9345,10 +9345,10 @@ window.showConfirm = showConfirm;
             <div class="ss-kv"><span>今天需要</span><b>${totNeed}<small> 桶・${totShips} 艘</small></b></div>
             <div class="ss-kv"><span>魔導機械修理材料</span><b>${totRep}<small> 個</small></b></div>`;
         const alerts = [];
-        if (short.length) alerts.push(`<div class="ss-alert"><div class="ss-al">今天青磷水不夠</div>${chips(short)}</div>`);
-        if (lowT.length) alerts.push(`<div class="ss-alert"><div class="ss-al">青磷水低於水位</div>${chips(lowT)}</div>`);
-        if (lowR.length) alerts.push(`<div class="ss-alert"><div class="ss-al">魔導機械修理材料低於水位</div>${chips(lowR)}</div>`);
-        if (shortR.length) alerts.push(`<div class="ss-alert"><div class="ss-al">材料不夠全修一次</div>${chips(shortR)}</div>`);
+        if (short.length) alerts.push(`<div class="ss-alert"><div class="ss-al">今天青磷水不足</div>${chips(short)}</div>`);
+        if (lowT.length) alerts.push(`<div class="ss-alert"><div class="ss-al">青磷水建議補貨</div>${chips(lowT)}</div>`);
+        if (lowR.length) alerts.push(`<div class="ss-alert"><div class="ss-al">魔導機械修理材料建議補貨</div>${chips(lowR)}</div>`);
+        if (shortR.length) alerts.push(`<div class="ss-alert"><div class="ss-al">魔導機械修理材料不足</div>${chips(shortR)}</div>`);
         h += alerts.length ? alerts.join('') : `<div class="ss-ok">${IC('check')} ${tracked ? '庫存都夠用' : '還沒有記錄庫存，先在左邊填數量'}</div>`;
         h += '</section>';
         // 待修理
@@ -9357,7 +9357,7 @@ window.showConfirm = showConfirm;
         h += broken.length ? '<ul class="ss-list">' + broken.map(t => {
             const need = shipRepairNeed(t), sh = repairStockShort(t);
             return `<li><button type="button" class="ss-ship${sh ? ' bad' : ''}" data-ss-ship="${escAttr(t.id)}" title="到艦隊頁查看這艘船"><b>${escapeHtml(t.name)}</b><small>${escapeHtml(groupOf(t))}・${need.parts.map(k => PART_NAME_ZH[k]).join('、')}・材料 ${need.cost}${sh ? `（剩 ${sh.have}）` : ''}</small></button></li>`;
-        }).join('') + '</ul><p class="ss-note">再出發時會自動修理並扣材料</p>' : '<p class="ss-empty">沒有損壞的船</p>';
+        }).join('') + '</ul><p class="ss-note">再出發時自動扣除材料</p>' : '<p class="ss-empty">沒有損壞的船</p>';
         h += '</section>';
         // 水位設定
         h += `<section class="ss-card"><h3>水位設定<small>所有群組共用</small></h3>
@@ -13797,7 +13797,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             Object.entries(byG).forEach(([g, cost]) => {
                 const inv = groupInv[g];
                 if (!inv || inv.repair == null) opts.notes.push({ t: `「${g}」沒有追蹤魔導機械修理材料，修理不會扣庫存` });
-                else if (inv.repair < cost) opts.notes.push({ t: `「${g}」魔導機械修理材料不夠：需要 ${cost} 個，只剩 ${inv.repair} 個（出發後會扣到 0）`, warn: true });
+                else if (inv.repair < cost) opts.notes.push({ t: `「${g}」魔導機械修理材料不足：需要 ${cost} 個，只剩 ${inv.repair} 個（出發後會扣到 0）`, warn: true });
                 else opts.notes.push({ t: `「${g}」魔導機械修理材料 ${inv.repair} → ${inv.repair - cost} 個` });
             });
         }
