@@ -1606,8 +1606,49 @@ window.UI_ACTIONS = {
         .stk-sum.ok b { color: var(--success-color); font-size: 13.5px; }
         @media (max-width: 640px) { .stk-sum { padding: 0 10px; } .stk-sum:nth-child(3) { border-left: 0; } }
         .stk-groups { display: flex; flex-direction: column; gap: 10px; }
-        .stk-table { border: 1px solid var(--edit-border); border-radius: 12px; overflow: hidden; width: max-content; max-width: 100%; }
-        .stk-tr { display: grid; grid-template-columns: 180px 130px 190px 140px 170px 56px; align-items: center; gap: 12px; padding: 5px 14px; border-top: 1px solid var(--edit-border); }
+        /* 左表格、右概況欄 */
+        .stk-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+        .stk-main { min-width: 0; }
+        .stk-side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; scrollbar-width: thin; }
+        .stk-side .ss-list { max-height: 200px; }
+        .ss-card { border: 1px solid var(--edit-border); border-radius: 12px; padding: 12px 14px; background: color-mix(in srgb, var(--text-color) 3%, transparent); }
+        .ss-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13.5px; color: var(--text-strong); }
+        .ss-card h3 small { font-weight: 400; font-size: 11.5px; color: var(--text-muted); }
+        .ss-count { padding: 0 7px; border-radius: 8px; font-size: 11.5px; background: color-mix(in srgb, var(--text-color) 12%, transparent); }
+        .ss-link { margin-left: auto; border: 0; background: transparent; color: var(--accent-color); font: inherit; font-size: 12px; font-weight: 400; cursor: pointer; padding: 0; }
+        .ss-link:hover { text-decoration: underline; }
+        .ss-kv { display: flex; align-items: baseline; justify-content: space-between; padding: 4px 0; font-size: 13px; color: var(--text-muted); }
+        .ss-kv b { font-size: 16px; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+        .ss-kv b small { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+        .ss-alert { margin-top: 8px; padding: 8px 10px; border-radius: 9px; background: var(--attn-bg); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+        .ss-al { flex-basis: 100%; font-size: 12px; color: var(--attn-color); font-weight: 700; }
+        .ss-chip { padding: 1px 8px; border-radius: 6px; font-size: 12px; background: color-mix(in srgb, var(--text-color) 9%, transparent); color: var(--text-strong); }
+        .ss-ok { margin-top: 8px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--success-color); }
+        .ss-ok svg.ic { width: 14px; height: 14px; }
+        .ss-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
+        .ss-ship { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 8px; border-radius: 8px; border: 0; background: transparent; color: var(--text-color); font: inherit; text-align: left; cursor: pointer; }
+        .ss-ship:hover { background: color-mix(in srgb, var(--text-color) 7%, transparent); }
+        .ss-ship b { font-size: 13px; color: var(--text-strong); }
+        .ss-ship small { font-size: 11.5px; color: var(--text-muted); }
+        .ss-ship.bad small { color: var(--warning-color, #e07b7b); }
+        .ss-note { margin: 8px 0 0; font-size: 11.5px; color: var(--text-muted); }
+        .ss-empty { margin: 0; font-size: 12.5px; color: var(--text-muted); }
+        .ss-lv { display: grid; grid-template-columns: 1fr 84px 16px; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 12.5px; color: var(--text-muted); }
+        .ss-lv input { min-width: 0; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--edit-border); background: var(--edit-bg); color: var(--text-color); font: inherit; font-size: 13px; text-align: right; outline: none; }
+        .ss-lv input:focus { border-color: var(--accent-color); }
+        .ss-lv em { font-style: normal; }
+        .ss-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+        .ss-log li { display: grid; grid-template-columns: 70px 1fr; gap: 6px; font-size: 12px; line-height: 1.45; color: var(--text-color); }
+        .ss-log b { color: var(--text-strong); }
+        .ss-t { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+        .timer-card.ss-flash { animation: ssFlash 1.6s ease-out; }
+        @keyframes ssFlash { 0%, 40% { box-shadow: 0 0 0 3px var(--accent-color); } 100% { box-shadow: 0 0 0 0 transparent; } }
+        @media (max-width: 1180px) {
+            .stk-layout { grid-template-columns: 1fr; }
+            .stk-side { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+        }
+        .stk-table { border: 1px solid var(--edit-border); border-radius: 12px; overflow: hidden; }
+        .stk-tr { display: grid; grid-template-columns: minmax(150px, 1.3fr) minmax(130px, 1fr) minmax(170px, 1.4fr) minmax(130px, 1fr) minmax(150px, 1.2fr) 56px; align-items: center; gap: 12px; padding: 5px 14px; border-top: 1px solid var(--edit-border); }
         .stk-tr:first-child { border-top: 0; }
         .stk-th { padding: 6px 14px; font-size: 12px; font-weight: 600; color: var(--text-muted); background: color-mix(in srgb, var(--text-color) 4%, transparent); }
         .stk-tr:not(.stk-th):hover { background: color-mix(in srgb, var(--text-color) 3%, transparent); }
@@ -5408,8 +5449,10 @@ window.icHtml = function (t) {
                 <h2>庫存管理</h2>
                 <p>船送出時自動扣青磷水，修好船按「修理」扣材料。「今天」只算今天回港、可以再派出的船。</p>
             </div>
-            <div id="stkSummary" class="stk-summary"></div>
-            <div id="stkGroups" class="stk-groups"></div>
+            <div class="stk-layout">
+                <div class="stk-main"><div id="stkGroups" class="stk-groups"></div></div>
+                <aside class="stk-side" id="stkSide" aria-label="庫存概況"></aside>
+            </div>
         </div>
 
         <div id="panelCraft" role="tabpanel" aria-labelledby="tabCraft" style="display:none;">
@@ -9210,18 +9253,80 @@ window.showConfirm = showConfirm;
         const head = `<div class="stk-tr stk-th" role="row"><span role="columnheader">群組</span><span role="columnheader">青磷水${lvl('tank')}</span><span role="columnheader">今天</span><span role="columnheader">魔導機械修理材料${lvl('repair')}</span><span role="columnheader">全修一次</span><span role="columnheader"></span></div>`;
         document.getElementById('stkGroups').innerHTML = (rowsHtml.length ? `<div class="stk-table" role="table" aria-label="各群組庫存">${head}${rowsHtml.join('')}</div>` : '<div class="stk-empty">還沒有群組</div>')
             + (rowsHtml.length ? '<p class="stk-tip">直接改數字或用 ▲▼ 調整；按「＋」補貨。顯示「—」的是還沒開始記錄，填數字就會開始追蹤；清空＝不追蹤。</p>' : '');
-        // 一排精簡摘要：青磷水｜今天需要｜不夠的群組｜魔導機械修理材料
-        document.getElementById('stkSummary').innerHTML = tracked || totRep ? [
-            `<span class="stk-sum"><small>青磷水</small><b>${totTank}</b><span>桶</span></span>`,
-            `<span class="stk-sum" title="今天已回港或會回港、可以派出的船，依下次航線估算"><small>今天需要</small><b>${totNeed}</b><span>桶（${totShips} 艘）</span></span>`,
-            `<span class="stk-sum${short.length ? ' warn' : ' ok'}"><small>${short.length ? '不夠' : '今天'}</small>${short.length ? `<b>${escapeHtml(short.join('、'))}</b>` : '<b>都夠用</b>'}</span>`,
-            `<span class="stk-sum"><small>魔導機械修理材料</small><b>${totRep}</b><span>個</span></span>`,
-            `<button type="button" class="stk-level-btn" data-stk-min="1" title="低於水位時在艦隊頁提醒">${IC('bell')} 水位${invLevel.tankMin != null || invLevel.repairMin != null ? `：青磷水 ${invLevel.tankMin ?? '—'}・材料 ${invLevel.repairMin ?? '—'}` : '設定'}</button>`
-        ].join('') : '';
+        renderStockSide({ totTank, totNeed, totShips, totRep, tracked, short });
         const rows = shipLog.filter(e => e.type === 'stock' || e.type === 'repair' || (e.type === 'depart' && e.text.includes('青磷水'))).slice(-15).reverse();
         const stkLogEl = document.getElementById('stkLog');
         if (stkLogEl) stkLogEl.innerHTML = rows.length ? rows.map(e => slogItemHtml(e, { stock: '庫存', repair: '修理', depart: '出發' }, true)).join('') : '<div class="slog-empty">還沒有紀錄</div>';
     }
+    // ── 右側概況欄：今天概況、待修理、水位設定、最近紀錄 ──
+    function renderStockSide(sum) {
+        const side = document.getElementById('stkSide'); if (!side) return;
+        if (side.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+        const { totTank, totNeed, totShips, totRep, tracked, short } = sum;
+        const shortR = allGroupNames().filter(g => g !== GROUP_ALL && groupInv[g] && groupInv[g].repair != null && groupRepairAll(g) && groupInv[g].repair < groupRepairAll(g));
+        const lowT = allGroupNames().filter(g => invLow(groupInv[g], 'tank')), lowR = allGroupNames().filter(g => invLow(groupInv[g], 'repair'));
+        const chips = list => list.map(g => `<span class="ss-chip">${escapeHtml(g)}</span>`).join('');
+        let h = `<section class="ss-card"><h3>今天概況</h3>
+            <div class="ss-kv"><span>青磷水合計</span><b>${tracked ? totTank : '—'}<small> 桶</small></b></div>
+            <div class="ss-kv"><span>今天需要</span><b>${totNeed}<small> 桶・${totShips} 艘</small></b></div>
+            <div class="ss-kv"><span>魔導機械修理材料</span><b>${totRep}<small> 個</small></b></div>`;
+        const alerts = [];
+        if (short.length) alerts.push(`<div class="ss-alert"><div class="ss-al">今天青磷水不夠</div>${chips(short)}</div>`);
+        if (lowT.length) alerts.push(`<div class="ss-alert"><div class="ss-al">青磷水低於水位</div>${chips(lowT)}</div>`);
+        if (lowR.length) alerts.push(`<div class="ss-alert"><div class="ss-al">魔導機械修理材料低於水位</div>${chips(lowR)}</div>`);
+        if (shortR.length) alerts.push(`<div class="ss-alert"><div class="ss-al">材料不夠全修一次</div>${chips(shortR)}</div>`);
+        h += alerts.length ? alerts.join('') : `<div class="ss-ok">${IC('check')} ${tracked ? '庫存都夠用' : '還沒有記錄庫存，先在左邊填數量'}</div>`;
+        h += '</section>';
+        // 待修理
+        const broken = savedTimers.filter(t => shipRepairNeed(t));
+        h += `<section class="ss-card"><h3>待修理<span class="ss-count">${broken.length}</span></h3>`;
+        h += broken.length ? '<ul class="ss-list">' + broken.map(t => {
+            const need = shipRepairNeed(t), sh = repairStockShort(t);
+            return `<li><button type="button" class="ss-ship${sh ? ' bad' : ''}" data-ss-ship="${escAttr(t.id)}" title="到艦隊頁查看這艘船"><b>${escapeHtml(t.name)}</b><small>${escapeHtml(groupOf(t))}・${need.parts.map(k => PART_NAME_ZH[k]).join('、')}・材料 ${need.cost}${sh ? `（剩 ${sh.have}）` : ''}</small></button></li>`;
+        }).join('') + '</ul><p class="ss-note">再出發時會自動修理並扣材料</p>' : '<p class="ss-empty">沒有損壞的船</p>';
+        h += '</section>';
+        // 水位設定
+        h += `<section class="ss-card"><h3>水位設定<small>所有群組共用</small></h3>
+            <label class="ss-lv"><span>青磷水</span><input type="text" inputmode="numeric" data-lv="tank" value="${invLevel.tankMin ?? ''}" placeholder="不提醒"><em>桶</em></label>
+            <label class="ss-lv"><span>魔導機械修理材料</span><input type="text" inputmode="numeric" data-lv="repair" value="${invLevel.repairMin ?? ''}" placeholder="不提醒"><em>個</em></label>
+            <p class="ss-note">低於水位時，數量框變色並在艦隊頁提醒</p></section>`;
+        // 最近紀錄
+        const rows = shipLog.filter(e => e.type === 'stock' || e.type === 'repair' || (e.type === 'depart' && /青磷水/.test(e.text))).slice(-5).reverse();
+        h += `<section class="ss-card"><h3>最近紀錄<button type="button" class="ss-link" data-ss-log>完整日誌</button></h3>`;
+        h += rows.length ? '<ul class="ss-log">' + rows.map(e => { const d = new Date(e.at); return `<li><span class="ss-t">${d.getMonth() + 1}/${d.getDate()} ${_pad2(d.getHours())}:${_pad2(d.getMinutes())}</span><span><b>${escapeHtml(e.ship)}</b> ${escapeHtml(e.text)}</span></li>`; }).join('') + '</ul>' : '<p class="ss-empty">還沒有紀錄</p>';
+        h += '</section>';
+        side.innerHTML = h;
+    }
+    function stkFocusShip(id) {
+        const t = savedTimers.find(x => x.id === id); if (!t) return;
+        innerWidth <= 640 ? switchMobileTab('fleet') : switchRpTab('fleet');
+        if (activeGroup !== GROUP_ALL && activeGroup !== groupOf(t)) setActiveGroup(groupOf(t));
+        setTimeout(() => {
+            const c = document.getElementById(`card-${id}`); if (!c) return;
+            c.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            c.classList.remove('ss-flash'); void c.offsetWidth; c.classList.add('ss-flash');
+            setTimeout(() => c.classList.remove('ss-flash'), 1800);
+        }, 120);
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        const side = document.getElementById('stkSide'); if (!side) return;
+        side.addEventListener('click', e => {
+            const b = e.target.closest('[data-ss-ship]'); if (b) return stkFocusShip(b.dataset.ssShip);
+            if (e.target.closest('[data-ss-log]')) openStockLog();
+        });
+        side.addEventListener('change', e => {
+            const inp = e.target.closest('[data-lv]'); if (!inp) return;
+            const v = inp.value.trim(), n = Number(v);
+            if (v !== '' && (!Number.isFinite(n) || n < 0 || n % 1)) { fieldError(inp, '請輸入 0 以上的整數'); return; }
+            const k = inp.dataset.lv + 'Min';
+            if (v === '') delete invLevel[k]; else invLevel[k] = n;
+            try { if (Object.keys(invLevel).length) localStorage.setItem(INV_LEVEL_KEY, JSON.stringify(invLevel)); else localStorage.removeItem(INV_LEVEL_KEY); } catch (e2) {}
+            window.SubSync?.changed();
+            inp.blur(); renderGroupInvBar(true); renderStockPanel(true);
+            showToast('已更新水位設定');
+        });
+        side.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('[data-lv]')) { e.preventDefault(); e.target.dispatchEvent(new Event('change', { bubbles: true })); } });
+    });
     function stkSet(g, k, val) {
         const cur = groupInv[g] || {};
         groupInvApply(g, { tank: cur.tank ?? null, repair: cur.repair ?? null, [k]: val });
