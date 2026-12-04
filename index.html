@@ -2253,7 +2253,7 @@ window.UI_ACTIONS = {
         .dur-broken { color: var(--warning-color, #e07b7b); font-weight: 700; }
         body.light-mode .dur-low { color: var(--attn-color); }
         /* 性能欄位：wrap 排列，樣式與 edit-input 統一，移除 spinner */
-        .sub-stat-grid { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:4px; }
+        .sub-stat-grid { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
         .sub-stat-updated { font-size:11px; color:var(--text-muted); margin-top:8px; text-align:right; }
         .sub-stat-item { display:flex; flex-direction:column; gap:4px; flex:0 0 auto; }
         .sub-stat-item label { font-size:11px; color: var(--accent-color); margin-left:2px; }
@@ -5692,7 +5692,7 @@ window.icHtml = function (t) {
             <div class="sub-part-item"><label for="cfg-part-bridge">艦橋</label><select id="cfg-part-bridge"></select><span class="cfg-dur"><input type="number" id="cfg-dur-bridge" min="0" max="100" step="0.01" inputmode="decimal" placeholder="耐久" aria-label="艦橋耐久"><span>%</span></span></div>
         </div>
 
-        <div class="sub-modal-section-title">性能（依等級＋配件自動計算）</div>
+        <div class="sub-modal-section-title">性能<span class="cfg-rt-note" title="等級低於 51 時，等級基礎值視為 0，只計算配件加成">依等級＋配件自動計算・51 級以下只算配件</span></div>
         <div class="sub-stat-grid">
             <div class="sub-stat-item"><label>探索性能</label><div class="sub-stat-value" id="cfg-stat-explore">0</div></div>
             <div class="sub-stat-item"><label>收集性能</label><div class="sub-stat-value" id="cfg-stat-gather">0</div></div>
@@ -5700,7 +5700,6 @@ window.icHtml = function (t) {
             <div class="sub-stat-item"><label>航行距離</label><div class="sub-stat-value" id="cfg-stat-range">0</div></div>
             <div class="sub-stat-item"><label>恩惠</label><div class="sub-stat-value" id="cfg-stat-favor">0</div></div>
         </div>
-        <div class="sub-stat-updated" id="statUpdatedAt">等級低於 51 時，等級基礎值視為 0，僅計算配件加成</div>
 
         <div class="sub-modal-section-title">目前航線<span class="cfg-rt-note">選填・「再出發」會照這條航線</span></div>
         <div class="cfg-rt">
