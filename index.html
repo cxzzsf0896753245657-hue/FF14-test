@@ -2266,6 +2266,24 @@ window.UI_ACTIONS = {
         /* ── 配色風格選擇 ── */
         .palette-wrap { padding: 12px 4px 16px; }
         .pal-hint { font-size: 12.5px; color: #999; line-height: 1.6; margin: 0 0 12px; }
+        .mc-wrap .mc-intro { margin-bottom: 6px; }
+        .mc-wrap .mc-intro b { color: var(--text-strong); font-weight: 600; }
+        .mc-steps { margin: 0 0 12px; padding-left: 20px; font-size: 12.5px; line-height: 1.7; color: var(--text-muted); }
+        .mc-fields { display: grid; gap: 10px; margin-bottom: 10px; }
+        .mc-field { display: grid; grid-template-columns: 84px auto 1fr; align-items: center; column-gap: 10px; row-gap: 3px; }
+        .mc-lbl { font-size: 13px; font-weight: 600; color: var(--text-strong); }
+        .mc-field select, .mc-field .mc-num { width: 88px; }
+        .mc-num { display: inline-flex; align-items: center; gap: 6px; }
+        .mc-num input { width: 56px; text-align: center; }
+        .mc-unit { font-size: 12.5px; color: var(--text-muted); }
+        .mc-help { grid-column: 2 / -1; font-size: 12px; line-height: 1.55; color: var(--text-faint); }
+        .mc-go { width: 100%; margin-bottom: 8px; }
+        .mc-status { font-size: 12.5px; min-height: 0; margin-bottom: 6px; }
+        .mc-status:empty { display: none; }
+        .mc-status.ok { color: var(--accent-color); }
+        .mc-status.warn { color: var(--attn-color); }
+        .mc-note { font-size: 12px; line-height: 1.6; color: var(--text-faint); margin: 8px 0 0; }
+        .mc-note code { font-size: 11.5px; padding: 1px 5px; border-radius: 4px; background: rgba(var(--accent-rgb),.12); color: var(--text-color); }
         body.light-mode .pal-hint { color: var(--text-faint); }
         .pal-group-title { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--accent-color); margin: 14px 0 8px; }
         .pal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
@@ -4627,20 +4645,36 @@ window.icHtml = function (t) {
             </div>
             <button type="button" class="collapsible-btn" data-on-click="a20" aria-expanded="false" aria-controls="content3"><span>+</span> 鬧鐘巨集</button>
             <div id="content3" class="content">
-                <div class="u3">
-                    <textarea class="u4" id="macroOutput" style="width: 100%; height: 120px; border: 2px dashed #444; background: var(--edit-bg); color: var(--text-color);" readonly></textarea>
-                    <div class="u5" style="display: flex;">
-                        <select id="macroSoundSelect" class="edit-input u6">
-                            <option value="00">音效 00</option>
-                            <option value="01" selected>音效 01</option>
-                            <option value="02">音效 02</option>
-                            <option value="03">音效 03</option>
-                            <option value="04">音效 04</option>
-                            <option value="05">音效 05</option>
-                        </select>
-                        <input type="text" id="macroLeadTime" class="edit-input u7" value="0" style="width: 40px;">
-                        <button type="button" class="btn-top" data-on-click="a21">產生</button>
+                <div class="u3 mc-wrap">
+                    <p class="pal-hint mc-intro">把<b>今天回港</b>的船做成遊戲內的鬧鐘巨集，每艘一行，時間是本地時間。</p>
+                    <ol class="mc-steps">
+                        <li>選好下面兩個設定，按「產生並複製」</li>
+                        <li>遊戲裡開「使用者巨集」，貼到空白巨集</li>
+                        <li>執行一次這個巨集，鬧鐘就設好了</li>
+                    </ol>
+                    <div class="mc-fields">
+                        <label class="mc-field">
+                            <span class="mc-lbl">提示音</span>
+                            <select id="macroSoundSelect" class="edit-input u6">
+                                <option value="00">00</option>
+                                <option value="01" selected>01</option>
+                                <option value="02">02</option>
+                                <option value="03">03</option>
+                                <option value="04">04</option>
+                                <option value="05">05</option>
+                            </select>
+                            <span class="mc-help">鬧鐘響時的遊戲音效（巨集裡的 se01～se05）。網頁上無法試聽，請在遊戲內試。</span>
+                        </label>
+                        <label class="mc-field">
+                            <span class="mc-lbl">提前幾分鐘</span>
+                            <span class="mc-num"><input type="number" id="macroLeadTime" class="edit-input u7" value="0" min="0" max="60" inputmode="numeric"><span class="mc-unit">分</span></span>
+                            <span class="mc-help">0＝回港那一刻提醒；5＝提早 5 分鐘提醒。可填 0～60。</span>
+                        </label>
                     </div>
+                    <button type="button" class="btn-top mc-go" data-on-click="a21">產生並複製</button>
+                    <div class="mc-status" id="macroStatus" role="status"></div>
+                    <textarea class="u4" id="macroOutput" style="width: 100%; height: 120px; border: 2px dashed #444; background: var(--edit-bg); color: var(--text-color);" readonly placeholder="按「產生並複製」後，巨集內容會出現在這裡"></textarea>
+                    <p class="mc-note">第一行 <code>/alarm clear</code> 會先清掉遊戲裡原本的鬧鐘，避免舊的重複響。明天回港的船不會放進來，隔天再產生一次即可。</p>
                 </div>
             </div>
             <div class="lp-group-label">設定</div>
@@ -7645,24 +7679,31 @@ window.showConfirm = showConfirm;
         const now = new Date();
         const todayStr = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
         const sound = document.getElementById('macroSoundSelect').value;
-        const lead = document.getElementById('macroLeadTime').value || "0";
-        let output = "/alarm clear\n";
+        let leadN = parseInt(document.getElementById('macroLeadTime').value, 10);
+        if (!Number.isFinite(leadN) || leadN < 0) leadN = 0; if (leadN > 60) leadN = 60;
+        document.getElementById('macroLeadTime').value = leadN;
+        const lead = String(leadN);
+        let output = "/alarm clear\n"; let mcCount = 0;
         savedTimers.forEach(t => {
             const endDate = new Date(t.endTime);
             const endDateStr = `${endDate.getFullYear()}-${endDate.getMonth() + 1}-${endDate.getDate()}`;
             if (todayStr === endDateStr) {
                 const h = String(endDate.getHours()).padStart(2, '0');
                 const m = String(endDate.getMinutes()).padStart(2, '0');
-                output += `/alarm "${t.name}" 本 ${h}${m} ${lead} se${sound} mute\n`;
+                output += `/alarm "${t.name}" 本 ${h}${m} ${lead} se${sound} mute\n`; mcCount++;
             }
         });
         document.getElementById('macroOutput').value = output;
+        const mcSt = document.getElementById('macroStatus');
+        if (mcSt) { mcSt.className = 'mc-status ' + (mcCount ? 'ok' : 'warn'); mcSt.textContent = mcCount ? `已產生 ${mcCount} 艘今天回港的鬧鐘${leadN ? `（提前 ${leadN} 分）` : ''}` : '今天沒有要回港的船，巨集只有清除鬧鐘這一行'; }
+        const mcCopied = ok => { if (mcSt && mcCount) mcSt.textContent += ok ? '，已複製到剪貼簿' : '，自動複製失敗，請手動全選下方內容複製'; };
         navigator.clipboard.writeText(output).then(() => {
+            mcCopied(true);
             const btn = event.target;
             const originalText = btn.innerText;
             btn.innerText = "已複製";
             setTimeout(() => btn.innerText = originalText, 1500);
-        });
+        }).catch(() => mcCopied(false));
     }
 
     function formatDateTime(timestamp) { const date = new Date(timestamp); return `${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`; }
