@@ -2259,6 +2259,30 @@ window.UI_ACTIONS = {
         .sub-stat-item label { font-size:11px; color: var(--accent-color); margin-left:2px; }
         .sub-stat-value { width:110px; box-sizing:border-box; background: rgba(var(--accent-rgb),0.08); color: var(--accent-color); border:1px dashed var(--edit-border); padding:6px 10px; border-radius:6px; font-size:15px; font-weight:800; text-align:center; user-select:none; }
         .sub-modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+        /* 船艇設定：欄位對齊（同一排等高、各區塊撐滿同一寬度） */
+        #subConfigModal .u62 { display: grid !important; grid-template-columns: minmax(0, 1.3fr) 104px minmax(0, 1.2fr) minmax(0, 1.5fr); gap: 10px; align-items: end; }
+        #subConfigModal .u62 .edit-group { min-width: 0 !important; flex: none !important; }
+        #subConfigModal .u62 .edit-input, #subConfigModal .u62 .dt-trigger, #subConfigModal .cfg-lv-spin { height: 36px; box-sizing: border-box; }
+        #subConfigModal #cfg-name { width: 100% !important; }
+        #subConfigModal .cfg-lv-spin { width: 100%; }
+        #subConfigModal .cfg-lv-spin input[type="text"] { flex: 1; width: auto; min-width: 0; }
+        #subConfigModal .cfg-exp-wrap { min-width: 0; }
+        #subConfigModal #cfg-exp { flex: 1; width: auto !important; min-width: 0; }
+        #subConfigModal .cfg-exp-need { white-space: nowrap; flex-shrink: 0; }
+        #subConfigModal .u62 .dt-trigger { padding-top: 0; padding-bottom: 0; }
+        #subConfigModal .sub-part-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+        #subConfigModal .sub-part-item { min-width: 0; }
+        #subConfigModal .sub-part-item select { width: 100%; height: 36px; box-sizing: border-box; }
+        #subConfigModal .cfg-dur input { height: 32px; }
+        #subConfigModal .cfg-dur > span { width: 14px; flex-shrink: 0; }
+        #subConfigModal .sub-stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+        #subConfigModal .sub-stat-value { width: 100%; }
+        @media (max-width: 640px) {
+            #subConfigModal .u62 { grid-template-columns: minmax(0, 1fr) 104px; }
+            #subConfigModal .u62 .edit-group:nth-child(n+3) { grid-column: 1 / -1; }
+            #subConfigModal .sub-part-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+            #subConfigModal .sub-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
         /* 卡片次要操作按鈕：與 delete-btn 同風格，僅顏色區分 */
 
         /* 手機版工具面板：只在窄畫面（≤640px）切到「工具」分頁時顯示，寬畫面一律隱藏 */
