@@ -9190,7 +9190,6 @@ window.showConfirm = showConfirm;
             const lack = inv.tank != null && inv.tank < td.need;
             if (inv.tank != null) { tracked++; totTank += inv.tank; totNeed += td.need; totShips += td.n; if (lack) short.push(g); }
             if (inv.repair != null) totRep += inv.repair;
-            if (inv.tank == null && inv.repair == null) { untracked.push(g); return; }
             const lowTag = () => '';
             const minTxt = () => '';
             const today = inv.tank == null ? '<span class="stk-dim">—</span>'
@@ -9209,9 +9208,8 @@ window.showConfirm = showConfirm;
         });
         const lvl = k => invLevel[k + 'Min'] != null ? `<small class="stk-lv">水位 ${invLevel[k + 'Min']}</small>` : '';
         const head = `<div class="stk-tr stk-th" role="row"><span role="columnheader">群組</span><span role="columnheader">青磷水${lvl('tank')}</span><span role="columnheader">今天</span><span role="columnheader">魔導機械修理材料${lvl('repair')}</span><span role="columnheader">全修一次</span><span role="columnheader"></span></div>`;
-        document.getElementById('stkGroups').innerHTML = (rowsHtml.length ? `<div class="stk-table" role="table" aria-label="各群組庫存">${head}${rowsHtml.join('')}</div>` : '<div class="stk-empty">還沒有追蹤任何群組。點下面的群組開始追蹤。</div>')
-            + (untracked.length ? `<div class="stk-untracked"><span>未追蹤</span>${untracked.map(g => `<button type="button" class="stk-track" data-stk-track="${escAttr(g)}" title="開始追蹤這個群組的庫存">＋ ${escapeHtml(g)}</button>`).join('')}</div>` : '')
-            + (rowsHtml.length ? '<p class="stk-tip">直接改數字或用 ▲▼ 調整；按「＋」補貨。欄位清空＝不追蹤該項。</p>' : '');
+        document.getElementById('stkGroups').innerHTML = (rowsHtml.length ? `<div class="stk-table" role="table" aria-label="各群組庫存">${head}${rowsHtml.join('')}</div>` : '<div class="stk-empty">還沒有群組</div>')
+            + (rowsHtml.length ? '<p class="stk-tip">直接改數字或用 ▲▼ 調整；按「＋」補貨。顯示「—」的是還沒開始記錄，填數字就會開始追蹤；清空＝不追蹤。</p>' : '');
         // 一排精簡摘要：青磷水｜今天需要｜不夠的群組｜魔導機械修理材料
         document.getElementById('stkSummary').innerHTML = tracked || totRep ? [
             `<span class="stk-sum"><small>青磷水</small><b>${totTank}</b><span>桶</span></span>`,
