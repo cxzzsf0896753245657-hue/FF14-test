@@ -1049,6 +1049,10 @@ window.UI_ACTIONS = {
 
         /* 船艇小卡：依可用寬度自動排列（約 1280px 寬 3 張、1920px 寬 4 張） */
         .timer-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 15px; align-items: start; }
+        /* 卡片模式：同一排的卡片一樣高，底部按鈕列對齊在最下面 */
+        #timerList:not(.list-mode) { align-items: stretch; }
+        #timerList:not(.list-mode) > .timer-card { display: flex; flex-direction: column; }
+        #timerList:not(.list-mode) > .timer-card > .delete-btn-wrapper { margin-top: auto; padding-top: 10px; }
         .timer-card { background-color: var(--card-color); border: 1px solid var(--edit-border); border-radius: 6px; padding: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); position: relative; }
         .timer-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: bold; }
         .timer-name { color: var(--hl-name); font-size: 16px; }
