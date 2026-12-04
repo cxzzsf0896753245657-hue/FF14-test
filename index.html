@@ -1299,7 +1299,7 @@ window.UI_ACTIONS = {
         /* 船名太長時，配件代碼換到下一行，不要被截斷 */
         #timerList.list-mode .timer-card .timer-name { white-space: normal; overflow: visible; line-height: 1.35; }
         #timerList.list-mode .timer-name > span:first-child { white-space: nowrap; }
-        #timerListHead > [data-col=act] { grid-area: act; justify-self: end; }
+        #timerListHead > [data-col=act] { grid-area: act; justify-self: start !important; }
         /* 拖曳欄位名稱調整順序：⠿ 常駐，滑過變成可拖曳的膠囊 */
         #timerListHead > [data-col] { position: relative; cursor: grab; user-select: none; outline: none; white-space: nowrap;
             padding: 4px 0 4px var(--col-ind); margin: -4px 0; border: 0; background: none;
