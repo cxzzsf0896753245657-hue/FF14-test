@@ -12,7 +12,6 @@ data/                    網站數據（由數據總表轉出）
   maps/1.jpg ~ 7.jpg      海圖設定分頁的海圖底圖（來源：XIVAPI）
   maps/guide-1~7.jpg      左側「海圖」工具的參考圖
   maps/npc/*.jpg          配件製作「NPC／兌換」視窗用的地圖（來源：XIVAPI）
-  jkopay-qr.png          贊助用的街口支付 QR Code
 tools/
   excel-to-data.html     數據總表（xlsx）→ data 檔案的轉換工具，用瀏覽器打開即可
   convert.js             轉換工具的程式
