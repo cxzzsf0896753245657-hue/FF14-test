@@ -1608,7 +1608,8 @@ window.UI_ACTIONS = {
         @media (max-width: 640px) { .stk-sum { padding: 0 10px; } .stk-sum:nth-child(3) { border-left: 0; } }
         .stk-groups { display: flex; flex-direction: column; gap: 10px; }
         /* 左表格、右概況欄 */
-        .stk-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+        .stk-layout { display: grid; grid-template-columns: minmax(0, 1fr) 16px var(--stk-side, 300px); gap: 0; align-items: start; }
+        .stk-layout > .sm-split { align-self: stretch; min-height: 200px; }
         .stk-main { min-width: 0; }
         .stk-side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; scrollbar-width: thin; }
         .stk-side .ss-list { max-height: 200px; }
@@ -1645,7 +1646,8 @@ window.UI_ACTIONS = {
         .timer-card.ss-flash { animation: ssFlash 1.6s ease-out; }
         @keyframes ssFlash { 0%, 40% { box-shadow: 0 0 0 3px var(--accent-color); } 100% { box-shadow: 0 0 0 0 transparent; } }
         @media (max-width: 1180px) {
-            .stk-layout { grid-template-columns: 1fr; }
+            .stk-layout { grid-template-columns: 1fr; gap: 16px; }
+            .stk-layout > .sm-split { display: none; }
             .stk-side { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
         }
         .stk-table { border: 1px solid var(--edit-border); border-radius: 12px; overflow: hidden; }
@@ -5496,6 +5498,7 @@ window.icHtml = function (t) {
             </div>
             <div class="stk-layout">
                 <div class="stk-main"><div id="stkGroups" class="stk-groups"></div></div>
+                <div class="sm-split" id="stkSplit" role="separator" aria-orientation="vertical" aria-label="調整表格和概況欄寬度" tabindex="0" title="拖曳調整左右寬度（雙擊恢復預設）"></div>
                 <aside class="stk-side" id="stkSide" aria-label="庫存概況"></aside>
             </div>
         </div>
@@ -10045,6 +10048,31 @@ window.showConfirm = showConfirm;
             else if (e.key === 'Home' || e.key === 'Enter') { e.preventDefault(); cur = set(DEF, true); }
         });
         sp.addEventListener('dblclick', () => { cur = set(DEF, true); });
+    })();
+    // 庫存管理：表格／概況欄寬度（跟海圖設定一樣，只存在這台裝置）
+    (function initStkSplit() {
+        const grid = document.querySelector('#panelStock .stk-layout'), sp = document.getElementById('stkSplit');
+        if (!grid || !sp) return;
+        const KEY = 'sub_stk_split', DEF = 300, MIN = 240, TABLE_MIN = 880;
+        const maxW = () => { const w = grid.getBoundingClientRect().width; return Math.max(MIN, Math.min(560, (w || 1400) - 16 - TABLE_MIN)); };
+        const set = (v, save) => { v = Math.round(Math.min(maxW(), Math.max(MIN, v))); grid.style.setProperty('--stk-side', v + 'px'); sp.setAttribute('aria-valuenow', String(v)); if (save) { try { localStorage.setItem(KEY, String(v)); } catch (e) {} } return v; };
+        let want = DEF; try { const v = parseFloat(localStorage.getItem(KEY)); if (v) want = v; } catch (e) {}
+        let cur = set(want);
+        sp.setAttribute('aria-valuemin', String(MIN)); sp.setAttribute('aria-valuemax', '560');
+        sp.addEventListener('pointerdown', e => {
+            e.preventDefault(); sp.setPointerCapture(e.pointerId); sp.classList.add('drag'); document.body.classList.add('sm-resizing');
+            const r = grid.getBoundingClientRect();
+            const move = ev => { cur = want = set(r.right - ev.clientX - 8); };
+            const up = () => { sp.removeEventListener('pointermove', move); sp.classList.remove('drag'); document.body.classList.remove('sm-resizing'); set(cur, true); };
+            sp.addEventListener('pointermove', move); sp.addEventListener('pointerup', up, { once: true }); sp.addEventListener('pointercancel', up, { once: true });
+        });
+        sp.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); cur = want = set(cur + (e.key === 'ArrowLeft' ? 20 : -20), true); }
+            else if (e.key === 'Home' || e.key === 'Enter') { e.preventDefault(); cur = want = set(DEF, true); }
+        });
+        sp.addEventListener('dblclick', () => { cur = want = set(DEF, true); });
+        // 視窗變窄時先縮概況欄；變寬時回到使用者設定的寬度
+        if (window.ResizeObserver) new ResizeObserver(() => { cur = set(want); }).observe(grid);
     })();
     // 物品類型：遊戲內的道具分類（數據表「物品」的遊戲分類）
     const SM_TYPE_ORDER = ["管弦樂琴樂譜", "寵物", "家具", "桌上擺設", "壁掛", "地毯", "天花板照明", "桌子", "庭具", "部件", "雜貨", "頭部防具", "石材", "金屬", "木材", "布料", "皮革", "骨材", "鍊金術材料", "食材", "藥品", "觸媒", "魔晶石", "水晶", "其他"];
