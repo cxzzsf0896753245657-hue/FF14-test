@@ -316,6 +316,7 @@ window.UI_ACTIONS = {
     a214: function (event) { cardMoreOpen(this, this.dataset.tid) },
     a215: function (event) { toggleCollapse('content_log', this) },
     a216: function (event) { copyMacroBlock(this) },
+    a217: function (event) { _unPage = 0; document.getElementById('updateNoticeTitle').innerHTML = icHtml(UPDATE_NOTICE.title); document.getElementById('updateNoticeDate').textContent = UPDATE_NOTICE.date; renderUpdateNotice(); document.getElementById('updateNoticeOverlay').classList.add('visible') },
     a206: function (event) { if (_nameNoteSave) { clearTimeout(_nameNoteSave); _nameNoteSave = null; saveActiveTimers(); } closeNameEdit() },
     a67: function (event) { gpApplyPreset(this.value); gpShowPresetHint(this.value); gpMyCloseForm(); gpMyRefreshBtns() },
     a68: function (event) { gpShowPresetHint(this.value) },
@@ -2972,6 +2973,21 @@ window.UI_ACTIONS = {
         .un-dots i.on { background: var(--accent-color); width: 18px; border-radius: 4px; }
         .un-prev { background: transparent; border: 1px solid var(--edit-border); color: var(--text-color); padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
         .un-prev[hidden] { display: none; }
+        .un-skip { margin-left: auto; }
+        .dl-replay { margin-left: 10px; font: inherit; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--accent-color); background: transparent; color: var(--accent-color); cursor: pointer; vertical-align: middle; }
+        .dl-replay:hover { background: rgba(var(--accent-rgb),.12); }
+        .un-skip + .update-notice-btn { margin-left: 0; }
+        .ft-overlay { position: fixed; inset: 0; z-index: 10050; }
+        .ft-hole { position: fixed; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(0,0,0,.6); outline: 2px solid var(--accent-color); outline-offset: 2px; transition: top .25s, left .25s, width .25s, height .25s; pointer-events: none; }
+        .ft-pop { position: fixed; background: var(--card-bg, var(--edit-bg)); color: var(--text-color); border: 1px solid var(--edit-border); border-radius: 12px; padding: 14px 16px 12px; box-shadow: 0 12px 32px rgba(0,0,0,.35); transition: top .25s, left .25s; }
+        .ft-step { font-size: 11.5px; color: var(--text-faint); margin-bottom: 4px; }
+        .ft-title { font-size: 16px; font-weight: 700; color: var(--text-strong); margin-bottom: 6px; }
+        .ft-text { font-size: 13.5px; line-height: 1.65; color: var(--text-muted); margin: 0 0 12px; }
+        .ft-foot { display: flex; align-items: center; gap: 8px; }
+        .ft-sp { flex: 1; }
+        .ft-skip { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 13px; color: var(--text-faint); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+        .ft-foot .un-prev, .ft-foot .update-notice-btn { padding: 7px 14px; font-size: 13.5px; }
+        .ft-foot .un-prev[hidden] { display: none; }
         .update-notice-btn {
             background: var(--accent-color); color: #fff; border: none;
             padding: 8px 22px; border-radius: 8px; font-size: 14px; font-weight: 700;
@@ -4468,6 +4484,7 @@ window.icHtml = function (t) {
         <div class="update-notice-foot">
             <div class="un-dots" id="updateNoticeDots" aria-hidden="true"></div>
             <button type="button" class="un-prev" id="updateNoticePrev">上一頁</button>
+            <button type="button" class="un-prev un-skip" id="updateNoticeSkip" hidden>我知道了</button>
             <button type="button" class="update-notice-btn" id="updateNoticeNext">下一頁</button>
         </div>
     </div>
@@ -4578,7 +4595,7 @@ window.icHtml = function (t) {
             <button type="button" class="drawer-close" id="drawerClose" aria-label="關閉面板" title="關閉（Esc）"><svg class="ic ic-x" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <div class="header-wrapper">
-            <h1><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器2.4.8 <span>阿緋@鳳凰</span></h1>
+            <h1><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器2.5.0 <span>阿緋@鳳凰</span></h1>
             <!-- 手機工具頁：推播、音效收成一項 -->
             <div class="lp-notif-bar">
                 <button type="button" class="lp-notif-toggle" id="lpNotifToggle" aria-expanded="false" aria-controls="lpControls"><svg class="ic ic-bell" aria-hidden="true"><use href="#i-bell"/></svg><b>通知</b><span id="lpNotifSum"></span><svg class="ic lp-notif-chev" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -4802,6 +4819,21 @@ window.icHtml = function (t) {
             <button type="button" class="collapsible-btn" data-on-click="a36" aria-expanded="false" aria-controls="content4"><span>+</span> 開發日記</button>
             <div id="content4" class="content">
                 <div class="u38" style="color: var(--text-color);">
+                   <div class="u39" style="color: var(--accent-color);"><svg class="ic ic-calendar-days" aria-hidden="true"><use href="#i-calendar-days"/></svg> 2026/12/05　v2.5.0<button type="button" class="dl-replay" data-on-click="a217">重看更新內容與導覽</button></div>
+                    <ul class="u40">
+                        <li>新增「船艇日誌」：自動記錄出發、升級、換配件、新增與刪除，以及補貨、修理、扣青磷水；可依船、類型篩選，最多 500 筆</li>
+                        <li>新增「庫存管理」：每個群組記青磷水和魔導機械修理材料，出發時自動扣青磷水；「今天需要」只算今天回港、可以再派出的船</li>
+                        <li>庫存管理：左邊群組表格、右邊概況欄（今天概況、待修理、庫存設定、最近紀錄），中間可拖曳調整寬度；庫存設定所有群組共用</li>
+                        <li>船艇設定新增配件耐久：每次出發依航線自動扣（依遊戲公式計算），剩一趟或低於 30% 黃色提醒，損壞紅色</li>
+                        <li>損壞的船再出發時自動扣除修理材料；艦隊頁上方提醒待修理、今天青磷水不足、修理材料不足、建議補貨</li>
+                        <li>已回港的船可另外設定排序：船艇名稱、最早回港、等級、出航時間</li>
+                        <li>左側工具列、上方標籤、手機下方選單可以拖曳調整順序；左側可加自訂分隔線</li>
+                        <li>路線規劃、配件規劃可切換上下分區或左右分區</li>
+                        <li>介面重新整理：手機下方選單加上「更多」、群組標籤可收合、船卡次要資訊收合、船卡高度一致、下拉選單與數字框重新設計、顏色改柔和</li>
+                        <li>鬧鐘巨集：加上使用說明，每 15 行自動分段，每段可分開複製</li>
+                        <li>新增一次性更新視窗與新功能導覽；頁尾加上聯絡信箱</li>
+                        <li>修正：手機版群組標籤收起後，展開按鈕消失</li>
+                    </ul>
                    <div class="u39" style="color: var(--accent-color);"><svg class="ic ic-calendar-days" aria-hidden="true"><use href="#i-calendar-days"/></svg> 2026/12/01　v2.4.8</div>
                     <ul class="u40">
                         <li>海圖設定：選了指定船後顯示等級、配件與性能，可以直接修改等級、配件</li>
@@ -5074,7 +5106,7 @@ window.icHtml = function (t) {
 
     <!-- ══ RIGHT PANEL ══ -->
     <div class="right-panel">
-        <div class="desk-brand" aria-hidden="true"><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器 <span>2.4.8・阿緋@鳳凰</span></div>
+        <div class="desk-brand" aria-hidden="true"><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器 <span>2.5.0・阿緋@鳳凰</span></div>
         <!-- 分頁切換列 -->
         <div class="rp-panel-tabs" id="rpPanelTabs" role="tablist" aria-label="主要功能">
             <button type="button" class="rp-panel-tab active" id="tabFleet" role="tab" aria-controls="panelFleet" aria-selected="true" data-on-click="a37"><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> 潛水艇艦隊 <span class="u43" id="fleetCount" style="background: rgba(var(--accent-rgb),0.2); color: var(--accent-color); border: 1px solid #555; border-radius: 6px; display: inline-block; min-width: 36px;">0 艘</span></button>
@@ -6409,25 +6441,41 @@ window.showConfirm = showConfirm;
     // ── 更新內容通知（每位使用者、每個瀏覽器只顯示一次）──
     // 之後要再通知：改 id 與 items，所有人就會再看到一次
     const UPDATE_NOTICE = {
-        id: '2.4.8',
-        title: '🆕 2.4.8 更新',
-        date: '2026/12/01',
+        id: '2.5.0',
+        title: '🆕 2.5.0 更新',
+        date: '2026/12/05',
+        tour: true,
         pages: [
-            { tab: '海圖設定', icon: 'map', title: '海圖設定：直接調整指定船',
-              lead: '海圖設定 → 可撈到的物品 → 選好「指定船」，下方就會出現這艘船的資料',
-              items: ['顯示等級與五項性能（探索、收集、航速、航距、恩惠）',
-                      '可以直接改等級、四個部位的配件，或從「常用配件」一鍵套用（含我的配置）',
-                      '滑過配件或常用配件選項時，性能會即時顯示增減',
-                      '改完立刻存到船上，下方哪些物品撈得到也會跟著重新判斷'] },
-            { tab: '其他', icon: 'sparkles', title: '其他修正',
-              lead: '完整內容請看左側「開發」。',
-              items: ['修正物品名稱：翠銀沙、鈀金沙、小水滴輕飄飄玩偶',
-                      '整理不再使用的程式與舊的價格暫存資料'] }
+            { tab: '庫存管理', icon: 'package', title: '新功能：庫存管理',
+              lead: '上方標籤（手機：下方「庫存」）→ 每個群組記青磷水和魔導機械修理材料',
+              items: ['船出發時自動扣青磷水；「今天需要」只算今天回港、可以再派出的船',
+                      '庫存設定所有群組共用，低於設定時在艦隊頁提醒「建議補貨」',
+                      '右邊概況欄：今天概況、待修理、庫存設定、最近紀錄；中間可拖曳調整寬度'] },
+            { tab: '配件耐久', icon: 'wrench', title: '新功能：配件耐久與自動修理',
+              lead: '船艇設定 → 可以填四個部位目前的耐久',
+              items: ['每次出發依航線自動扣耐久（依遊戲公式計算）',
+                      '剩一趟或低於 30% 用黃色提醒，真的損壞才用紅色',
+                      '損壞的船再出發時，自動扣除群組的修理材料',
+                      '材料不足時，艦隊頁上方會提醒'] },
+            { tab: '船艇日誌', icon: 'list', title: '新功能：船艇日誌',
+              lead: '左側「日誌」（手機：工具 → 船艇日誌）',
+              items: ['自動記錄出發、升級、換配件、新增與刪除',
+                      '補貨、修理、扣青磷水也會記下來',
+                      '可以依船、依類型篩選，最多保留 500 筆'] },
+            { tab: '介面', icon: 'layout-grid', title: '介面重新整理',
+              lead: '用第一次看到的角度重新檢視整個網站',
+              items: ['已回港的船可另外設定排序：船艇名稱、最早回港、等級、出航時間',
+                      '左側工具列、上方標籤可以拖曳調整順序，也能加自訂分隔線',
+                      '路線規劃、配件規劃可切換上下分區或左右分區',
+                      '手機：下方選單加上「更多」、群組標籤可以收合、船卡次要資訊收合',
+                      '下拉選單、數字框重新設計，顏色改得比較柔和'] },
+            { tab: '其他', icon: 'sparkles', title: '其他改進',
+              lead: '完整內容請看「開發日記」。看完可以跟著導覽走一次新功能的位置。',
+              items: ['鬧鐘巨集加上使用說明，每 15 行自動分段',
+                      '頁尾加上聯絡信箱',
+                      '修正：手機版群組標籤收起後，展開按鈕消失'] }
         ]
     };
-
-
-
 
     let _unPage = 0;
     function renderUpdateNotice() {
@@ -6439,7 +6487,9 @@ window.showConfirm = showConfirm;
             + `<ul class="un-list">${pg.items.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`;
         document.getElementById('updateNoticeDots').innerHTML = P.map((_, i) => `<i class="${i === _unPage ? 'on' : ''}"></i>`).join('');
         document.getElementById('updateNoticePrev').hidden = _unPage === 0;
-        document.getElementById('updateNoticeNext').textContent = _unPage === n - 1 ? '我知道了' : `下一頁（${_unPage + 1}/${n}）`;
+        const last = _unPage === n - 1, tour = last && UPDATE_NOTICE.tour;
+        document.getElementById('updateNoticeNext').textContent = last ? (tour ? '開始導覽' : '我知道了') : `下一頁（${_unPage + 1}/${n}）`;
+        document.getElementById('updateNoticeSkip').hidden = !tour;
     }
     function unGo(i) { _unPage = Math.max(0, Math.min(UPDATE_NOTICE.pages.length - 1, i)); renderUpdateNotice(); }
     function showUpdateNoticeIfNeeded() {
@@ -6453,8 +6503,78 @@ window.showConfirm = showConfirm;
     }
     document.getElementById('updateNoticeTabs').addEventListener('click', e => { const t = e.target.closest('[data-un]'); if (t) unGo(+t.dataset.un); });
     document.getElementById('updateNoticePrev').addEventListener('click', () => unGo(_unPage - 1));
+    document.getElementById('updateNoticeSkip').addEventListener('click', () => closeUpdateNotice());
+
+    // ── 新功能導覽：一步一步標出新功能的位置（看過更新內容後可選擇開始）──
+    const FEATURE_TOUR = [
+        { d: '#tabStock', m: ['#mobNavStock', '#mobNavMore'], t: '庫存管理', x: '每個群組的青磷水、修理材料都在這裡管理。補貨後在這裡加數量，出發會自動扣。', mx: '每個群組的青磷水、修理材料都在這裡管理。手機版在下方「更多」→「庫存」。補貨後在這裡加數量，出發會自動扣。' },
+        { d: '#groupInvBar', m: '#groupInvBar', fleet: true, t: '艦隊提醒', x: '今天青磷水不足、修理材料不足、建議補貨、待修理的船，都會顯示在這一列。' },
+        { d: '#timerList .timer-card .btn-config', m: ['#timerList .timer-card .btn-config', '#timerList .timer-card .card-more-btn'], fleet: true, t: '配件耐久', x: '在船卡的「船艇設定」裡，可以填四個部位目前的耐久。之後每次出發會自動扣，壞掉時再出發會自動扣修理材料。' },
+        { d: '#doneSortBtn', m: '#doneSortBtn', fleet: true, t: '已回港排序', x: '點這裡可以另外設定已回港的船怎麼排：船艇名稱、最早回港、等級或出航時間。' },
+        { d: '.rail-btn[data-view="content_log"]', m: ['#mobNavTools', '#mobNavMore'], t: '船艇日誌', x: '出發、升級、換配件、補貨、修理都會自動記錄。', mx: '出發、升級、換配件、補貨、修理都會自動記錄。手機版在「工具」→「船艇日誌」（工具在下方「更多」裡）。' },
+        { d: '#deskRail', m: '#mobileBottomNav', t: '自己排順序', x: '按住拖曳就能調整按鈕順序。桌機左側工具列還可以加自訂分隔線。' }
+    ];
+    let _ftStep = 0, _ftEls = null;
+    function ftVisible(el) { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; }
+    function ftTarget(st) {
+        const mob = innerWidth <= 640;
+        if (st.fleet) { if (mob) { if (typeof switchMobileTab === 'function') switchMobileTab('fleet'); } else if (typeof switchRpTab === 'function') switchRpTab('fleet'); }
+        const sels = [].concat(mob ? st.m : st.d);
+        for (const q of sels) { const el = [...document.querySelectorAll(q)].find(ftVisible); if (el) return el; }
+        return null;
+    }
+    function startFeatureTour() {
+        if (_ftEls) return;
+        const ov = document.createElement('div'); ov.className = 'ft-overlay';
+        ov.innerHTML = '<div class="ft-hole"></div><div class="ft-pop" role="dialog" aria-modal="true" aria-labelledby="ftTitle"><div class="ft-step"></div><div class="ft-title" id="ftTitle"></div><p class="ft-text"></p><div class="ft-foot"><button type="button" class="ft-skip">結束導覽</button><span class="ft-sp"></span><button type="button" class="un-prev ft-prev">上一步</button><button type="button" class="update-notice-btn ft-next">下一步</button></div></div>';
+        document.body.appendChild(ov);
+        _ftEls = { ov, hole: ov.querySelector('.ft-hole'), pop: ov.querySelector('.ft-pop') };
+        ov.querySelector('.ft-skip').addEventListener('click', endFeatureTour);
+        ov.querySelector('.ft-prev').addEventListener('click', () => ftGo(_ftStep - 1, -1));
+        ov.querySelector('.ft-next').addEventListener('click', () => ftGo(_ftStep + 1, 1));
+        ov.addEventListener('keydown', e => { if (e.key === 'Escape') endFeatureTour(); else if (e.key === 'ArrowRight') ftGo(_ftStep + 1, 1); else if (e.key === 'ArrowLeft') ftGo(_ftStep - 1, -1); });
+        window.addEventListener('resize', ftPlace); window.addEventListener('scroll', ftPlace, true);
+        ftGo(0, 1);
+    }
+    function endFeatureTour() {
+        if (!_ftEls) return;
+        window.removeEventListener('resize', ftPlace); window.removeEventListener('scroll', ftPlace, true);
+        _ftEls.ov.remove(); _ftEls = null;
+    }
+    let _ftCur = null;
+    function ftGo(i, dir) {
+        if (i >= FEATURE_TOUR.length) return endFeatureTour();
+        if (i < 0) return;
+        // 找不到的步驟（例如還沒有船）直接跳過
+        let k = i, el = null;
+        while (k >= 0 && k < FEATURE_TOUR.length && !(el = ftTarget(FEATURE_TOUR[k]))) k += dir || 1;
+        if (!el) { if (dir < 0) return; return endFeatureTour(); }
+        _ftStep = k; _ftCur = el;
+        const st = FEATURE_TOUR[k], n = FEATURE_TOUR.length, P = _ftEls.pop;
+        P.querySelector('.ft-step').textContent = `新功能導覽 ${k + 1} / ${n}`;
+        P.querySelector('.ft-title').textContent = st.t;
+        P.querySelector('.ft-text').textContent = (innerWidth <= 640 && st.mx) || st.x;
+        P.querySelector('.ft-prev').hidden = k === 0;
+        P.querySelector('.ft-next').textContent = k === n - 1 ? '完成' : '下一步';
+        el.scrollIntoView({ block: 'center', inline: 'nearest' });
+        setTimeout(() => { ftPlace(); P.querySelector('.ft-next').focus(); }, 60);
+    }
+    function ftPlace() {
+        if (!_ftEls || !_ftCur) return;
+        const r = _ftCur.getBoundingClientRect(), pad = 6, H = _ftEls.hole, P = _ftEls.pop;
+        const top = Math.max(4, r.top - pad), left = Math.max(4, r.left - pad);
+        const w = Math.min(innerWidth - 8 - left, r.width + pad * 2), h = Math.min(innerHeight - 8 - top, r.height + pad * 2);
+        Object.assign(H.style, { top: top + 'px', left: left + 'px', width: w + 'px', height: h + 'px' });
+        const pw = Math.min(320, innerWidth - 24); P.style.width = pw + 'px';
+        const ph = P.offsetHeight;
+        let py = top + h + 12; if (py + ph > innerHeight - 12) py = top - ph - 12; if (py < 12) py = Math.max(12, Math.min(innerHeight - ph - 12, top + h + 12));
+        let px = left + w / 2 - pw / 2; px = Math.max(12, Math.min(innerWidth - pw - 12, px));
+        if (top > innerHeight * .2 && r.left > pw + 40 && py === top - ph - 12 && py < 12) px = left - pw - 12;
+        Object.assign(P.style, { top: py + 'px', left: px + 'px' });
+    }
+    window.startFeatureTour = startFeatureTour;
     document.getElementById('updateNoticeNext').addEventListener('click', () => {
-        if (_unPage >= UPDATE_NOTICE.pages.length - 1) closeUpdateNotice(); else unGo(_unPage + 1);
+        if (_unPage >= UPDATE_NOTICE.pages.length - 1) { closeUpdateNotice(); if (UPDATE_NOTICE.tour) setTimeout(startFeatureTour, 250); } else unGo(_unPage + 1);
     });
     document.addEventListener('keydown', e => {
         if (!document.getElementById('updateNoticeOverlay').classList.contains('visible')) return;
