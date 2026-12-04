@@ -1360,7 +1360,7 @@ window.UI_ACTIONS = {
         /* 每欄資料和欄位名稱一樣往右縮排（⠿ 在欄位範圍內） */
         #timerList.list-mode .timer-name, #timerList.list-mode .timer-countdown, #timerList.list-mode .timer-footer > span,
         #timerList.list-mode .card-group-select, #timerList.list-mode .card-action-btns { margin-left: var(--col-ind); }
-        #timerList.list-mode .card-action-btns { grid-area: act; display: flex; gap: 4px; justify-self: end; margin: 0 0 0 var(--col-ind); }
+        #timerList.list-mode .card-action-btns { grid-area: act; display: flex; gap: 4px; justify-self: start !important; margin: 0 0 0 var(--col-ind); }
         #timerList.list-mode .card-action-btns .card-icon-btn { padding: 4px 8px; font-size: 12px; }
         #timerList.list-mode .progress-bar-bg { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; margin: 0; border-radius: 0; background: transparent; }
         #timerList.list-mode .progress-bar { height: 2px; border-radius: 0; }
@@ -2035,9 +2035,6 @@ window.UI_ACTIONS = {
         .fleet-toolbar-row2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .fleet-toolbar-row2 > .ginv-bar { margin: 0; flex: 1 1 320px; min-width: 0; }
         .fleet-toolbar-row2 > .fleet-toolbar-right { margin-left: auto; justify-content: flex-end; flex-wrap: wrap; }
-        /* 放不下同一排時：提醒占滿一行，按鈕換到下一行並靠左 */
-        .fleet-toolbar-row2.wrapped > .ginv-bar { flex-basis: 100%; }
-        .fleet-toolbar-row2.wrapped > .fleet-toolbar-right { margin-left: 0; justify-content: flex-start; }
         @media (max-width: 640px) {
             .fleet-toolbar-row2 { display: contents; }
             .fleet-toolbar-row2 > .fleet-toolbar-right { order: -1; margin-left: 0; }
@@ -6533,22 +6530,6 @@ window.showConfirm = showConfirm;
         tg.title = open ? '只顯示前兩排群組' : '顯示全部群組';
     }
     window.addEventListener('resize', () => applyGroupTabCollapse());
-    // 第二排是否換行：用實際位置判斷，換行時改成靠左
-    function fleetRow2Check() {
-        const row = document.querySelector('.fleet-toolbar-row2'); if (!row) return;
-        const bar = row.querySelector('.ginv-bar'), right = row.querySelector('.fleet-toolbar-right');
-        row.classList.remove('wrapped');
-        if (!bar || bar.hidden || innerWidth <= 640) return;
-        if (right.getBoundingClientRect().top > bar.getBoundingClientRect().top + 4) row.classList.add('wrapped');
-    }
-    document.addEventListener('DOMContentLoaded', () => {
-        const row = document.querySelector('.fleet-toolbar-row2'); if (!row || !window.ResizeObserver) return;
-        let raf = 0;
-        const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fleetRow2Check); });
-        ro.observe(row.parentElement);
-        new MutationObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fleetRow2Check); }).observe(row.querySelector('.ginv-bar'), { childList: true, attributes: true, attributeFilter: ['hidden'] });
-    });
-
     // 每個標籤顯示船數；有已回港的船時加一個綠點
     function refreshGroupTabCounts() {
         const timers = _viewTimers !== null ? _viewTimers : savedTimers;
