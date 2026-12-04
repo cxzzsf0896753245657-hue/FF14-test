@@ -1591,7 +1591,7 @@ window.UI_ACTIONS = {
         /* 電腦版：和艦隊條列一樣，每一欄對齊 */
         .stk-head h2 { margin: 4px 0 4px; font-size: 18px; }
         .stk-head p { margin: 0 0 14px; font-size: 13px; line-height: 1.6; opacity: .7; }
-        .stk-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; margin-bottom: 14px; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--edit-border); background: color-mix(in srgb, var(--text-color) 3%, transparent); }
+        .stk-summary { width: max-content; max-width: 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; margin-bottom: 14px; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--edit-border); background: color-mix(in srgb, var(--text-color) 3%, transparent); }
         .stk-summary:empty { display: none; }
         .stk-sum { display: inline-flex; align-items: baseline; gap: 6px; padding: 0 14px; white-space: nowrap; }
         .stk-sum + .stk-sum { border-left: 1px solid var(--edit-border); }
@@ -1606,15 +1606,22 @@ window.UI_ACTIONS = {
         .stk-sum.ok b { color: var(--success-color); font-size: 13.5px; }
         @media (max-width: 640px) { .stk-sum { padding: 0 10px; } .stk-sum:nth-child(3) { border-left: 0; } }
         .stk-groups { display: flex; flex-direction: column; gap: 10px; }
-        .stk-table { border: 1px solid var(--edit-border); border-radius: 12px; overflow: hidden; }
-        .stk-tr { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(170px, 1.1fr) minmax(150px, 1.2fr) minmax(170px, 1.1fr) minmax(130px, 1fr) 96px; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--edit-border); }
+        .stk-table { border: 1px solid var(--edit-border); border-radius: 12px; overflow: hidden; width: max-content; max-width: 100%; }
+        .stk-tr { display: grid; grid-template-columns: 180px 130px 190px 140px 170px 56px; align-items: center; gap: 12px; padding: 5px 14px; border-top: 1px solid var(--edit-border); }
         .stk-tr:first-child { border-top: 0; }
-        .stk-th { padding: 8px 14px; font-size: 12px; font-weight: 600; color: var(--text-muted); background: color-mix(in srgb, var(--text-color) 4%, transparent); }
+        .stk-th { padding: 6px 14px; font-size: 12px; font-weight: 600; color: var(--text-muted); background: color-mix(in srgb, var(--text-color) 4%, transparent); }
         .stk-tr:not(.stk-th):hover { background: color-mix(in srgb, var(--text-color) 3%, transparent); }
         .stk-td { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; min-width: 0; }
-        .stk-g { flex-direction: column; align-items: flex-start; gap: 0; }
+        .stk-g { flex-direction: row; align-items: baseline; flex-wrap: nowrap; gap: 6px; }
         .stk-g b { font-size: 14px; color: var(--text-strong); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .stk-g small { font-size: 11.5px; color: var(--text-muted); }
+        .stk-g small { font-size: 11.5px; color: var(--text-muted); flex-shrink: 0; }
+        .stk-lv { margin-left: 6px; font-weight: 400; font-size: 11px; color: var(--text-muted); }
+        .stk-spin { height: 30px !important; }
+        .stk-spin.low { border-color: var(--attn-color); }
+        .stk-spin.low input { color: var(--attn-color); }
+        .stk-level-btn { margin: 0 6px 0 10px; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--edit-border); background: transparent; color: var(--text-muted); font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+        .stk-level-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+        .stk-level-btn svg.ic { width: 14px; height: 14px; }
         .stk-txt { flex-wrap: wrap; gap: 2px 6px; font-size: 13px; }
         .stk-txt b { color: var(--text-strong); font-variant-numeric: tabular-nums; }
         .stk-dim { color: var(--text-muted); font-size: 12px; }
@@ -1623,12 +1630,12 @@ window.UI_ACTIONS = {
         .stk-bell { width: 28px; height: 28px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--text-muted); cursor: pointer; display: inline-grid; place-items: center; padding: 0; }
         .stk-bell:hover { border-color: var(--edit-border); color: var(--accent-color); }
         .stk-min { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
-        .sap-m { display: grid; grid-template-columns: 92px 1fr 16px; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-muted); }
+        .sap-m { display: grid; grid-template-columns: 112px 1fr 16px; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-muted); }
         .sap-m input { min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--edit-border); background: var(--edit-bg); color: var(--text-color); font: inherit; font-size: 13px; text-align: right; outline: none; }
         .sap-m input:focus { border-color: var(--accent-color); }
         .sap-m em { font-style: normal; }
         .sap-hint { flex: 1; font-size: 11.5px; color: var(--text-muted); align-self: center; }
-        .stk-plus { width: 28px; height: 28px; flex-shrink: 0; border-radius: 8px; border: 1px solid var(--edit-border); background: transparent; color: var(--text-muted); font-size: 14px; cursor: pointer; display: inline-grid; place-items: center; padding: 0; }
+        .stk-plus { width: 26px; height: 26px; flex-shrink: 0; border-radius: 8px; border: 1px solid var(--edit-border); background: transparent; color: var(--text-muted); font-size: 14px; cursor: pointer; display: inline-grid; place-items: center; padding: 0; }
         .stk-plus:hover { border-color: var(--accent-color); color: var(--accent-color); }
         .stk-untracked { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-muted); }
         .stk-untracked > span { margin-right: 4px; }
@@ -8806,7 +8813,12 @@ window.showConfirm = showConfirm;
         return `自動修理 ${need.parts.map(k => PART_NAME_ZH[k]).join('、')}${tail}`;
     }
     // 水位：低於設定數量時在艦隊頁提醒
-    const invLow = (inv, k) => inv && inv[k] != null && inv[k + 'Min'] != null && inv[k] <= inv[k + 'Min'];
+    const INV_LEVEL_KEY = 'sub_inv_level';
+    let invLevel = {};
+    function loadInvLevel() { try { const v = JSON.parse(localStorage.getItem(INV_LEVEL_KEY) || '{}'); invLevel = v && typeof v === 'object' ? v : {}; } catch (e) { invLevel = {}; } }
+    loadInvLevel();
+    window.addEventListener('cloudDataLoaded', () => { loadInvLevel(); renderGroupInvBar(true); renderStockPanel(); });
+    const invLow = (inv, k) => inv && inv[k] != null && invLevel[k + 'Min'] != null && inv[k] <= invLevel[k + 'Min'];
     function groupInvUseTanks(t) {
         const g = groupOf(t), inv = groupInv[g];
         if (!inv || inv.tank == null) return 0;
@@ -8868,11 +8880,11 @@ window.showConfirm = showConfirm;
             else {
                 if (inv.tank != null) {
                     const td = groupTankToday(g);
-                    items += `<span class="ginv-item${inv.tank < td.need || invLow(inv, 'tank') ? ' warn' : ''}" title="今天已回港或會回港、可以派出的船，依下次航線估算">青磷水 <b>${inv.tank}</b> 桶<small>${td.n ? `今天需 ${td.need} 桶（${td.n} 艘）${inv.tank < td.need ? `，差 ${td.need - inv.tank}` : ''}` : '今天沒有船要派'}${invLow(inv, 'tank') ? `・低於水位 ${inv.tankMin}` : ''}</small></span>`;
+                    items += `<span class="ginv-item${inv.tank < td.need || invLow(inv, 'tank') ? ' warn' : ''}" title="今天已回港或會回港、可以派出的船，依下次航線估算">青磷水 <b>${inv.tank}</b> 桶<small>${td.n ? `今天需 ${td.need} 桶（${td.n} 艘）${inv.tank < td.need ? `，差 ${td.need - inv.tank}` : ''}` : '今天沒有船要派'}${invLow(inv, 'tank') ? `・低於水位 ${invLevel.tankMin}` : ''}</small></span>`;
                 }
                 if (inv.repair != null) {
                     const all = groupRepairAll(g);
-                    items += `<span class="ginv-item${(all && inv.repair < all) || invLow(inv, 'repair') ? ' warn' : ''}" title="${all ? `這個群組的船全部修一次要 ${all} 個` : '船還沒有設定配件'}">魔導機械修理材料 <b>${inv.repair}</b> 個<small>${all ? `全修一次 ${all} 個` : ''}${invLow(inv, 'repair') ? `・低於水位 ${inv.repairMin}` : ''}</small></span>`;
+                    items += `<span class="ginv-item${(all && inv.repair < all) || invLow(inv, 'repair') ? ' warn' : ''}" title="${all ? `這個群組的船全部修一次要 ${all} 個` : '船還沒有設定配件'}">魔導機械修理材料 <b>${inv.repair}</b> 個<small>${all ? `全修一次 ${all} 個` : ''}${invLow(inv, 'repair') ? `・低於水位 ${invLevel.repairMin}` : ''}</small></span>`;
                 }
             }
             const acts = `<span class="ginv-acts">${inv.repair != null ? `<button type="button" class="ginv-btn" data-ginv-repair="${ga}">修理</button>` : ''}<button type="button" class="ginv-btn" data-ginv-edit="${ga}">${inv.tank == null && inv.repair == null ? '設定庫存' : '設定'}</button></span>`;
@@ -9169,7 +9181,7 @@ window.showConfirm = showConfirm;
         if (!force && panel.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
         const groups = allGroupNames().filter(g => g !== GROUP_ALL);
         let totTank = 0, totNeed = 0, totShips = 0, totRep = 0, tracked = 0; const short = [];
-        const spin = (k, ga, val, label) => `<span class="num-spinner stk-spin"><input type="text" inputmode="numeric" class="stk-cur" data-stk="${k}" data-g="${ga}" value="${val ?? ''}" placeholder="—" aria-label="${label}"><span class="num-spinner-btns"><button type="button" data-stk-step="1" tabindex="-1" aria-label="增加" title="增加">▲</button><button type="button" data-stk-step="-1" tabindex="-1" aria-label="減少" title="減少">▼</button></span></span>`;
+        const spin = (k, ga, val, label) => `<span class="num-spinner stk-spin${invLow(groupInv[ga.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')], k) ? ' low' : ''}" ${invLow(groupInv[ga.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')], k) ? `title="低於水位 ${invLevel[k + 'Min']}"` : ''}><input type="text" inputmode="numeric" class="stk-cur" data-stk="${k}" data-g="${ga}" value="${val ?? ''}" placeholder="—" aria-label="${label}"><span class="num-spinner-btns"><button type="button" data-stk-step="1" tabindex="-1" aria-label="增加" title="增加">▲</button><button type="button" data-stk-step="-1" tabindex="-1" aria-label="減少" title="減少">▼</button></span></span>`;
         const addBtn = (k, ga, label) => `<button type="button" class="stk-plus" data-stk-pop="${k}" data-g="${ga}" title="補貨" aria-label="${label}補貨">＋</button>`;
         const rowsHtml = [], untracked = [];
         groups.forEach(g => {
@@ -9179,8 +9191,8 @@ window.showConfirm = showConfirm;
             if (inv.tank != null) { tracked++; totTank += inv.tank; totNeed += td.need; totShips += td.n; if (lack) short.push(g); }
             if (inv.repair != null) totRep += inv.repair;
             if (inv.tank == null && inv.repair == null) { untracked.push(g); return; }
-            const lowTag = k => invLow(inv, k) ? `<span class="stk-short" title="低於水位 ${inv[k + 'Min']}">低於水位</span>` : '';
-            const minTxt = k => inv[k + 'Min'] != null ? `<span class="stk-min" title="低於這個數量時在艦隊頁提醒">水位 ${inv[k + 'Min']}</span>` : '';
+            const lowTag = () => '';
+            const minTxt = () => '';
             const today = inv.tank == null ? '<span class="stk-dim">—</span>'
                 : !td.n ? '<span class="stk-dim">今天沒有船要派</span>'
                 : `需 <b>${td.need}</b> 桶<span class="stk-dim">（${td.n} 艘）</span>${lack ? `<span class="stk-short">差 ${td.need - inv.tank}</span>` : ''}`;
@@ -9193,9 +9205,10 @@ window.showConfirm = showConfirm;
                 + `<span class="stk-td stk-txt" role="cell" data-label="今天">${today}</span>`
                 + `<span class="stk-td" role="cell" data-label="魔導機械修理材料">${spin('repair', ga, inv.repair, g + ' 魔導機械修理材料')}${addBtn('repair', ga, g + ' 魔導機械修理材料')}${minTxt('repair')}${lowTag('repair')}</span>`
                 + `<span class="stk-td stk-txt" role="cell" data-label="全修一次">${full}</span>`
-                + `<span class="stk-td stk-act" role="cell"><button type="button" class="stk-bell" data-stk-min="${ga}" title="設定水位（低於時提醒）" aria-label="${escAttr(g)} 提醒設定">${IC('bell')}</button>${inv.repair != null ? `<button type="button" class="ginv-btn" data-ginv-repair="${ga}">修理</button>` : ''}</span></div>`);
+                + `<span class="stk-td stk-act" role="cell">${inv.repair != null ? `<button type="button" class="ginv-btn" data-ginv-repair="${ga}">修理</button>` : ''}</span></div>`);
         });
-        const head = `<div class="stk-tr stk-th" role="row"><span role="columnheader">群組</span><span role="columnheader">青磷水（桶）</span><span role="columnheader">今天</span><span role="columnheader">魔導機械修理材料（個）</span><span role="columnheader">全修一次</span><span role="columnheader"></span></div>`;
+        const lvl = k => invLevel[k + 'Min'] != null ? `<small class="stk-lv">水位 ${invLevel[k + 'Min']}</small>` : '';
+        const head = `<div class="stk-tr stk-th" role="row"><span role="columnheader">群組</span><span role="columnheader">青磷水${lvl('tank')}</span><span role="columnheader">今天</span><span role="columnheader">魔導機械修理材料${lvl('repair')}</span><span role="columnheader">全修一次</span><span role="columnheader"></span></div>`;
         document.getElementById('stkGroups').innerHTML = (rowsHtml.length ? `<div class="stk-table" role="table" aria-label="各群組庫存">${head}${rowsHtml.join('')}</div>` : '<div class="stk-empty">還沒有追蹤任何群組。點下面的群組開始追蹤。</div>')
             + (untracked.length ? `<div class="stk-untracked"><span>未追蹤</span>${untracked.map(g => `<button type="button" class="stk-track" data-stk-track="${escAttr(g)}" title="開始追蹤這個群組的庫存">＋ ${escapeHtml(g)}</button>`).join('')}</div>` : '')
             + (rowsHtml.length ? '<p class="stk-tip">直接改數字或用 ▲▼ 調整；按「＋」補貨。欄位清空＝不追蹤該項。</p>' : '');
@@ -9204,7 +9217,8 @@ window.showConfirm = showConfirm;
             `<span class="stk-sum"><small>青磷水</small><b>${totTank}</b><span>桶</span></span>`,
             `<span class="stk-sum" title="今天已回港或會回港、可以派出的船，依下次航線估算"><small>今天需要</small><b>${totNeed}</b><span>桶（${totShips} 艘）</span></span>`,
             `<span class="stk-sum${short.length ? ' warn' : ' ok'}"><small>${short.length ? '不夠' : '今天'}</small>${short.length ? `<b>${escapeHtml(short.join('、'))}</b>` : '<b>都夠用</b>'}</span>`,
-            `<span class="stk-sum"><small>魔導機械修理材料</small><b>${totRep}</b><span>個</span></span>`
+            `<span class="stk-sum"><small>魔導機械修理材料</small><b>${totRep}</b><span>個</span></span>`,
+            `<button type="button" class="stk-level-btn" data-stk-min="1" title="低於水位時在艦隊頁提醒">${IC('bell')} 水位${invLevel.tankMin != null || invLevel.repairMin != null ? `：青磷水 ${invLevel.tankMin ?? '—'}・材料 ${invLevel.repairMin ?? '—'}` : '設定'}</button>`
         ].join('') : '';
         const rows = shipLog.filter(e => e.type === 'stock' || e.type === 'repair' || (e.type === 'depart' && e.text.includes('青磷水'))).slice(-15).reverse();
         const stkLogEl = document.getElementById('stkLog');
@@ -9243,12 +9257,12 @@ window.showConfirm = showConfirm;
         };
         // 水位設定：青磷水、魔導機械修理材料各自「低於多少時提醒」（留空＝不提醒）
         const minOpen = btn => {
-            const g = btn.dataset.stkMin, inv = groupInv[g] || {};
+            const g = 'all';
             if (popCtx && popCtx.min === g && !pop.hidden) return popClose();
             popCtx = { min: g };
-            pop.innerHTML = `<div class="sap-t">${escapeHtml(g)}・設定水位</div>`
-                + `<label class="sap-m"><span>青磷水水位</span><input type="text" inputmode="numeric" data-min="tank" value="${inv.tankMin ?? ''}" placeholder="不提醒"><em>桶</em></label>`
-                + `<label class="sap-m"><span>魔導機械修理材料水位</span><input type="text" inputmode="numeric" data-min="repair" value="${inv.repairMin ?? ''}" placeholder="不提醒"><em>個</em></label>`
+            pop.innerHTML = `<div class="sap-t">水位設定（所有群組共用）</div>`
+                + `<label class="sap-m"><span>青磷水</span><input type="text" inputmode="numeric" data-min="tank" value="${invLevel.tankMin ?? ''}" placeholder="不提醒"><em>桶</em></label>`
+                + `<label class="sap-m"><span>魔導機械修理材料</span><input type="text" inputmode="numeric" data-min="repair" value="${invLevel.repairMin ?? ''}" placeholder="不提醒"><em>個</em></label>`
                 + `<div class="sap-c"><span class="sap-hint">低於水位時會在艦隊頁提醒</span><button type="button" class="ginv-btn" data-min-ok>儲存</button></div>`;
             pop.hidden = false;
             const r = btn.getBoundingClientRect();
@@ -9266,12 +9280,13 @@ window.showConfirm = showConfirm;
                 if (!Number.isFinite(n) || n < 0 || n % 1) { fieldError(inp, '請輸入 0 以上的整數'); return; }
                 vals[inp.dataset.min] = n;
             }
-            const inv = groupInv[g] || (groupInv[g] = { tank: null, repair: null });
-            inv.tankMin = vals.tank; inv.repairMin = vals.repair;
-            if (inv.tankMin == null) delete inv.tankMin;
-            if (inv.repairMin == null) delete inv.repairMin;
-            popClose(); saveGroupInv(); renderStockPanel(true);
-            showToast(`已更新「${g}」的水位設定`);
+            invLevel = {};
+            if (vals.tank != null) invLevel.tankMin = vals.tank;
+            if (vals.repair != null) invLevel.repairMin = vals.repair;
+            try { if (Object.keys(invLevel).length) localStorage.setItem(INV_LEVEL_KEY, JSON.stringify(invLevel)); else localStorage.removeItem(INV_LEVEL_KEY); } catch (e2) {}
+            window.SubSync?.changed();
+            popClose(); renderGroupInvBar(true); renderStockPanel(true);
+            showToast('已更新水位設定');
         };
         const popAdd = n => {
             if (!popCtx) return;
@@ -14743,7 +14758,7 @@ window.toggleUploadZone = function(btn) {
    ════════════════════════════════════════════════════════════ */
 (function () {
     const KEY = 'sub_sync_state';
-    const META = { groups: 'sub_groups', mapNodes: 'sub_map_nodes', craftParts: 'sub_craft_selected_parts', craftOwned: 'sub_craft_owned_map', links: 'sub_custom_links', presets: 'sub_gp_presets', groupInv: 'sub_group_inv', tabOrder: 'sub_tab_order', railOrder: 'sub_rail_order', doneSort: 'sub_sort_done', rpLayout: 'sub_rp_layout' };
+    const META = { groups: 'sub_groups', mapNodes: 'sub_map_nodes', craftParts: 'sub_craft_selected_parts', craftOwned: 'sub_craft_owned_map', links: 'sub_custom_links', presets: 'sub_gp_presets', groupInv: 'sub_group_inv', invLevel: 'sub_inv_level', tabOrder: 'sub_tab_order', railOrder: 'sub_rail_order', doneSort: 'sub_sort_done', rpLayout: 'sub_rp_layout' };
     const LEGACY_KEYS = ['timers', 'groups', 'mapNodes', 'craftParts', 'craftOwned', 'links'];
     const TOMB_KEEP = 60 * 864e5;
     const hash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + ':' + str.length; };
