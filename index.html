@@ -8997,11 +8997,11 @@ window.showConfirm = showConfirm;
             else {
                 if (inv.tank != null) {
                     const td = groupTankToday(g);
-                    items += `<span class="ginv-item${inv.tank < td.need || invLow(inv, 'tank') ? ' warn' : ''}" title="今天已回港或會回港、可以派出的船，依下次航線估算">青磷水 <b>${inv.tank}</b> 桶<small>${td.n ? `今天需 ${td.need} 桶（${td.n} 艘）${inv.tank < td.need ? `，差 ${td.need - inv.tank}` : ''}` : '今天沒有船要派'}${invLow(inv, 'tank') ? `・建議補貨（庫存 ${invLevel.tankMin}）` : ''}</small></span>`;
+                    items += `<span class="ginv-item${inv.tank < td.need || invLow(inv, 'tank') ? ' warn' : ''}" title="今天已回港或會回港、可以派出的船，依下次航線估算">青磷水 <b>${inv.tank}</b> 桶<small>${td.n ? `今天需 ${td.need} 桶（${td.n} 艘）${inv.tank < td.need ? `，差 ${td.need - inv.tank}` : ''}` : '今天沒有船要派'}${invLow(inv, 'tank') ? `・建議補貨（低於 ${invLevel.tankMin}）` : ''}</small></span>`;
                 }
                 if (inv.repair != null) {
                     const all = groupRepairAll(g);
-                    items += `<span class="ginv-item${(all && inv.repair < all) || invLow(inv, 'repair') ? ' warn' : ''}" title="${all ? `這個群組的船全部修一次要 ${all} 個` : '船還沒有設定配件'}">魔導機械修理材料 <b>${inv.repair}</b> 個<small>${all ? `全修一次 ${all} 個` : ''}${invLow(inv, 'repair') ? `・建議補貨（庫存 ${invLevel.repairMin}）` : ''}</small></span>`;
+                    items += `<span class="ginv-item${(all && inv.repair < all) || invLow(inv, 'repair') ? ' warn' : ''}" title="${all ? `這個群組的船全部修一次要 ${all} 個` : '船還沒有設定配件'}">魔導機械修理材料 <b>${inv.repair}</b> 個<small>${all ? `全修一次 ${all} 個` : ''}${invLow(inv, 'repair') ? `・建議補貨（低於 ${invLevel.repairMin}）` : ''}</small></span>`;
                 }
             }
             const acts = `<span class="ginv-acts">${inv.repair != null ? `<button type="button" class="ginv-btn" data-ginv-repair="${ga}">修理</button>` : ''}<button type="button" class="ginv-btn" data-ginv-edit="${ga}">${inv.tank == null && inv.repair == null ? '設定庫存' : '設定'}</button></span>`;
