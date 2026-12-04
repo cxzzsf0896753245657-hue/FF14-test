@@ -1604,33 +1604,51 @@ window.UI_ACTIONS = {
         .stk-sum.warn + .stk-sum { border-left-color: transparent; }
         .stk-sum.ok b { color: var(--success-color); font-size: 13.5px; }
         @media (max-width: 640px) { .stk-sum { padding: 0 10px; } .stk-sum:nth-child(3) { border-left: 0; } }
-        .stk-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
-        .stk-card { border: 1px solid var(--edit-border); border-radius: 12px; padding: 12px 14px; background: var(--card-bg, transparent); }
-        .stk-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-        .stk-card-head b { font-size: 15px; }
-        .stk-card-head span { font-size: 12px; opacity: .6; }
-        .stk-card-head .ginv-btn { margin-left: auto; }
-        .stk-item { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; align-items: center; padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--text-color) 7%, transparent); }
-        .stk-label { font-size: 13px; font-weight: 700; }
-        .stk-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-        .stk-spin { height: 34px; border-radius: 8px; }
-        .stk-spin input[type="text"] { width: 76px; text-align: right; font-variant-numeric: tabular-nums; padding: 0 8px; font-size: 14px; }
-        .stk-spin input.stk-add-in { width: 62px; font-weight: 400; }
-        .stk-spin input::placeholder { font-weight: 400; color: var(--text-muted); }
-        .stk-spin .num-spinner-btns button { padding: 0 7px; }
-        .stk-spin:focus-within { border-color: var(--accent-color); }
-        .stk-unit { font-size: 12px; opacity: .6; margin-right: 6px; }
-        .stk-meta { grid-column: 2; font-size: 12px; opacity: .65; }
-        .stk-item.warn .stk-meta, .stk-item.warn .stk-cur { color: var(--attn-color); opacity: 1; }
-        .stk-empty { opacity: .6; font-size: 13px; }
+        .stk-groups { display: flex; flex-direction: column; gap: 10px; }
+        .stk-table { border: 1px solid var(--edit-border); border-radius: 12px; overflow: hidden; }
+        .stk-tr { display: grid; grid-template-columns: minmax(130px, 1.2fr) 150px minmax(150px, 1.3fr) 150px minmax(130px, 1fr) 64px; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--edit-border); }
+        .stk-tr:first-child { border-top: 0; }
+        .stk-th { padding: 8px 14px; font-size: 12px; font-weight: 600; color: var(--text-muted); background: color-mix(in srgb, var(--text-color) 4%, transparent); }
+        .stk-tr:not(.stk-th):hover { background: color-mix(in srgb, var(--text-color) 3%, transparent); }
+        .stk-td { display: flex; align-items: center; gap: 6px; min-width: 0; }
+        .stk-g { flex-direction: column; align-items: flex-start; gap: 0; }
+        .stk-g b { font-size: 14px; color: var(--text-strong); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .stk-g small { font-size: 11.5px; color: var(--text-muted); }
+        .stk-txt { flex-wrap: wrap; gap: 2px 6px; font-size: 13px; }
+        .stk-txt b { color: var(--text-strong); font-variant-numeric: tabular-nums; }
+        .stk-dim { color: var(--text-muted); font-size: 12px; }
+        .stk-short { padding: 0 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700; background: var(--attn-bg); color: var(--attn-color); }
+        .stk-act { justify-content: flex-end; }
+        .stk-plus { width: 28px; height: 28px; flex-shrink: 0; border-radius: 8px; border: 1px solid var(--edit-border); background: transparent; color: var(--text-muted); font-size: 14px; cursor: pointer; display: inline-grid; place-items: center; padding: 0; }
+        .stk-plus:hover { border-color: var(--accent-color); color: var(--accent-color); }
+        .stk-untracked { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-muted); }
+        .stk-untracked > span { margin-right: 4px; }
+        .stk-track { border: 1px dashed var(--edit-border); background: transparent; color: var(--text-muted); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
+        .stk-track:hover { border-color: var(--accent-color); color: var(--accent-color); border-style: solid; }
+        .stk-tip { margin: 0; font-size: 12px; color: var(--text-muted); }
+        .stk-add-pop { position: fixed; z-index: 1600; width: 240px; padding: 10px; border-radius: 12px; border: 1px solid var(--edit-border); background: var(--card-color); box-shadow: 0 12px 30px rgba(0,0,0,.4); display: flex; flex-direction: column; gap: 8px; }
+        .stk-add-pop[hidden] { display: none; }
+        .sap-t { font-size: 12.5px; font-weight: 700; color: var(--text-strong); }
+        .sap-q { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .sap-q button { padding: 6px 0; border-radius: 8px; border: 1px solid var(--edit-border); background: transparent; color: var(--text-color); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; }
+        .sap-q button:hover { border-color: var(--accent-color); color: var(--accent-color); background: rgba(var(--accent-rgb), .08); }
+        .sap-c { display: flex; gap: 6px; }
+        .sap-c input { flex: 1; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--edit-border); background: var(--edit-bg); color: var(--text-color); font: inherit; font-size: 13px; outline: none; }
+        .sap-c input:focus { border-color: var(--accent-color); }
+        .stk-empty { padding: 18px; border: 1px dashed var(--edit-border); border-radius: 12px; text-align: center; font-size: 13px; color: var(--text-muted); }
+        @media (max-width: 900px) {
+            .stk-th { display: none; }
+            .stk-tr { grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 12px 14px; }
+            .stk-g { grid-column: 1; flex-direction: row; align-items: baseline; gap: 8px; }
+            .stk-act { grid-column: 2; grid-row: 1; }
+            .stk-td[data-label] { flex-wrap: wrap; }
+            .stk-td[data-label]::before { content: attr(data-label); flex-basis: 100%; font-size: 11.5px; color: var(--text-muted); margin-bottom: 2px; }
+        }
         .stk-log { margin-top: 18px; }
         .stk-log-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
         .stk-log-head h3 { margin: 0; font-size: 14px; }
         @media (max-width: 640px) {
             #panelStock { padding: 4px 14px 0; }
-            .stk-groups { grid-template-columns: 1fr; }
-            .stk-item { grid-template-columns: 1fr; }
-            .stk-meta { grid-column: 1; }
         }
         /* 拖曳排序 */
         /* 拖曳中的項目：輕微浮起，不用框線 */
@@ -5371,7 +5389,7 @@ window.icHtml = function (t) {
         <div id="panelStock" role="tabpanel" aria-labelledby="tabStock" style="display:none;">
             <div class="stk-head">
                 <h2>庫存管理</h2>
-                <p>每個群組各自記一份青磷水和魔導機械修理材料。船真的送出（在網站出發、再出發，或截圖判斷是新的一趟）才扣青磷水；修好船後按「修理」扣材料。「今天」只估算今天已回港或會回港、可以再派出的船。欄位留空＝不追蹤。</p>
+                <p>船送出時自動扣青磷水，修好船按「修理」扣材料。「今天」只算今天回港、可以再派出的船。</p>
             </div>
             <div id="stkSummary" class="stk-summary"></div>
             <div id="stkGroups" class="stk-groups"></div>
@@ -5623,6 +5641,7 @@ window.icHtml = function (t) {
         <div class="mms-grid" id="mobMoreGrid"></div>
     </div>
 </div>
+<div id="stkAddPop" class="stk-add-pop" role="dialog" aria-label="補貨" hidden></div>
 <div id="rselPop" class="rsel-pop" tabindex="-1" hidden></div>
 <div id="cardMorePop" class="card-more-pop" role="menu" hidden>
     <label class="cmp-row"><span>移到群組</span><select id="cardMoreGroup" class="edit-input"></select></label>
@@ -9089,22 +9108,34 @@ window.showConfirm = showConfirm;
         if (!force && panel.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
         const groups = allGroupNames().filter(g => g !== GROUP_ALL);
         let totTank = 0, totNeed = 0, totShips = 0, totRep = 0, tracked = 0; const short = [];
-        const cards = groups.map(g => {
-            const inv = groupInv[g] || {}, ga = escAttr(g), ships = savedTimers.filter(t => groupOf(t) === g);
+        const spin = (k, ga, val, label) => `<span class="num-spinner stk-spin"><input type="text" inputmode="numeric" class="stk-cur" data-stk="${k}" data-g="${ga}" value="${val ?? ''}" placeholder="—" aria-label="${label}"><span class="num-spinner-btns"><button type="button" data-stk-step="1" tabindex="-1" aria-label="增加" title="增加">▲</button><button type="button" data-stk-step="-1" tabindex="-1" aria-label="減少" title="減少">▼</button></span></span>`;
+        const addBtn = (k, ga, label) => `<button type="button" class="stk-plus" data-stk-pop="${k}" data-g="${ga}" title="補貨" aria-label="${label}補貨">＋</button>`;
+        const rowsHtml = [], untracked = [];
+        groups.forEach(g => {
+            const inv = groupInv[g] || {}, ga = escAttr(g), nShips = savedTimers.filter(t => groupOf(t) === g).length;
             const td = groupTankToday(g), all = groupRepairAll(g);
             const lack = inv.tank != null && inv.tank < td.need;
             if (inv.tank != null) { tracked++; totTank += inv.tank; totNeed += td.need; totShips += td.n; if (lack) short.push(g); }
             if (inv.repair != null) totRep += inv.repair;
-            const tankMeta = inv.tank == null ? '輸入數量開始追蹤'
-                : td.n ? `今天有 ${td.n} 艘回港可派出，約需 ${td.need} 桶${lack ? `，還差 ${td.need - inv.tank} 桶` : ''}` : '今天沒有船會回港';
-            const repMeta = inv.repair == null ? '輸入數量開始追蹤' : all ? `全修一次 ${all} 個・可修 ${Math.floor(inv.repair / all)} 次` : '船還沒有設定配件';
-            const spin = inner => `<span class="num-spinner stk-spin">${inner}<span class="num-spinner-btns"><button type="button" data-stk-step="1" tabindex="-1" aria-label="增加" title="增加">▲</button><button type="button" data-stk-step="-1" tabindex="-1" aria-label="減少" title="減少">▼</button></span></span>`;
-            const item = (k, label, unit, val, meta, warn) => `<div class="stk-item${warn ? ' warn' : ''}"><span class="stk-label">${label}</span><span class="stk-ctl">${spin(`<input type="text" inputmode="numeric" class="stk-cur" data-stk="${k}" data-g="${ga}" value="${val ?? ''}" placeholder="未追蹤" aria-label="${escAttr(g)} ${label}">`)}<span class="stk-unit">${unit}</span>${spin(`<input type="text" inputmode="numeric" class="stk-add-in" data-stk-add-in="${k}" data-g="${ga}" placeholder="補貨" aria-label="${escAttr(g)} ${label}補貨數量">`)}<button type="button" class="ginv-btn" data-stk-add="${k}" data-g="${ga}">加入</button></span><span class="stk-meta">${meta}</span></div>`;
-            return `<div class="stk-card"><div class="stk-card-head"><b>${escapeHtml(g)}</b><span>${ships.length} 艘</span>${inv.repair != null ? `<button type="button" class="ginv-btn" data-ginv-repair="${ga}">修理</button>` : ''}</div>`
-                + item('tank', '青磷水', '桶', inv.tank, tankMeta, lack)
-                + item('repair', '修理材料', '個', inv.repair, repMeta, inv.repair != null && all && inv.repair < all) + '</div>';
-        }).join('');
-        document.getElementById('stkGroups').innerHTML = cards || '<div class="stk-empty">還沒有群組</div>';
+            if (inv.tank == null && inv.repair == null) { untracked.push(g); return; }
+            const today = inv.tank == null ? '<span class="stk-dim">—</span>'
+                : !td.n ? '<span class="stk-dim">今天沒有船要派</span>'
+                : `需 <b>${td.need}</b> 桶<span class="stk-dim">（${td.n} 艘）</span>${lack ? `<span class="stk-short">差 ${td.need - inv.tank}</span>` : ''}`;
+            const repWarn = inv.repair != null && all && inv.repair < all;
+            const full = inv.repair == null || !all ? '<span class="stk-dim">—</span>'
+                : `${all} 個<span class="stk-dim">・可修 ${Math.floor(inv.repair / all)} 次</span>${repWarn ? '<span class="stk-short">不夠</span>' : ''}`;
+            rowsHtml.push(`<div class="stk-tr${lack || repWarn ? ' warn' : ''}" role="row">`
+                + `<span class="stk-td stk-g" role="cell"><b>${escapeHtml(g)}</b><small>${nShips} 艘</small></span>`
+                + `<span class="stk-td" role="cell" data-label="青磷水">${spin('tank', ga, inv.tank, g + ' 青磷水')}${addBtn('tank', ga, g + ' 青磷水')}</span>`
+                + `<span class="stk-td stk-txt" role="cell" data-label="今天">${today}</span>`
+                + `<span class="stk-td" role="cell" data-label="修理材料">${spin('repair', ga, inv.repair, g + ' 修理材料')}${addBtn('repair', ga, g + ' 修理材料')}</span>`
+                + `<span class="stk-td stk-txt" role="cell" data-label="全修一次">${full}</span>`
+                + `<span class="stk-td stk-act" role="cell">${inv.repair != null ? `<button type="button" class="ginv-btn" data-ginv-repair="${ga}">修理</button>` : ''}</span></div>`);
+        });
+        const head = `<div class="stk-tr stk-th" role="row"><span role="columnheader">群組</span><span role="columnheader">青磷水（桶）</span><span role="columnheader">今天</span><span role="columnheader">修理材料（個）</span><span role="columnheader">全修一次</span><span role="columnheader"></span></div>`;
+        document.getElementById('stkGroups').innerHTML = (rowsHtml.length ? `<div class="stk-table" role="table" aria-label="各群組庫存">${head}${rowsHtml.join('')}</div>` : '<div class="stk-empty">還沒有追蹤任何群組。點下面的群組開始追蹤。</div>')
+            + (untracked.length ? `<div class="stk-untracked"><span>未追蹤</span>${untracked.map(g => `<button type="button" class="stk-track" data-stk-track="${escAttr(g)}" title="開始追蹤這個群組的庫存">＋ ${escapeHtml(g)}</button>`).join('')}</div>` : '')
+            + (rowsHtml.length ? '<p class="stk-tip">直接改數字或用 ▲▼ 調整；按「＋」補貨。欄位清空＝不追蹤該項。</p>' : '');
         // 一排精簡摘要：青磷水｜今天需要｜不夠的群組｜修理材料
         document.getElementById('stkSummary').innerHTML = tracked || totRep ? [
             `<span class="stk-sum"><small>青磷水</small><b>${totTank}</b><span>桶</span></span>`,
@@ -9131,6 +9162,47 @@ window.showConfirm = showConfirm;
             if (!Number.isFinite(n) || n < 0 || n % 1) { fieldError(el, '請輸入 0 以上的整數'); return; }
             stkSet(el.dataset.g, el.dataset.stk, n);
         });
+        // 補貨小視窗：常用數量一鍵加入，或自己輸入
+        const pop = document.getElementById('stkAddPop');
+        let popCtx = null;
+        const popClose = () => { pop.hidden = true; popCtx = null; };
+        const popOpen = btn => {
+            const k = btn.dataset.stkPop, g = btn.dataset.g;
+            if (popCtx && popCtx.k === k && popCtx.g === g && !pop.hidden) return popClose();
+            popCtx = { k, g };
+            const amts = k === 'tank' ? [50, 100, 200, 500] : [5, 10, 20, 50];
+            pop.innerHTML = `<div class="sap-t">${escapeHtml(g)}・${k === 'tank' ? '青磷水' : '修理材料'} 補貨</div><div class="sap-q">${amts.map(a => `<button type="button" data-sap="${a}">+${a}</button>`).join('')}</div><div class="sap-c"><input type="text" inputmode="numeric" placeholder="自訂數量" aria-label="自訂補貨數量"><button type="button" class="ginv-btn" data-sap-ok>加入</button></div>`;
+            pop.hidden = false;
+            const r = btn.getBoundingClientRect();
+            pop.style.left = Math.max(8, Math.min(r.left - 8, innerWidth - pop.offsetWidth - 8)) + 'px';
+            pop.style.top = (r.bottom + 6 + pop.offsetHeight > innerHeight - 8 ? r.top - 6 - pop.offsetHeight : r.bottom + 6) + 'px';
+            pop.querySelector('input').focus();
+        };
+        const popAdd = n => {
+            if (!popCtx) return;
+            const { k, g } = popCtx; popClose();
+            stkSet(g, k, ((groupInv[g] || {})[k] || 0) + n);
+            showToast(`${g}：${k === 'tank' ? '青磷水' : '修理材料'} +${n}`);
+        };
+        pop.addEventListener('click', e => {
+            const q = e.target.closest('[data-sap]'); if (q) return popAdd(+q.dataset.sap);
+            if (e.target.closest('[data-sap-ok]')) {
+                const inp = pop.querySelector('input'), n = Number(inp.value);
+                if (!inp.value.trim() || !Number.isFinite(n) || n <= 0 || n % 1) { fieldError(inp, '請輸入補貨數量'); return; }
+                popAdd(n);
+            }
+        });
+        pop.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pop.querySelector('[data-sap-ok]').click(); } else if (e.key === 'Escape') popClose(); });
+        document.addEventListener('pointerdown', e => { if (!pop.hidden && !e.target.closest('#stkAddPop, [data-stk-pop]')) popClose(); }, true);
+        panel.addEventListener('click', e => {
+            const pb = e.target.closest('[data-stk-pop]'); if (pb) return popOpen(pb);
+            const tr = e.target.closest('[data-stk-track]');
+            if (tr) {
+                const g = tr.dataset.stkTrack;
+                groupInvApply(g, { tank: 0, repair: 0 }); renderStockPanel(true);
+                setTimeout(() => { const el = [...panel.querySelectorAll('[data-stk="tank"]')].find(i => i.dataset.g === g); el?.focus(); el?.select(); }, 30);
+            }
+        });
         const doAdd = btn => {
             const k = btn.dataset.stkAdd || btn.dataset.stkAddIn, g = btn.dataset.g;
             const inp = [...panel.querySelectorAll('[data-stk-add-in]')].find(i => i.dataset.stkAddIn === k && i.dataset.g === g);
@@ -9145,7 +9217,7 @@ window.showConfirm = showConfirm;
             const st = e.target.closest('[data-stk-step]'); if (!st) return;
             const inp = st.closest('.stk-spin').querySelector('input'); if (!inp) return;
             const cur = parseInt(inp.value, 10), d = +st.dataset.stkStep;
-            const min = inp.matches('.stk-add-in') ? 1 : 0;
+            const min = 0;
             inp.value = Math.max(min, (Number.isFinite(cur) ? cur : (d > 0 ? min - 1 : min)) + d);
             if (inp.matches('[data-stk]')) {
                 clearTimeout(stepTimers.get(inp));
