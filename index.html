@@ -1139,6 +1139,12 @@ window.UI_ACTIONS = {
         .cmp-del:hover { background: rgba(224,123,123,.12); }
         .dur-alert { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; font-weight: 600; }
         .dur-alert[hidden] { display: none; }
+        .list-dur-mark { display: none; }
+        #timerList.list-mode .list-dur-mark:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-left: 6px; border-radius: 50%; vertical-align: middle; flex-shrink: 0; cursor: help; }
+        #timerList.list-mode .list-dur-mark svg.ic { width: 13px; height: 13px; color: inherit !important; stroke-width: 2.4; }
+        #timerList.list-mode .list-dur-mark.dur-broken { color: var(--warning-color, #e07b7b); background: color-mix(in srgb, var(--warning-color, #e07b7b) 16%, transparent); }
+        #timerList.list-mode .list-dur-mark.dur-broken.short { color: #fff; background: var(--warning-color, #e07b7b); }
+        #timerList.list-mode .list-dur-mark.dur-low { color: var(--attn-color); background: color-mix(in srgb, var(--attn-color) 16%, transparent); }
         .dur-short { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 6px; font-size: 12px; background: rgba(224,123,123,.16); color: var(--warning-color, #e07b7b); }
         .dur-alert svg.ic { color: inherit !important; flex-shrink: 0; }
 
@@ -8422,6 +8428,21 @@ window.showConfirm = showConfirm;
                     : `${IC('triangle-alert')} ${broken ? `${PART_NAME_ZH[dm.k] || ''}已損壞，修理後才能出港` : `耐久最低 ${dm.v}%（${PART_NAME_ZH[dm.k] || ''}）${left != null ? `・約可再出 ${left} 趟` : ''}`}`;
             }
         }
+        const ldm = document.getElementById(`ldur-${id}`);
+        if (ldm) {
+            const dm = shipDurMin(t), left = dm ? shipVoyagesLeft(t) : null;
+            const broken = dm && (dm.v <= 0 || left === 0), low = dm && !broken && (dm.v < DUR_LOW || (left != null && left <= 1));
+            ldm.hidden = !(broken || low);
+            if (broken || low) {
+                const need = shipRepairNeed(t), sh = broken ? repairStockShort(t) : null;
+                const tip = broken
+                    ? `${need ? need.parts.map(k => PART_NAME_ZH[k]).join('、') : (PART_NAME_ZH[dm.k] || '')}已損壞・再出發時自動扣除材料${need ? `（修理材料 ${need.cost} 個）` : ''}${sh ? `・修理材料不足：需 ${sh.need}，剩 ${sh.have}` : ''}`
+                    : `耐久最低 ${dm.v}%（${PART_NAME_ZH[dm.k] || ''}）${left != null ? `・約可再出 ${left} 趟` : ''}`;
+                ldm.className = 'list-dur-mark ' + (broken ? (sh ? 'dur-broken short' : 'dur-broken') : 'dur-low');
+                ldm.innerHTML = IC(broken ? 'wrench' : 'triangle-alert');
+                ldm.title = tip; ldm.setAttribute('role', 'img'); ldm.setAttribute('aria-label', tip);
+            }
+        }
         const lpi = document.getElementById(`lpartsin-${id}`);
         if (lpi) { lpi.textContent = code; lpi.title = code ? `配件：${code}（船體・船尾・船首・艦橋）` : ''; }
         applyNameDisplay(t);
@@ -8541,7 +8562,7 @@ window.showConfirm = showConfirm;
         const card = document.createElement('div'); 
         card.className = 'timer-card'; 
         card.id = `card-${timer.id}`; 
-        card.innerHTML = `<div class="timer-header" id="header-${timer.id}"><span class="timer-name"><span id="name-${timer.id}">${escapeHtml(String(timer.name||''))}</span> <span class="timer-level" id="level-${timer.id}">${timer.level ? `[${escapeHtml(String(timer.level))}]` : ''}</span><span class="list-parts-in" id="lpartsin-${timer.id}"></span><button type="button" class="name-edit-btn" data-tid="${timer.id}" data-on-click="a202" title="顯示設定與備註" aria-label="${escapeHtml(String(timer.name||''))} 的顯示設定與備註">${IC('pencil')}</button><span class="timer-note" id="note-${timer.id}"></span></span><span class="timer-countdown" id="count-${timer.id}">計算中...</span></div><div class="progress-bar-bg" id="bg-${timer.id}"><div class="progress-bar" id="bar-${timer.id}" style="width: 100%"></div></div><div class="timer-footer"><span>出航：<span class="time-highlight">${formatDateTime(timer.startTime)}</span></span><span>回港：<span class="time-highlight target">${formatDateTime(timer.endTime)}</span></span></div><div class="dur-alert" id="dur-alert-${timer.id}" hidden></div><div class="sub-config-summary" id="config-summary-${timer.id}"></div><div class="sub-route-line" id="route-line-${timer.id}"></div><div class="sub-an-line" id="an-line-${timer.id}"></div><div class="delete-btn-wrapper"><button type="button" class="card-detail-btn" data-tid="${timer.id}" data-on-click="a213" aria-expanded="false" aria-controls="config-summary-${timer.id}">詳細<svg class="ic ic-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><select class="card-group-select" id="group-select-${timer.id}" data-tid="${timer.id}" data-on-change="a164">${groupSelectOptionsHtml(timer.group || DEFAULT_GROUP)}</select><div class="card-action-btns"><button class="card-icon-btn btn-route" data-tid="${timer.id}" data-on-click="a165">路線規劃</button><button class="card-icon-btn btn-config" data-tid="${timer.id}" data-on-click="a166">船艇設定</button><button class="card-icon-btn btn-delete" data-tid="${timer.id}" data-on-click="a167" aria-label="刪除 ${escapeHtml(String(timer.name||''))}"><span aria-hidden="true"><svg class="ic ic-trash-2" aria-hidden="true"><use href="#i-trash-2"/></svg></span> 刪除</button><button type="button" class="card-more-btn" data-tid="${timer.id}" data-on-click="a214" aria-haspopup="menu" aria-label="${escapeHtml(String(timer.name||''))} 的更多動作" title="更多">${IC('more')}</button></div></div>`; 
+        card.innerHTML = `<div class="timer-header" id="header-${timer.id}"><span class="timer-name"><span id="name-${timer.id}">${escapeHtml(String(timer.name||''))}</span> <span class="timer-level" id="level-${timer.id}">${timer.level ? `[${escapeHtml(String(timer.level))}]` : ''}</span><span class="list-dur-mark" id="ldur-${timer.id}" hidden></span><span class="list-parts-in" id="lpartsin-${timer.id}"></span><button type="button" class="name-edit-btn" data-tid="${timer.id}" data-on-click="a202" title="顯示設定與備註" aria-label="${escapeHtml(String(timer.name||''))} 的顯示設定與備註">${IC('pencil')}</button><span class="timer-note" id="note-${timer.id}"></span></span><span class="timer-countdown" id="count-${timer.id}">計算中...</span></div><div class="progress-bar-bg" id="bg-${timer.id}"><div class="progress-bar" id="bar-${timer.id}" style="width: 100%"></div></div><div class="timer-footer"><span>出航：<span class="time-highlight">${formatDateTime(timer.startTime)}</span></span><span>回港：<span class="time-highlight target">${formatDateTime(timer.endTime)}</span></span></div><div class="dur-alert" id="dur-alert-${timer.id}" hidden></div><div class="sub-config-summary" id="config-summary-${timer.id}"></div><div class="sub-route-line" id="route-line-${timer.id}"></div><div class="sub-an-line" id="an-line-${timer.id}"></div><div class="delete-btn-wrapper"><button type="button" class="card-detail-btn" data-tid="${timer.id}" data-on-click="a213" aria-expanded="false" aria-controls="config-summary-${timer.id}">詳細<svg class="ic ic-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><select class="card-group-select" id="group-select-${timer.id}" data-tid="${timer.id}" data-on-change="a164">${groupSelectOptionsHtml(timer.group || DEFAULT_GROUP)}</select><div class="card-action-btns"><button class="card-icon-btn btn-route" data-tid="${timer.id}" data-on-click="a165">路線規劃</button><button class="card-icon-btn btn-config" data-tid="${timer.id}" data-on-click="a166">船艇設定</button><button class="card-icon-btn btn-delete" data-tid="${timer.id}" data-on-click="a167" aria-label="刪除 ${escapeHtml(String(timer.name||''))}"><span aria-hidden="true"><svg class="ic ic-trash-2" aria-hidden="true"><use href="#i-trash-2"/></svg></span> 刪除</button><button type="button" class="card-more-btn" data-tid="${timer.id}" data-on-click="a214" aria-haspopup="menu" aria-label="${escapeHtml(String(timer.name||''))} 的更多動作" title="更多">${IC('more')}</button></div></div>`; 
         // 先停掉這艘船舊卡片的倒數，避免舊計時器把舊卡片又塞回清單（造成重複卡片）
         _timerIntervals.delete(timer.id);
         timerList.appendChild(card); 
