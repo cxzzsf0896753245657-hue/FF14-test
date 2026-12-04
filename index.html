@@ -6639,8 +6639,9 @@ window.showConfirm = showConfirm;
     });
     function applyGroupTabCollapse() {
         const box = document.getElementById('groupTabsContainer'); if (!box) return;
-        const tabs = [...box.querySelectorAll(':scope > .group-tab')];
+        const tabs = [...box.querySelectorAll(':scope > .group-tab:not(.group-tab-more)')];
         let tg = box.querySelector(':scope > .group-tab-more');
+        tg?.classList.remove('gt-hide');
         const mobile = innerWidth <= 640, need = mobile && tabs.length > GTAB_SHOW + 1;
         if (!need) { tabs.forEach(t => t.classList.remove('gt-hide')); tg?.remove(); return; }
         let open = false; try { open = localStorage.getItem(GTAB_OPEN_KEY) === '1'; } catch (e) {}
