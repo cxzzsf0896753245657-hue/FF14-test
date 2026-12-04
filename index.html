@@ -5526,7 +5526,7 @@ window.icHtml = function (t) {
         <div id="panelStock" role="tabpanel" aria-labelledby="tabStock" style="display:none;">
             <div class="stk-head">
                 <h2>庫存管理</h2>
-                <p>船出發時會自動扣青磷水和耐久；部件耐久歸零的船再出發時，會自動修好並扣魔導機械修理材料。在遊戲裡先修好、還沒出發的船，可以按「修理」手動扣材料。「今天」只算今天回港、可以再派出的船。</p>
+                <p>船出發時會自動扣青磷水和耐久；部件耐久歸零的船再出發時，會自動扣除魔導機械修理材料，耐久恢復 100%。在遊戲裡先修好、還沒出發的船，可以按「修理」手動扣材料。「今天」只算今天回港、可以再派出的船。</p>
             </div>
             <div class="stk-layout">
                 <div class="stk-main"><div id="stkGroups" class="stk-groups"></div></div>
@@ -5839,7 +5839,7 @@ window.icHtml = function (t) {
             <div class="ginv-head">庫存 <span>（留空＝不追蹤）</span></div>
             <label class="ginv-field"><span>青磷水</span><input type="number" min="0" step="1" inputmode="numeric" class="edit-input" id="groupInvTank" placeholder="未設定" data-on-keydown="a92"><em>桶</em></label>
             <label class="ginv-field"><span>魔導機械修理材料</span><input type="number" min="0" step="1" inputmode="numeric" class="edit-input" id="groupInvRepair" placeholder="未設定" data-on-keydown="a92"><em>個</em></label>
-            <p class="ginv-hint">從這個網站出發（含再出發、截圖判斷為新的一趟）會自動扣掉這趟的青磷水；修好船後按「修理」扣材料。</p>
+            <p class="ginv-hint">從這個網站出發（含再出發、截圖判斷為新的一趟）會自動扣掉這趟的青磷水；耐久歸零的船再出發時會自動扣除修理材料。在遊戲裡先修好、還沒出發的船，可以按「修理」手動扣。</p>
         </div>
         <div class="sub-modal-actions">
             <button type="button" class="btn-top" data-on-click="a91">取消</button>
@@ -6451,7 +6451,7 @@ window.showConfirm = showConfirm;
               items: ['船出發時自動扣青磷水；「今天需要」只算今天回港、可以再派出的船',
                       '庫存設定所有群組共用，低於設定時在艦隊頁提醒「建議補貨」',
                       '右邊概況欄：今天概況、待修理、庫存設定、最近紀錄；中間可拖曳調整寬度'] },
-            { tab: '配件耐久', icon: 'wrench', title: '新功能：配件耐久與自動修理',
+            { tab: '配件耐久', icon: 'wrench', title: '新功能：配件耐久與修理材料',
               lead: '船艇設定 → 可以填四個部位目前的耐久',
               items: ['每次出發依航線自動扣耐久（依遊戲公式計算）',
                       '剩一趟或低於 30% 用黃色提醒，真的損壞才用紅色',
@@ -9048,7 +9048,7 @@ window.showConfirm = showConfirm;
             setTimeout(() => { renderGroupInvBar(true); renderStockPanel(); }, 0);
         } else if (need.cost) tail = `（這個群組沒有追蹤魔導機械修理材料，未扣庫存）`;
         setTimeout(() => updateConfigSummary(t.id), 0);
-        return `自動修理 ${need.parts.map(k => PART_NAME_ZH[k]).join('、')}${tail}`;
+        return `耐久恢復 ${need.parts.map(k => PART_NAME_ZH[k]).join('、')}${tail}`;
     }
     // 水位：低於設定數量時在艦隊頁提醒
     const INV_LEVEL_KEY = 'sub_inv_level';
@@ -13905,14 +13905,14 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             if (!t.dur || plan.timed) return;
             const loss = routeDurLoss(t, plan.r || t.lastRoute), need = shipRepairNeed(t);
             const willBreak = PART_KEYS.filter(k => { const v = t.dur[k]; if (v == null || !loss[k]) return false; const cur = need && need.parts.includes(k) ? 100 : v; return cur * 300 - loss[k] <= 0; });
-            if (willBreak.length) { opts.notes = (opts.notes || []).slice(); opts.notes.push({ t: `${t.name}：這趟回港時 ${willBreak.map(k => PART_NAME_ZH[k]).join('、')} 會損壞，下次再出發會自動修理`, warn: true }); }
+            if (willBreak.length) { opts.notes = (opts.notes || []).slice(); opts.notes.push({ t: `${t.name}：這趟回港時 ${willBreak.map(k => PART_NAME_ZH[k]).join('、')} 會損壞，下次再出發會自動扣除修理材料`, warn: true }); }
         });
         const fixList = ok.map(({ t }) => ({ t, need: shipRepairNeed(t) })).filter(x => x.need);
         if (fixList.length) {
             opts.notes = (opts.notes || []).slice();
             const byG = {};
             fixList.forEach(({ t, need }) => {
-                opts.notes.push({ t: `${t.name}：先自動修理 ${need.parts.map(k => PART_NAME_ZH[k]).join('、')}（魔導機械修理材料 ${need.cost} 個）` });
+                opts.notes.push({ t: `${t.name}：出發時自動扣除修理材料 ${need.cost} 個（${need.parts.map(k => PART_NAME_ZH[k]).join('、')}耐久恢復）` });
                 const g = groupOf(t); byG[g] = (byG[g] || 0) + need.cost;
             });
             Object.entries(byG).forEach(([g, cost]) => {
