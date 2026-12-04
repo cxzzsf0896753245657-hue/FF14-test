@@ -1137,6 +1137,7 @@ window.UI_ACTIONS = {
         .cmp-del:hover { background: rgba(224,123,123,.12); }
         .dur-alert { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; font-weight: 600; }
         .dur-alert[hidden] { display: none; }
+        .dur-short { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 6px; font-size: 12px; background: rgba(224,123,123,.16); color: var(--warning-color, #e07b7b); }
         .dur-alert svg.ic { color: inherit !important; flex-shrink: 0; }
 
         /* ── 船艇小卡三按鈕：MD3 層次設計 ── */
@@ -1606,11 +1607,11 @@ window.UI_ACTIONS = {
         @media (max-width: 640px) { .stk-sum { padding: 0 10px; } .stk-sum:nth-child(3) { border-left: 0; } }
         .stk-groups { display: flex; flex-direction: column; gap: 10px; }
         .stk-table { border: 1px solid var(--edit-border); border-radius: 12px; overflow: hidden; }
-        .stk-tr { display: grid; grid-template-columns: minmax(130px, 1.2fr) 150px minmax(150px, 1.3fr) 150px minmax(130px, 1fr) 64px; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--edit-border); }
+        .stk-tr { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(170px, 1.1fr) minmax(150px, 1.2fr) minmax(170px, 1.1fr) minmax(130px, 1fr) 96px; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--edit-border); }
         .stk-tr:first-child { border-top: 0; }
         .stk-th { padding: 8px 14px; font-size: 12px; font-weight: 600; color: var(--text-muted); background: color-mix(in srgb, var(--text-color) 4%, transparent); }
         .stk-tr:not(.stk-th):hover { background: color-mix(in srgb, var(--text-color) 3%, transparent); }
-        .stk-td { display: flex; align-items: center; gap: 6px; min-width: 0; }
+        .stk-td { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; min-width: 0; }
         .stk-g { flex-direction: column; align-items: flex-start; gap: 0; }
         .stk-g b { font-size: 14px; color: var(--text-strong); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .stk-g small { font-size: 11.5px; color: var(--text-muted); }
@@ -1619,6 +1620,14 @@ window.UI_ACTIONS = {
         .stk-dim { color: var(--text-muted); font-size: 12px; }
         .stk-short { padding: 0 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700; background: var(--attn-bg); color: var(--attn-color); }
         .stk-act { justify-content: flex-end; }
+        .stk-bell { width: 28px; height: 28px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--text-muted); cursor: pointer; display: inline-grid; place-items: center; padding: 0; }
+        .stk-bell:hover { border-color: var(--edit-border); color: var(--accent-color); }
+        .stk-min { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
+        .sap-m { display: grid; grid-template-columns: 76px 1fr 16px; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-muted); }
+        .sap-m input { min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--edit-border); background: var(--edit-bg); color: var(--text-color); font: inherit; font-size: 13px; text-align: right; outline: none; }
+        .sap-m input:focus { border-color: var(--accent-color); }
+        .sap-m em { font-style: normal; }
+        .sap-hint { flex: 1; font-size: 11.5px; color: var(--text-muted); align-self: center; }
         .stk-plus { width: 28px; height: 28px; flex-shrink: 0; border-radius: 8px; border: 1px solid var(--edit-border); background: transparent; color: var(--text-muted); font-size: 14px; cursor: pointer; display: inline-grid; place-items: center; padding: 0; }
         .stk-plus:hover { border-color: var(--accent-color); color: var(--accent-color); }
         .stk-untracked { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-muted); }
@@ -1686,6 +1695,7 @@ window.UI_ACTIONS = {
         .ginv-item b { font-size: 14px; font-variant-numeric: tabular-nums; }
         .ginv-item small { opacity: .6; font-size: 11.5px; }
         .ginv-item.warn b, .ginv-item.warn small { color: var(--attn-color); opacity: 1; }
+        .ginv-item.bad, .ginv-item.bad b { color: var(--warning-color, #e07b7b); }
         .ginv-none { opacity: .55; }
         .ginv-acts { margin-left: auto; display: inline-flex; gap: 6px; }
         .ginv-btn { border: 1px solid var(--edit-border); background: transparent; color: inherit; border-radius: 7px; padding: 3px 9px; font-size: 12px; cursor: pointer; }
@@ -8160,8 +8170,11 @@ window.showConfirm = showConfirm;
             const broken = dm && (dm.v <= 0 || left === 0), low = dm && !broken && (dm.v < DUR_LOW || (left != null && left <= 1));
             da.hidden = !(broken || low);
             if (broken || low) {
+                const need = shipRepairNeed(t), sh = repairStockShort(t);
                 da.className = 'dur-alert ' + (broken ? 'dur-broken' : 'dur-low');
-                da.innerHTML = `${IC('triangle-alert')} ${broken ? `${PART_NAME_ZH[dm.k] || ''}已損壞，修理後才能出港` : `耐久最低 ${dm.v}%（${PART_NAME_ZH[dm.k] || ''}）${left != null ? `・約可再出 ${left} 趟` : ''}`}`;
+                da.innerHTML = broken && need
+                    ? `${IC('triangle-alert')} <span>${need.parts.map(k => PART_NAME_ZH[k]).join('、')}已損壞・再出發時自動修理（修理材料 ${need.cost} 個）${sh ? `<b class="dur-short">修理材料不夠：需 ${sh.need}，剩 ${sh.have}</b>` : ''}</span>`
+                    : `${IC('triangle-alert')} ${broken ? `${PART_NAME_ZH[dm.k] || ''}已損壞，修理後才能出港` : `耐久最低 ${dm.v}%（${PART_NAME_ZH[dm.k] || ''}）${left != null ? `・約可再出 ${left} 趟` : ''}`}`;
             }
         }
         const lpi = document.getElementById(`lpartsin-${id}`);
@@ -8722,6 +8735,8 @@ window.showConfirm = showConfirm;
             // 新的一趟：開始時間往後移，而且上一趟已經（差不多）回港。截圖更新同一趟只會微調時間，不算
             if (b.start && b.end > b.start && b.start !== a.start && (!a.start || (b.start - a.start > 10 * 60e3 && b.start >= a.end - 30 * 60e3))) {
                 const rt = b.route && b.route !== a.route ? shipLogRouteText(t) : '';
+                const fixed = shipAutoRepair(t);
+                if (fixed) add(t, 'repair', fixed);
                 const used = groupInvUseTanks(t), worn = shipDurApplyVoyage(t);
                 add(t, 'depart', `${rt ? '出發：' + rt + '，' : '開始計時，'}預計 ${subFmtEta(b.end)} 回港${used ? `，青磷水 −${used}` : ''}${worn ? '，' + worn : ''}`);
             }
@@ -8754,6 +8769,44 @@ window.showConfirm = showConfirm;
             return sum + (row && row[8] ? row[8] : 0);
         }, 0);
     }
+    // 已損壞（耐久 0）的部件：要修理哪些、要多少材料
+    function shipRepairNeed(t) {
+        if (!t.dur) return null;
+        const p = t.parts || {}, parts = [];
+        let cost = 0;
+        PART_KEYS.forEach(k => {
+            const v = t.dur[k]; if (v == null || v > 0) return;
+            parts.push(k);
+            const row = p[k] && (PARTS[k] || []).find(r => PART_CODE_TO_GRADE[r[0]] === p[k]);
+            cost += row && row[8] ? row[8] : 0;
+        });
+        return parts.length ? { parts, cost } : null;
+    }
+    // 群組的修理材料夠不夠修這次要修的部件（沒追蹤＝不判斷）
+    function repairStockShort(t, extraUsed = 0) {
+        const need = shipRepairNeed(t), inv = groupInv[groupOf(t)];
+        if (!need || !inv || inv.repair == null) return null;
+        const have = inv.repair - extraUsed;
+        return have < need.cost ? { need: need.cost, have: Math.max(0, have) } : null;
+    }
+    // 出發前自動修理損壞的部件：耐久回到 100%，扣群組的修理材料，回傳日誌文字
+    function shipAutoRepair(t) {
+        const need = shipRepairNeed(t); if (!need) return '';
+        need.parts.forEach(k => { t.dur[k] = 100; });
+        const inv = groupInv[groupOf(t)];
+        let tail = '';
+        if (inv && inv.repair != null) {
+            const before = inv.repair;
+            inv.repair = Math.max(0, before - need.cost);
+            tail = `，修理材料 −${need.cost}${before < need.cost ? `（庫存不夠，只剩 ${before}，已扣到 0）` : ''}`;
+            try { localStorage.setItem(GROUP_INV_KEY, JSON.stringify(groupInv)); } catch (e) {}
+            setTimeout(() => { renderGroupInvBar(true); renderStockPanel(); }, 0);
+        } else if (need.cost) tail = `（這個群組沒有追蹤修理材料，未扣庫存）`;
+        setTimeout(() => updateConfigSummary(t.id), 0);
+        return `自動修理 ${need.parts.map(k => PART_NAME_ZH[k]).join('、')}${tail}`;
+    }
+    // 提醒線：低於設定數量時在艦隊頁提醒
+    const invLow = (inv, k) => inv && inv[k] != null && inv[k + 'Min'] != null && inv[k] <= inv[k + 'Min'];
     function groupInvUseTanks(t) {
         const g = groupOf(t), inv = groupInv[g];
         if (!inv || inv.tank == null) return 0;
@@ -8783,16 +8836,24 @@ window.showConfirm = showConfirm;
         const bar = document.getElementById('groupInvBar'); if (!bar) return;
         if (typeof _viewGroups !== 'undefined' && _viewGroups !== null) { if (!bar.hidden) { bar.hidden = true; _ginvHtml = ''; } return; }
         let html = '';
+        // 損壞待修（不分有沒有追蹤庫存）
+        const scope = activeGroup === GROUP_ALL ? savedTimers : savedTimers.filter(t => groupOf(t) === activeGroup);
+        const broken = scope.filter(t => shipRepairNeed(t)), brokeShort = broken.filter(t => repairStockShort(t));
+        const fixHtml = broken.length ? `<span class="ginv-item ${brokeShort.length ? 'bad' : 'warn'}" title="${escAttr(broken.map(t => t.name).join('、'))}">待修理 <b>${broken.length}</b> 艘${brokeShort.length ? `・材料不夠修 <b>${escapeHtml(brokeShort.map(t => t.name).join('、'))}</b>` : '・再出發時自動修理'}</span>` : '';
         if (activeGroup === GROUP_ALL) {
             const gs = allGroupNames().filter(g => groupInv[g]);
-            if (gs.length) {
+            if (gs.length || fixHtml) {
                 const shortT = gs.filter(g => groupInv[g].tank != null && groupInv[g].tank < groupTankToday(g).need);
                 const shortR = gs.filter(g => { const v = groupInv[g].repair, all = groupRepairAll(g); return v != null && all && v < all; });
+                const lowT = gs.filter(g => invLow(groupInv[g], 'tank')), lowR = gs.filter(g => invLow(groupInv[g], 'repair'));
                 const parts = [];
+                if (lowT.length) parts.push(`<span class="ginv-item warn">青磷水低於提醒：<b>${escapeHtml(lowT.join('、'))}</b></span>`);
+                if (lowR.length) parts.push(`<span class="ginv-item warn">修理材料低於提醒：<b>${escapeHtml(lowR.join('、'))}</b></span>`);
                 if (shortT.length) parts.push(`<span class="ginv-item warn">今天青磷水不夠：<b>${escapeHtml(shortT.join('、'))}</b></span>`);
                 if (shortR.length) parts.push(`<span class="ginv-item warn">修理材料不夠全修：<b>${escapeHtml(shortR.join('、'))}</b></span>`);
                 if (!parts.length) parts.push(`<span class="ginv-item">庫存：${gs.length} 個群組今天都夠用</span>`);
-                html = `<div class="ginv-row ginv-sum">${parts.join('')}<span class="ginv-acts"><button type="button" class="ginv-btn" data-ginv-open="1">庫存管理</button></span></div>`;
+                if (!gs.length) parts.length = 0;
+                html = `<div class="ginv-row ginv-sum">${fixHtml}${parts.join('')}<span class="ginv-acts"><button type="button" class="ginv-btn" data-ginv-open="1">庫存管理</button></span></div>`;
             }
             if (!force && html === _ginvHtml) return;
             _ginvHtml = html; bar.innerHTML = html; bar.hidden = !html;
@@ -8802,16 +8863,16 @@ window.showConfirm = showConfirm;
         list.forEach(g => {
             const inv = groupInv[g] || {}, ga = escAttr(g);
             const name = activeGroup === GROUP_ALL ? `<span class="ginv-g">${escapeHtml(g)}</span>` : '';
-            let items = '';
-            if (inv.tank == null && inv.repair == null) items = `<span class="ginv-none">還沒設定這個群組的庫存</span>`;
+            let items = fixHtml;
+            if (inv.tank == null && inv.repair == null) items += `<span class="ginv-none">還沒設定這個群組的庫存</span>`;
             else {
                 if (inv.tank != null) {
                     const td = groupTankToday(g);
-                    items += `<span class="ginv-item${inv.tank < td.need ? ' warn' : ''}" title="今天已回港或會回港、可以派出的船，依下次航線估算">青磷水 <b>${inv.tank}</b> 桶<small>${td.n ? `今天需 ${td.need} 桶（${td.n} 艘）${inv.tank < td.need ? `，差 ${td.need - inv.tank}` : ''}` : '今天沒有船要派'}</small></span>`;
+                    items += `<span class="ginv-item${inv.tank < td.need || invLow(inv, 'tank') ? ' warn' : ''}" title="今天已回港或會回港、可以派出的船，依下次航線估算">青磷水 <b>${inv.tank}</b> 桶<small>${td.n ? `今天需 ${td.need} 桶（${td.n} 艘）${inv.tank < td.need ? `，差 ${td.need - inv.tank}` : ''}` : '今天沒有船要派'}${invLow(inv, 'tank') ? `・低於提醒 ${inv.tankMin}` : ''}</small></span>`;
                 }
                 if (inv.repair != null) {
                     const all = groupRepairAll(g);
-                    items += `<span class="ginv-item${all && inv.repair < all ? ' warn' : ''}" title="${all ? `這個群組的船全部修一次要 ${all} 個` : '船還沒有設定配件'}">修理材料 <b>${inv.repair}</b> 個${all ? `<small>全修一次 ${all} 個</small>` : ''}</span>`;
+                    items += `<span class="ginv-item${(all && inv.repair < all) || invLow(inv, 'repair') ? ' warn' : ''}" title="${all ? `這個群組的船全部修一次要 ${all} 個` : '船還沒有設定配件'}">修理材料 <b>${inv.repair}</b> 個<small>${all ? `全修一次 ${all} 個` : ''}${invLow(inv, 'repair') ? `・低於提醒 ${inv.repairMin}` : ''}</small></span>`;
                 }
             }
             const acts = `<span class="ginv-acts">${inv.repair != null ? `<button type="button" class="ginv-btn" data-ginv-repair="${ga}">修理</button>` : ''}<button type="button" class="ginv-btn" data-ginv-edit="${ga}">${inv.tank == null && inv.repair == null ? '設定庫存' : '設定'}</button></span>`;
@@ -8841,7 +8902,7 @@ window.showConfirm = showConfirm;
         if ((old.tank ?? null) !== inv.tank) ch.push(`青磷水 ${old.tank ?? '—'} → ${inv.tank ?? '不追蹤'}`);
         if ((old.repair ?? null) !== inv.repair) ch.push(`修理材料 ${old.repair ?? '—'} → ${inv.repair ?? '不追蹤'}`);
         if (!ch.length) return;
-        groupInv[g] = { tank: inv.tank, repair: inv.repair };
+        groupInv[g] = { ...old, tank: inv.tank, repair: inv.repair };
         shipLogAdd({ id: '', ship: g, type: 'stock', text: ch.join('、') });
         saveGroupInv();
     }
@@ -9118,6 +9179,8 @@ window.showConfirm = showConfirm;
             if (inv.tank != null) { tracked++; totTank += inv.tank; totNeed += td.need; totShips += td.n; if (lack) short.push(g); }
             if (inv.repair != null) totRep += inv.repair;
             if (inv.tank == null && inv.repair == null) { untracked.push(g); return; }
+            const lowTag = k => invLow(inv, k) ? `<span class="stk-short" title="低於提醒線 ${inv[k + 'Min']}">低於提醒</span>` : '';
+            const minTxt = k => inv[k + 'Min'] != null ? `<span class="stk-min" title="低於這個數量時在艦隊頁提醒">提醒 ≤ ${inv[k + 'Min']}</span>` : '';
             const today = inv.tank == null ? '<span class="stk-dim">—</span>'
                 : !td.n ? '<span class="stk-dim">今天沒有船要派</span>'
                 : `需 <b>${td.need}</b> 桶<span class="stk-dim">（${td.n} 艘）</span>${lack ? `<span class="stk-short">差 ${td.need - inv.tank}</span>` : ''}`;
@@ -9126,11 +9189,11 @@ window.showConfirm = showConfirm;
                 : `${all} 個<span class="stk-dim">・可修 ${Math.floor(inv.repair / all)} 次</span>${repWarn ? '<span class="stk-short">不夠</span>' : ''}`;
             rowsHtml.push(`<div class="stk-tr${lack || repWarn ? ' warn' : ''}" role="row">`
                 + `<span class="stk-td stk-g" role="cell"><b>${escapeHtml(g)}</b><small>${nShips} 艘</small></span>`
-                + `<span class="stk-td" role="cell" data-label="青磷水">${spin('tank', ga, inv.tank, g + ' 青磷水')}${addBtn('tank', ga, g + ' 青磷水')}</span>`
+                + `<span class="stk-td" role="cell" data-label="青磷水">${spin('tank', ga, inv.tank, g + ' 青磷水')}${addBtn('tank', ga, g + ' 青磷水')}${minTxt('tank')}${lowTag('tank')}</span>`
                 + `<span class="stk-td stk-txt" role="cell" data-label="今天">${today}</span>`
-                + `<span class="stk-td" role="cell" data-label="修理材料">${spin('repair', ga, inv.repair, g + ' 修理材料')}${addBtn('repair', ga, g + ' 修理材料')}</span>`
+                + `<span class="stk-td" role="cell" data-label="修理材料">${spin('repair', ga, inv.repair, g + ' 修理材料')}${addBtn('repair', ga, g + ' 修理材料')}${minTxt('repair')}${lowTag('repair')}</span>`
                 + `<span class="stk-td stk-txt" role="cell" data-label="全修一次">${full}</span>`
-                + `<span class="stk-td stk-act" role="cell">${inv.repair != null ? `<button type="button" class="ginv-btn" data-ginv-repair="${ga}">修理</button>` : ''}</span></div>`);
+                + `<span class="stk-td stk-act" role="cell"><button type="button" class="stk-bell" data-stk-min="${ga}" title="設定低於多少時提醒" aria-label="${escAttr(g)} 提醒設定">${IC('bell')}</button>${inv.repair != null ? `<button type="button" class="ginv-btn" data-ginv-repair="${ga}">修理</button>` : ''}</span></div>`);
         });
         const head = `<div class="stk-tr stk-th" role="row"><span role="columnheader">群組</span><span role="columnheader">青磷水（桶）</span><span role="columnheader">今天</span><span role="columnheader">修理材料（個）</span><span role="columnheader">全修一次</span><span role="columnheader"></span></div>`;
         document.getElementById('stkGroups').innerHTML = (rowsHtml.length ? `<div class="stk-table" role="table" aria-label="各群組庫存">${head}${rowsHtml.join('')}</div>` : '<div class="stk-empty">還沒有追蹤任何群組。點下面的群組開始追蹤。</div>')
@@ -9178,6 +9241,38 @@ window.showConfirm = showConfirm;
             pop.style.top = (r.bottom + 6 + pop.offsetHeight > innerHeight - 8 ? r.top - 6 - pop.offsetHeight : r.bottom + 6) + 'px';
             pop.querySelector('input').focus();
         };
+        // 提醒線設定：青磷水、修理材料各自「低於多少時提醒」（留空＝不提醒）
+        const minOpen = btn => {
+            const g = btn.dataset.stkMin, inv = groupInv[g] || {};
+            if (popCtx && popCtx.min === g && !pop.hidden) return popClose();
+            popCtx = { min: g };
+            pop.innerHTML = `<div class="sap-t">${escapeHtml(g)}・低於多少時提醒</div>`
+                + `<label class="sap-m"><span>青磷水 ≤</span><input type="text" inputmode="numeric" data-min="tank" value="${inv.tankMin ?? ''}" placeholder="不提醒"><em>桶</em></label>`
+                + `<label class="sap-m"><span>修理材料 ≤</span><input type="text" inputmode="numeric" data-min="repair" value="${inv.repairMin ?? ''}" placeholder="不提醒"><em>個</em></label>`
+                + `<div class="sap-c"><span class="sap-hint">低於時會在艦隊頁提醒</span><button type="button" class="ginv-btn" data-min-ok>儲存</button></div>`;
+            pop.hidden = false;
+            const r = btn.getBoundingClientRect();
+            pop.style.left = Math.max(8, Math.min(r.right - pop.offsetWidth, innerWidth - pop.offsetWidth - 8)) + 'px';
+            pop.style.top = (r.bottom + 6 + pop.offsetHeight > innerHeight - 8 ? r.top - 6 - pop.offsetHeight : r.bottom + 6) + 'px';
+            pop.querySelector('input').focus();
+        };
+        const minSave = () => {
+            const g = popCtx && popCtx.min; if (!g) return;
+            const vals = {};
+            for (const inp of pop.querySelectorAll('[data-min]')) {
+                const v = inp.value.trim();
+                if (v === '') { vals[inp.dataset.min] = null; continue; }
+                const n = Number(v);
+                if (!Number.isFinite(n) || n < 0 || n % 1) { fieldError(inp, '請輸入 0 以上的整數'); return; }
+                vals[inp.dataset.min] = n;
+            }
+            const inv = groupInv[g] || (groupInv[g] = { tank: null, repair: null });
+            inv.tankMin = vals.tank; inv.repairMin = vals.repair;
+            if (inv.tankMin == null) delete inv.tankMin;
+            if (inv.repairMin == null) delete inv.repairMin;
+            popClose(); saveGroupInv(); renderStockPanel(true);
+            showToast(`已更新「${g}」的提醒設定`);
+        };
         const popAdd = n => {
             if (!popCtx) return;
             const { k, g } = popCtx; popClose();
@@ -9192,10 +9287,12 @@ window.showConfirm = showConfirm;
                 popAdd(n);
             }
         });
-        pop.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pop.querySelector('[data-sap-ok]').click(); } else if (e.key === 'Escape') popClose(); });
-        document.addEventListener('pointerdown', e => { if (!pop.hidden && !e.target.closest('#stkAddPop, [data-stk-pop]')) popClose(); }, true);
+        pop.addEventListener('click', e => { if (e.target.closest('[data-min-ok]')) minSave(); });
+        pop.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); (pop.querySelector('[data-sap-ok]') || pop.querySelector('[data-min-ok]')).click(); } else if (e.key === 'Escape') popClose(); });
+        document.addEventListener('pointerdown', e => { if (!pop.hidden && !e.target.closest('#stkAddPop, [data-stk-pop], [data-stk-min]')) popClose(); }, true);
         panel.addEventListener('click', e => {
             const pb = e.target.closest('[data-stk-pop]'); if (pb) return popOpen(pb);
+            const mb = e.target.closest('[data-stk-min]'); if (mb) return minOpen(mb);
             const tr = e.target.closest('[data-stk-track]');
             if (tr) {
                 const g = tr.dataset.stkTrack;
@@ -13464,6 +13561,29 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             return `<li class="rd-row"><div class="rd-l"><div class="rd-name">${escapeHtml(t.name)}${auto}</div><div class="rd-meta">${where}${lv ? `<span class="rd-dot">・</span>${lv}` : ''}</div></div>`
                 + (same ? '' : `<div class="rd-eta"><small>回港</small>${etas[i]}</div>`) + '</li>';
         }).join('') + '</ul>';
+        // 自動修理：每艘船要修的部件、各群組材料夠不夠
+        // 這趟回港時會損壞的部件（修理後的耐久扣掉這趟的消耗 ≤ 0）
+        ok.forEach(({ t, plan }) => {
+            if (!t.dur || plan.timed) return;
+            const loss = routeDurLoss(t, plan.r || t.lastRoute), need = shipRepairNeed(t);
+            const willBreak = PART_KEYS.filter(k => { const v = t.dur[k]; if (v == null || !loss[k]) return false; const cur = need && need.parts.includes(k) ? 100 : v; return cur * 300 - loss[k] <= 0; });
+            if (willBreak.length) { opts.notes = (opts.notes || []).slice(); opts.notes.push({ t: `${t.name}：這趟回港時 ${willBreak.map(k => PART_NAME_ZH[k]).join('、')} 會損壞，下次再出發會自動修理`, warn: true }); }
+        });
+        const fixList = ok.map(({ t }) => ({ t, need: shipRepairNeed(t) })).filter(x => x.need);
+        if (fixList.length) {
+            opts.notes = (opts.notes || []).slice();
+            const byG = {};
+            fixList.forEach(({ t, need }) => {
+                opts.notes.push({ t: `${t.name}：先自動修理 ${need.parts.map(k => PART_NAME_ZH[k]).join('、')}（修理材料 ${need.cost} 個）` });
+                const g = groupOf(t); byG[g] = (byG[g] || 0) + need.cost;
+            });
+            Object.entries(byG).forEach(([g, cost]) => {
+                const inv = groupInv[g];
+                if (!inv || inv.repair == null) opts.notes.push({ t: `「${g}」沒有追蹤修理材料，修理不會扣庫存` });
+                else if (inv.repair < cost) opts.notes.push({ t: `「${g}」修理材料不夠：需要 ${cost} 個，只剩 ${inv.repair} 個（出發後會扣到 0）`, warn: true });
+                else opts.notes.push({ t: `「${g}」修理材料 ${inv.repair} → ${inv.repair - cost} 個` });
+            });
+        }
         if (opts.notes && opts.notes.length) h += '<ul class="rd-notes">' + opts.notes.map(n => `<li${n.warn ? ' class="warn"' : ''}>${n.warn ? IC('triangle-alert') + ' ' : ''}${escapeHtml(n.t)}</li>`).join('') + '</ul>';
         if (bad.length) h += `<div class="rd-skip"><div class="rd-skip-t">${IC('triangle-alert')} 跳過 ${bad.length} 艘</div><ul>`
             + bad.map(({ t, plan }) => `<li><b>${escapeHtml(t.name)}</b>：${escapeHtml(plan.err)}</li>`).join('') + '</ul></div>';
