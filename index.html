@@ -2273,7 +2273,8 @@ window.UI_ACTIONS = {
         #subConfigModal .sub-part-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
         #subConfigModal .sub-part-item { min-width: 0; }
         #subConfigModal .sub-part-item select { width: 100%; height: 36px; box-sizing: border-box; }
-        #subConfigModal .cfg-dur input { height: 32px; }
+        #subConfigModal .cfg-dur input { height: 32px; width: 76px; flex: none; text-align: center; }
+        #subConfigModal .cfg-dur::before { content: '耐久'; font-size: 11.5px; color: var(--text-faint); margin-right: 2px; }
         #subConfigModal .cfg-dur > span { width: 14px; flex-shrink: 0; }
         #subConfigModal .sub-stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
         #subConfigModal .sub-stat-value { width: 100%; }
