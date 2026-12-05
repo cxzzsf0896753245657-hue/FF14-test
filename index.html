@@ -671,9 +671,8 @@ window.UI_ACTIONS = {
         #sponsorPop .sp-link span { margin-left: auto; opacity: .6; }
         #sponsorPop button.sp-link { width: 100%; background: transparent; font-family: inherit; cursor: pointer; text-align: left; }
         #sponsorPop .sp-link:hover { border-color: rgba(249,115,22,.6); color: #f97316; }
-        #sponsorPop .sp-pending { cursor: default; opacity: .75; justify-content: flex-start; }
-        #sponsorPop .sp-pending:hover, #sponsorPop .sp-link.sp-pending:hover { border-color: var(--edit-border); color: inherit; }
-        #sponsorPop .sp-link .sp-pend-tag { opacity: 1; margin-left: auto; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; color: var(--attn-color); background: color-mix(in srgb, var(--attn-color) 16%, transparent); }
+        #sponsorPop .sp-pending { cursor: default; border-style: dashed; color: var(--text-faint); }
+        #sponsorPop .sp-pending:hover { border-color: var(--edit-border); color: var(--text-faint); }
         @media (max-width: 640px) { #sponsorPop { top: 56px; right: 10px; } }
 
         /* ── 使用說明抽屜（步驟優先、重點突出）── */
@@ -14472,7 +14471,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
 <button type="button" id="sponsorBtn" data-on-click="a159" aria-haspopup="dialog" aria-expanded="false" aria-controls="sponsorPop"><svg class="ic ic-fish" aria-hidden="true"><use href="#i-fish"/></svg> 贊助貓罐頭</button>
 <div id="sponsorPop" role="dialog" aria-label="贊助貓罐頭" hidden>
     <a class="sp-link" href="https://ganknow.com/cxz089675/tip" target="_blank" rel="noopener"><svg class="ic ic-fish" aria-hidden="true"><use href="#i-fish"/></svg> 用 Ganknow 贊助 <span aria-hidden="true">↗</span></a>
-    <div class="sp-link sp-pending" aria-disabled="true">傳送門 <span class="sp-pend-tag">審核中</span></div>
+    <div class="sp-link sp-pending" aria-disabled="true"><svg class="ic ic-hourglass" aria-hidden="true"><use href="#i-hourglass"/></svg> 傳送門審核中</div>
 </div>
 <div id="rpGlobalTip"></div>
 <script>
