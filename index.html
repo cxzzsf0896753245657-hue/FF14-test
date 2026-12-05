@@ -2205,33 +2205,6 @@ window.UI_ACTIONS = {
         .sub-modal-close { cursor:pointer; background:none; border:none; color:var(--text-color); font-size:18px; line-height:1; }
         .sub-modal-section-title { font-size:13px; color:var(--accent-color); font-weight:bold; margin:14px 0 8px; border-left:3px solid var(--accent-color); padding-left:8px; }
         .sub-modal-section-title:first-of-type { margin-top:0; }
-        .cfg-sec { margin: 0; }
-        .cfg-sec > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; user-select: none; }
-        .cfg-sec > summary::-webkit-details-marker { display: none; }
-        .cfg-sec > summary::after { content: ''; width: 7px; height: 7px; border-right: 2px solid var(--text-faint); border-bottom: 2px solid var(--text-faint); transform: rotate(-45deg); margin-left: auto; margin-right: 4px; transition: transform .15s; flex-shrink: 0; }
-        .cfg-sec[open] > summary::after { transform: rotate(45deg); }
-        .cfg-sec > summary:hover .cfg-sec-t { text-decoration: underline; text-underline-offset: 3px; }
-        .cfg-sec-t { flex-shrink: 0; }
-        .cfg-sec-v { font-weight: normal; font-size: 12.5px; color: var(--text-color); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .cfg-sec-v b { color: var(--text-strong); font-weight: 600; }
-        .cfg-sec-v .muted { color: var(--text-faint); }
-        .cfg-sec-on { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-right: 6px; color: var(--accent-color); background: rgba(var(--accent-rgb),.14); }
-        .cfg-sec { border-top: 1px solid var(--edit-border); padding: 2px 0; }
-        .cfg-sec + .cfg-sec, .sub-modal-actions { }
-        .cfg-sec > summary.sub-modal-section-title { margin: 8px 0; padding-top: 4px; padding-bottom: 4px; }
-        .cfg-sec[open] { padding-bottom: 10px; }
-        .cfg-an-more { margin-top: 8px; border: 1px solid var(--edit-border); border-radius: 8px; padding: 0 10px; }
-        .cfg-an-more > summary { cursor: pointer; padding: 7px 0; font-size: 12.5px; color: var(--text-muted); list-style: none; display: flex; align-items: center; gap: 6px; }
-        .cfg-an-more > summary::-webkit-details-marker { display: none; }
-        .cfg-an-more > summary::before { content: '▸'; font-size: 11px; transition: transform .15s; }
-        .cfg-an-more[open] > summary::before { transform: rotate(90deg); }
-        .cfg-an-more[open] { padding-bottom: 10px; }
-        .cfg-an-more .cfg-an-desc { margin-top: 0; }
-        .cfg-an-gold-sum { margin-top: 8px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
-        .cfg-an-gold-sum svg.ic { width: 15px; height: 15px; flex-shrink: 0; }
-        .cfg-an-gold-sum.ok { color: var(--accent-color); }
-        .cfg-an-gold-sum.warn { color: var(--attn-color); }
-        .cfg-an-gold-sum.bad { color: var(--warning-color, #e07b7b); }
         .cfg-rt-note { font-weight:normal; color: var(--sub-text-color, #999); font-size:12px; margin-left:8px; opacity:.85; }
         .cfg-rt { border:1px solid var(--edit-border); border-radius:10px; padding:10px; background: rgba(var(--accent-rgb,167,139,219),.04); }
         .cfg-rt-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
@@ -2286,6 +2259,33 @@ window.UI_ACTIONS = {
         .sub-stat-item label { font-size:11px; color: var(--accent-color); margin-left:2px; }
         .sub-stat-value { width:110px; box-sizing:border-box; background: rgba(var(--accent-rgb),0.08); color: var(--accent-color); border:1px dashed var(--edit-border); padding:6px 10px; border-radius:6px; font-size:15px; font-weight:800; text-align:center; user-select:none; }
         .sub-modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+        /* 船艇設定：視覺整理（間距、分隔、外觀） */
+        #subConfigModal .sub-modal-box { padding: 22px 24px 18px; }
+        #subConfigModal .sub-modal-title { margin-bottom: 14px; }
+        #subConfigModal .sub-modal-section-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 0; font-size: 14px; letter-spacing: .02em; margin: 22px 0 12px; padding: 18px 0 0 0; border-left: 0; border-top: 1px solid var(--edit-border); color: var(--text-strong); }
+        #subConfigModal .sub-modal-section-title::before { content: ''; width: 4px; height: 14px; border-radius: 2px; background: var(--accent-color); margin-right: 8px; align-self: center; flex-shrink: 0; }
+        #subConfigModal .sub-modal-title + .sub-modal-section-title { margin-top: 4px; padding-top: 0; border-top: 0; }
+        #subConfigModal .cfg-rt-note { font-size: 12px; color: var(--text-faint); opacity: 1; margin-left: 10px; letter-spacing: 0; }
+        #subConfigModal .edit-label, #subConfigModal .sub-part-item label, #subConfigModal .sub-stat-item label { font-size: 12px; color: var(--text-muted); margin-left: 1px; }
+        #subConfigModal .u62 { margin-bottom: 0 !important; row-gap: 12px; }
+        #subConfigModal .sub-part-grid { row-gap: 14px; margin-bottom: 0; }
+        #subConfigModal .sub-part-item { gap: 6px; }
+        #subConfigModal .sub-stat-grid { margin-bottom: 0; }
+        #subConfigModal .sub-stat-item { gap: 6px; }
+        #subConfigModal .sub-stat-value { border: 1px solid var(--edit-border); border-style: solid; background: rgba(var(--accent-rgb), .07); padding: 9px 10px; border-radius: 8px; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        #subConfigModal .cfg-rt { padding: 14px; border-radius: 12px; }
+        #subConfigModal .cfg-rt-sum { margin-top: 12px; }
+        #subConfigModal .cfg-rd-desc { font-size: 12.5px; color: var(--text-muted); }
+        #subConfigModal .cfg-an { gap: 14px; }
+        #subConfigModal .cfg-an-desc, #subConfigModal .cfg-an-hours { font-size: 12.5px; color: var(--text-muted); line-height: 1.6; }
+        #subConfigModal .cfg-an-gold-chk { display: flex; flex-direction: column; gap: 14px; }
+        #subConfigModal .cfg-an-preview { border-style: solid; background: rgba(var(--accent-rgb), .06); border-color: rgba(var(--accent-rgb), .35); padding: 12px 14px; border-radius: 10px; line-height: 1.7; }
+        #subConfigModal .cfg-an-salv { border-radius: 10px; }
+        #subConfigModal .sub-modal-actions { margin-top: 0; padding-top: 14px; }
+        @media (max-width: 640px) {
+            #subConfigModal .sub-modal-box { padding: 16px 14px 14px; }
+            #subConfigModal .sub-modal-section-title { margin: 18px 0 10px; padding-top: 14px; }
+        }
         /* 船艇設定：欄位對齊（同一排等高、各區塊撐滿同一寬度） */
         #subConfigModal .u62 { display: grid !important; grid-template-columns: minmax(0, 1.3fr) 104px minmax(0, 1.2fr) minmax(0, 1.5fr); gap: 10px; align-items: end; }
         #subConfigModal .u62 .edit-group { min-width: 0 !important; flex: none !important; }
@@ -2303,15 +2303,13 @@ window.UI_ACTIONS = {
         #subConfigModal .cfg-dur input { height: 32px; width: 76px; flex: none; text-align: center; }
         #subConfigModal .cfg-dur::before { content: '耐久'; font-size: 11.5px; color: var(--text-faint); margin-right: 2px; }
         #subConfigModal .cfg-dur > span { width: 14px; flex-shrink: 0; }
-        #subConfigModal .sub-stat-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 12px 0 12px; padding: 8px 10px; border-radius: 8px; background: rgba(var(--accent-rgb),.06); border: 1px dashed var(--edit-border); cursor: help; }
-        #subConfigModal .sub-stat-head { font-size: 12px; font-weight: 700; color: var(--accent-color); margin-right: 4px; }
-        #subConfigModal .sub-stat-item { flex-direction: row; align-items: baseline; gap: 4px; }
-        #subConfigModal .sub-stat-item label { margin: 0; font-size: 12px; color: var(--text-muted); }
-        #subConfigModal .sub-stat-value { width: auto; padding: 0; border: 0; background: none; font-size: 14px; }
+        #subConfigModal .sub-stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+        #subConfigModal .sub-stat-value { width: 100%; }
         @media (max-width: 640px) {
             #subConfigModal .u62 { grid-template-columns: minmax(0, 1fr) 104px; }
             #subConfigModal .u62 .edit-group:nth-child(n+3) { grid-column: 1 / -1; }
             #subConfigModal .sub-part-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+            #subConfigModal .sub-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
         /* 卡片次要操作按鈕：與 delete-btn 同風格，僅顏色區分 */
 
@@ -5714,7 +5712,7 @@ window.icHtml = function (t) {
             </div>
         </div>
 
-        <div class="sub-modal-section-title">配件<span class="cfg-rt-note" title="耐久照遊戲裡的百分比填；之後每次出發會依航線自動扣，扣除修理材料後回到 100%">耐久選填，出發自動扣</span></div>
+        <div class="sub-modal-section-title">配件（部位等級）<span class="cfg-rt-note">耐久選填，照遊戲裡的百分比填；之後每次送出會依路線自動扣，記錄修理後回到 100%</span></div>
         <div class="sub-part-grid">
             <div class="sub-part-item"><label for="cfg-part-hull">船體</label><select id="cfg-part-hull"></select><span class="cfg-dur"><input type="number" id="cfg-dur-hull" min="0" max="100" step="0.01" inputmode="decimal" placeholder="耐久" aria-label="船體耐久"><span>%</span></span></div>
             <div class="sub-part-item"><label for="cfg-part-stern">船尾</label><select id="cfg-part-stern"></select><span class="cfg-dur"><input type="number" id="cfg-dur-stern" min="0" max="100" step="0.01" inputmode="decimal" placeholder="耐久" aria-label="船尾耐久"><span>%</span></span></div>
@@ -5722,17 +5720,16 @@ window.icHtml = function (t) {
             <div class="sub-part-item"><label for="cfg-part-bridge">艦橋</label><select id="cfg-part-bridge"></select><span class="cfg-dur"><input type="number" id="cfg-dur-bridge" min="0" max="100" step="0.01" inputmode="decimal" placeholder="耐久" aria-label="艦橋耐久"><span>%</span></span></div>
         </div>
 
-        <div class="sub-stat-grid" title="依等級＋配件自動計算；等級低於 51 時只算配件加成">
-            <span class="sub-stat-head">性能</span>
-            <div class="sub-stat-item"><label>探索</label><div class="sub-stat-value" id="cfg-stat-explore">0</div></div>
-            <div class="sub-stat-item"><label>收集</label><div class="sub-stat-value" id="cfg-stat-gather">0</div></div>
-            <div class="sub-stat-item"><label>航速</label><div class="sub-stat-value" id="cfg-stat-speed">0</div></div>
-            <div class="sub-stat-item"><label>航距</label><div class="sub-stat-value" id="cfg-stat-range">0</div></div>
+        <div class="sub-modal-section-title">性能<span class="cfg-rt-note" title="等級低於 51 時，等級基礎值視為 0，只計算配件加成">依等級＋配件自動計算・51 級以下只算配件</span></div>
+        <div class="sub-stat-grid">
+            <div class="sub-stat-item"><label>探索性能</label><div class="sub-stat-value" id="cfg-stat-explore">0</div></div>
+            <div class="sub-stat-item"><label>收集性能</label><div class="sub-stat-value" id="cfg-stat-gather">0</div></div>
+            <div class="sub-stat-item"><label>巡航速度</label><div class="sub-stat-value" id="cfg-stat-speed">0</div></div>
+            <div class="sub-stat-item"><label>航行距離</label><div class="sub-stat-value" id="cfg-stat-range">0</div></div>
             <div class="sub-stat-item"><label>恩惠</label><div class="sub-stat-value" id="cfg-stat-favor">0</div></div>
         </div>
 
-        <details class="cfg-sec" id="cfg-sec-rt">
-        <summary class="sub-modal-section-title cfg-sec-sum"><span class="cfg-sec-t">目前航線</span><span class="cfg-sec-v" id="cfg-sec-rt-v"></span></summary>
+        <div class="sub-modal-section-title">目前航線<span class="cfg-rt-note">選填・「再出發」會照這條航線</span></div>
         <div class="cfg-rt">
             <div class="cfg-rt-bar">
                 <select id="cfg-rt-map" class="cfg-rt-map" aria-label="海域" data-on-change="a126"></select>
@@ -5745,11 +5742,8 @@ window.icHtml = function (t) {
             <div class="cfg-rt-grid" id="cfg-rt-grid"></div>
             <div class="cfg-rt-sum" id="cfg-rt-sum"></div>
         </div>
-        </details>
 
-        <details class="cfg-sec" id="cfg-sec-rd">
-        <summary class="sub-modal-section-title cfg-sec-sum"><span class="cfg-sec-t">再出發方式</span><span class="cfg-sec-v" id="cfg-sec-rd-v"></span></summary>
-        <span class="cfg-rt-note cfg-rd-note" id="cfg-rd-note" hidden></span>
+        <div class="sub-modal-section-title">再出發方式<span class="cfg-rt-note" id="cfg-rd-note">沒開自動導航時使用</span></div>
         <div class="cfg-rd" id="cfg-rd">
             <div class="fleet-layout-toggle cfg-rd-modes" role="radiogroup" aria-label="再出發方式">
                 <button type="button" data-rd="route" data-on-click="a156">上一次航線</button>
@@ -5762,10 +5756,8 @@ window.icHtml = function (t) {
             </div>
             <div class="cfg-rd-desc" id="cfg-rd-desc"></div>
         </div>
-        </details>
 
-        <details class="cfg-sec" id="cfg-sec-an">
-        <summary class="sub-modal-section-title cfg-sec-sum" title="開啟後，「再出發」會依目標自動規劃下一趟"><span class="cfg-sec-t">自動導航</span><span class="cfg-sec-v" id="cfg-sec-an-v"></span></summary>
+        <div class="sub-modal-section-title">自動導航<span class="cfg-rt-note">開啟後，「再出發」會依目標自動規劃下一趟</span></div>
         <div class="cfg-an" id="cfg-an">
             <label class="cfg-an-switch"><input type="checkbox" id="cfg-an-on" data-on-change="a137"><span class="cfg-an-knob" aria-hidden="true"></span><span class="cfg-an-switch-txt">開啟自動導航</span></label>
             <div class="cfg-an-body" id="cfg-an-body">
@@ -5775,6 +5767,7 @@ window.icHtml = function (t) {
                     <button type="button" data-mode="chart" data-on-click="a133"><svg class="ic ic-map" aria-hidden="true"><use href="#i-map"/></svg> 開圖</button>
                     <button type="button" data-mode="gold" data-on-click="a133"><svg class="ic ic-coins" aria-hidden="true"><use href="#i-coins"/></svg> 撈金</button>
                 </div>
+                <div class="cfg-an-desc" id="cfg-an-desc"></div>
                 <div class="cfg-an-loot" id="cfg-an-loot">
                     <div class="cfg-an-pickrow">
                         <div class="cfg-an-field">
@@ -5817,23 +5810,14 @@ window.icHtml = function (t) {
                         <button type="button" data-route="MROJZ" data-on-click="a145">MROJZ</button>
                     </div>
                     <div class="cfg-an-gold-route" id="cfg-an-gold-route"></div>
-                    <div class="cfg-an-gold-sum" id="cfg-an-gold-sum"></div>
-                    <details class="cfg-an-more" id="cfg-an-gold-more">
-                        <summary>詳細條件與沉船表</summary>
-                        <div class="cfg-an-gold-chk" id="cfg-an-gold-chk"></div>
-                        <div class="cfg-an-salv" id="cfg-an-salv"></div>
-                        <div class="cfg-an-gold-adv" id="cfg-an-gold-adv"></div>
-                    </details>
+                    <div class="cfg-an-gold-chk" id="cfg-an-gold-chk"></div>
+                    <div class="cfg-an-salv" id="cfg-an-salv"></div>
+                    <div class="cfg-an-gold-adv" id="cfg-an-gold-adv"></div>
                 </div>
                 <div class="cfg-an-preview" id="cfg-an-preview" aria-live="polite"></div>
-                <details class="cfg-an-more" id="cfg-an-info">
-                    <summary>說明</summary>
-                    <div class="cfg-an-desc" id="cfg-an-desc"></div>
-                    <div class="cfg-an-hours" id="cfg-an-hours"></div>
-                </details>
+                <div class="cfg-an-hours" id="cfg-an-hours"></div>
             </div>
         </div>
-        </details>
 
         <div class="sub-modal-actions">
             <button type="button" class="btn-top" data-on-click="a88">取消</button>
@@ -8205,13 +8189,6 @@ window.showConfirm = showConfirm;
         cfgRtRender();
         cfgAnOpen(t);
         cfgRdOpen(t);
-        { const on = !!cfgAn.on, hasRt = cfgRt.secIds.length > 0;
-          document.getElementById('cfg-sec-rt').open = !on && !hasRt;
-          document.getElementById('cfg-sec-rd').open = false;
-          document.getElementById('cfg-sec-an').open = on;
-          document.getElementById('cfg-an-info').open = false;
-          document.getElementById('cfg-an-gold-more').open = false; }
-        cfgSecSum();
         document.getElementById('subConfigModal').style.display = 'flex';
     }
 
@@ -8291,33 +8268,6 @@ window.showConfirm = showConfirm;
         if (lv && calc.minRank > lv) parts.push(`<span class="bad">需要 <b>${calc.minRank}</b> 級</span>`);
         sum.innerHTML = parts.join('');
     }
-
-    // 船艇設定：收合區塊的一行摘要
-    function cfgSecSum() {
-        const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
-        const ids = cfgRt.secIds || [];
-        if (!ids.length) set('cfg-sec-rt-v', '<span class="muted">未設定</span>');
-        else {
-            const t1 = document.querySelector('#cfg-rt-sum span');
-            set('cfg-sec-rt-v', `${escapeHtml(MAP_NAMES[cfgRt.mapId] || '')} <b>${ids.map(id => escapeHtml((SECTOR_MAP.get(id) || [])[2] || '?')).join('→')}</b>${t1 ? `<span class="muted">・${escapeHtml(t1.textContent)}</span>` : ''}`);
-        }
-        if (cfgAn.on) set('cfg-sec-rd-v', '<span class="muted">依自動導航</span>');
-        else if (cfgRd.mode === 'time') { const m = cfgRdMins(); set('cfg-sec-rd-v', `剩餘時間${m ? ` <b>${subFmtMins(m)}</b>` : ''}`); }
-        else set('cfg-sec-rd-v', '上一次航線');
-        if (!cfgAn.on) set('cfg-sec-an-v', '<span class="muted">關閉</span>');
-        else {
-            const mb = document.querySelector(`#cfg-an .cfg-an-modes [data-mode="${cfgAn.mode}"]`);
-            const extra = cfgAn.mode === 'gold' ? ' ' + escapeHtml(cfgAn.route || '') : cfgAn.mode === 'loot' ? `・目標 ${cfgAn.items.length} 項` : '';
-            set('cfg-sec-an-v', `<span class="cfg-sec-on">開啟</span><b>${escapeHtml(mb ? mb.textContent.trim() : '')}${extra}</b>`);
-        }
-    }
-    (function () {
-        let raf = 0;
-        const run = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(cfgSecSum); };
-        const mo = new MutationObserver(run);
-        ['cfg-rt-sum', 'cfg-rt-chips', 'cfg-rd', 'cfg-an'].forEach(id => { const el = document.getElementById(id); if (el) mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'class'] }); });
-        document.getElementById('cfg-rd')?.addEventListener('input', run);
-    })();
 
     function refreshCfgExpHint() {
         const lv = parseInt(document.getElementById('cfg-level').value, 10) || 0;
@@ -13694,15 +13644,6 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
                 return `<div class="gk ${st}"><div class="gk-top">${ico}<span class="gk-k">${r.k}</span>${gap}</div><div class="gk-val">${val}</div>${r.hint ? `<div class="gk-hint">${escapeHtml(r.hint)}</div>` : ''}</div>`;
             };
             const must = g.rows.filter(r => r.block), tip = g.rows.filter(r => !r.block);
-            {
-                const mBad = must.filter(r => !r.ok), tBad = tip.filter(r => !r.ok);
-                const gs = document.getElementById('cfg-an-gold-sum');
-                gs.className = 'cfg-an-gold-sum ' + (mBad.length ? 'bad' : tBad.length ? 'warn' : 'ok');
-                gs.innerHTML = mBad.length
-                    ? `${IC('circle-x')} 跑不了：${mBad.map(r => r.k + (r.need != null ? ` 差 ${r.need - r.have}` : '')).join('、')}`
-                    : tBad.length ? `${IC('circle-check')} 可以跑・建議值還差：${tBad.map(r => r.k).join('、')}` : `${IC('circle-check')} 條件都符合`;
-                if (mBad.length) document.getElementById('cfg-an-gold-more').open = true;
-            }
             document.getElementById('cfg-an-gold-chk').innerHTML =
                 `<div class="gk-sec"><div class="gk-sec-t">必要條件<span>不符合就跑不了</span></div><div class="gk-row">${must.map(gkHtml).join('')}</div></div>`
                 + `<div class="gk-sec"><div class="gk-sec-t">建議<span>影響收穫多寡</span></div><div class="gk-row">${tip.map(gkHtml).join('')}</div></div>`;
