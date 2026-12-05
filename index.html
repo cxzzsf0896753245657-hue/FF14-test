@@ -1852,6 +1852,24 @@ window.UI_ACTIONS = {
         /* 性能標籤和等級框同高、底部對齊 */
         .sm-ship-panel .rp-stat-badges-inline { padding-bottom: 0; align-self: flex-end; }
         .sm-ship-panel .gp-stat-badge { height: 35px; box-sizing: border-box; }
+        /* 指定船面板：精簡成兩排（等級＋常用配件＋性能／四個部位） */
+        .sm-ship-panel { gap: 8px !important; padding: 8px 10px !important; }
+        .sm-sp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+        .sm-sp-lv, .sm-sp-preset { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+        .sm-sp-lv label, .sm-sp-preset label, .sm-ship-panel .rp-parts-grid label { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; margin: 0; }
+        .sm-ship-panel .num-spinner { height: 30px; }
+        .sm-ship-panel .num-spinner input { width: 40px !important; }
+        .sm-sp-preset { flex: 1 1 200px; }
+        .sm-ship-panel .sm-sp-preset .sm-pre-wrap { width: auto; flex: 1; max-width: 260px; }
+        .sm-ship-panel .part-sel-trigger { height: 30px; min-height: 0; padding-top: 0 !important; padding-bottom: 0 !important; font-size: 12.5px; display: flex; align-items: center; }
+        .sm-sp-stats { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-left: auto; font-size: 12px; }
+        .sm-sp-stats .gp-stat-badge { all: unset; display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+        .sm-sp-stats .gp-stat-badge-label { font-size: 11.5px; color: var(--text-muted); }
+        .sm-sp-stats .gp-stat-badge-val { font-weight: 700; color: var(--accent-color); font-variant-numeric: tabular-nums; }
+        .sm-ship-panel .rp-parts-grid { gap: 6px 8px !important; }
+        .sm-ship-panel .rp-parts-grid .rp-field { display: flex; align-items: center; gap: 6px; flex-direction: row; }
+        .sm-ship-panel .rp-parts-grid .part-sel-wrap { flex: 1; }
+        @media (max-width: 640px) { .sm-sp-stats { margin-left: 0; flex-basis: 100%; } }
         .sm-mkt { flex-basis: 100%; display: flex; flex-wrap: wrap; min-width: 0; align-items: center; gap: 6px 8px; margin-top: 6px; font-size: 12px; color: #999; }
         .sm-mkt select { background: var(--card-color); color: var(--text-color); border: 1px solid rgba(255,255,255,0.15); border-radius: 7px; padding: 3px 6px; font: inherit; font-size: 12px; }
         body.light-mode .sm-mkt select { border-color: rgba(0,0,0,0.15); }
@@ -11848,12 +11866,12 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         const lv = parseInt(t.level, 10) || '';
         const enter = _smPanelShip !== t.id; _smPanelShip = t.id;
         return `<div class="sm-ship-panel${enter ? ' sm-sp-enter' : ''}">
-            <div class="rp-row sm-sp-row">
-                <div class="rp-field"><label for="smLevel">等級</label><div class="num-spinner"><input type="text" inputmode="numeric" id="smLevel" value="${lv}" placeholder="1-145"><div class="num-spinner-btns"><button type="button" data-lv="1" title="增加" aria-label="增加">▲</button><button type="button" data-lv="-1" title="減少" aria-label="減少">▼</button></div></div></div>
-                <div id="smStatBadges" class="rp-stat-badges-inline">${smStatBadgesHtml(st)}</div>
+            <div class="sm-sp-top">
+                <div class="sm-sp-lv"><label for="smLevel">等級</label><div class="num-spinner"><input type="text" inputmode="numeric" id="smLevel" value="${lv}" placeholder="1-145"><div class="num-spinner-btns"><button type="button" data-lv="1" title="增加" aria-label="增加">▲</button><button type="button" data-lv="-1" title="減少" aria-label="減少">▼</button></div></div></div>
+                <div class="sm-sp-preset"><label id="smPresetLbl">常用配件</label>${smPresetDropdown(t.parts)}</div>
+                <div id="smStatBadges" class="sm-sp-stats">${smStatBadgesHtml(st)}</div>
             </div>
             <div class="rp-parts-grid">${PART_KEYS.map(k => `<div class="rp-field"><label>${PART_LABELS[k]}</label><div class="part-sel-wrap" id="sm-part-${k}-wrap" data-partkey="${k}" data-panel="sm"></div></div>`).join('')}</div>
-            <div class="rp-field sm-sp-preset"><label id="smPresetLbl">常用配件</label>${smPresetDropdown(t.parts)}</div>
         </div>`;
     }
     // 常用配件：沿用配件規劃的清單（含我的配置）；目前配件剛好符合某個配置就顯示它
@@ -11869,7 +11887,8 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         return `<div class="part-sel-wrap sm-pre-wrap" id="smPresetWrap"><div class="part-sel-trigger" role="combobox" tabindex="0" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="smPresetLbl"><span>${cur ? escapeHtml(cur) : '— 選擇預設配置 —'}</span></div><div class="part-sel-dropdown" role="listbox">${body}</div></div>`;
     }
     function smStatBadgesHtml(st) {
-        return STAT_KEYS.map((k, i) => `<span class="gp-stat-badge"><span class="gp-stat-badge-label">${STAT_LABELS_ARR[i]}</span><span class="gp-stat-badge-val">${st[k]}</span></span>`).join('');
+        const SHORT = { '探索性能': '探索', '收集性能': '收集', '巡航速度': '航速', '航行距離': '航距' };
+        return STAT_KEYS.map((k, i) => `<span class="gp-stat-badge" title="${STAT_LABELS_ARR[i]}"><span class="gp-stat-badge-label">${SHORT[STAT_LABELS_ARR[i]] || STAT_LABELS_ARR[i]}</span><span class="gp-stat-badge-val">${st[k]}</span></span>`).join('');
     }
     function smShipApply(t, level, parts) {
         const oldLv = subLevelNum(t), newLv = parseInt(level, 10) || 0;
