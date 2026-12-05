@@ -8642,7 +8642,7 @@ window.showConfirm = showConfirm;
             document.getElementById(`count-${timer.id}`).innerHTML = IC('sparkles') + " 已回港！";
             document.getElementById(`bg-${timer.id}`).classList.add('finished');
             document.getElementById(`bar-${timer.id}`).classList.add('finished');
-            timerList.prepend(card);
+            queueResortCards();
             return;
         }
 
@@ -8654,7 +8654,7 @@ window.showConfirm = showConfirm;
                 document.getElementById(`count-${timer.id}`).innerHTML = IC('sparkles') + " 已回港！";
                 document.getElementById(`bg-${timer.id}`).classList.add('finished');
                 document.getElementById(`bar-${timer.id}`).classList.add('finished');
-                if (timerList.firstChild !== card) { timerList.prepend(card); }
+                queueResortCards();
                 updateRouteLine(timer.id);
                 _timerIntervals.delete(timer.id);
                 playSound();
@@ -9907,6 +9907,16 @@ window.showConfirm = showConfirm;
     });
     window.addEventListener('cloudDataLoaded', () => { doneSortBtnSync(); });
 
+    // 卡片依目前排序重新排列（船剛回港或建立已回港的卡片時用；合併成一次，不會每張卡各排一次）
+    let _resortQueued = false;
+    function queueResortCards() {
+        if (_resortQueued) return; _resortQueued = true;
+        requestAnimationFrame(() => {
+            _resortQueued = false;
+            const list = document.getElementById('timerList'); if (!list) return;
+            getSortedTimers().forEach(t => { const c = document.getElementById(`card-${t.id}`); if (c && c.parentNode === list) list.appendChild(c); });
+        });
+    }
     function applySortAndRender() {
         currentSort = document.getElementById('sortSelect').value;
         localStorage.setItem('sub_sort', currentSort);
