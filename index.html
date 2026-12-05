@@ -1862,14 +1862,17 @@ window.UI_ACTIONS = {
         .sm-sp-preset { flex: 1 1 200px; }
         .sm-ship-panel .sm-sp-preset .sm-pre-wrap { width: auto; flex: 1; max-width: 260px; }
         .sm-ship-panel .part-sel-trigger { height: 30px; min-height: 0; padding-top: 0 !important; padding-bottom: 0 !important; font-size: 12.5px; display: flex; align-items: center; }
-        .sm-sp-stats { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-left: auto; font-size: 12px; }
+        .sm-sp-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; font-size: 12px; padding-top: 7px; border-top: 1px dashed var(--edit-border); }
+
         .sm-sp-stats .gp-stat-badge { all: unset; display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
         .sm-sp-stats .gp-stat-badge-label { font-size: 11.5px; color: var(--text-muted); }
-        .sm-sp-stats .gp-stat-badge-val { font-weight: 700; color: var(--accent-color); font-variant-numeric: tabular-nums; }
+        .sm-sp-stats > .gp-stat-badge { justify-content: center; }
+        .sm-sp-stats > .gp-stat-badge + .gp-stat-badge { border-left: 1px solid var(--edit-border); }
+        .sm-sp-stats .gp-stat-badge-val { font-weight: 700; color: var(--accent-color); font-variant-numeric: tabular-nums; min-width: 3ch; text-align: left; }
         .sm-ship-panel .rp-parts-grid { gap: 6px 8px !important; }
         .sm-ship-panel .rp-parts-grid .rp-field { display: flex; align-items: center; gap: 6px; flex-direction: row; }
         .sm-ship-panel .rp-parts-grid .part-sel-wrap { flex: 1; }
-        @media (max-width: 640px) { .sm-sp-stats { margin-left: 0; flex-basis: 100%; } }
+        @media (max-width: 640px) { .sm-sp-stats .gp-stat-badge { flex-direction: column; align-items: center; gap: 0; } .sm-sp-stats .gp-stat-badge-val { text-align: center; } }
         .sm-mkt { flex-basis: 100%; display: flex; flex-wrap: wrap; min-width: 0; align-items: center; gap: 6px 8px; margin-top: 6px; font-size: 12px; color: #999; }
         .sm-mkt select { background: var(--card-color); color: var(--text-color); border: 1px solid rgba(255,255,255,0.15); border-radius: 7px; padding: 3px 6px; font: inherit; font-size: 12px; }
         body.light-mode .sm-mkt select { border-color: rgba(0,0,0,0.15); }
@@ -11869,9 +11872,9 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             <div class="sm-sp-top">
                 <div class="sm-sp-lv"><label for="smLevel">等級</label><div class="num-spinner"><input type="text" inputmode="numeric" id="smLevel" value="${lv}" placeholder="1-145"><div class="num-spinner-btns"><button type="button" data-lv="1" title="增加" aria-label="增加">▲</button><button type="button" data-lv="-1" title="減少" aria-label="減少">▼</button></div></div></div>
                 <div class="sm-sp-preset"><label id="smPresetLbl">常用配件</label>${smPresetDropdown(t.parts)}</div>
-                <div id="smStatBadges" class="sm-sp-stats">${smStatBadgesHtml(st)}</div>
             </div>
             <div class="rp-parts-grid">${PART_KEYS.map(k => `<div class="rp-field"><label>${PART_LABELS[k]}</label><div class="part-sel-wrap" id="sm-part-${k}-wrap" data-partkey="${k}" data-panel="sm"></div></div>`).join('')}</div>
+            <div id="smStatBadges" class="sm-sp-stats">${smStatBadgesHtml(st)}</div>
         </div>`;
     }
     // 常用配件：沿用配件規劃的清單（含我的配置）；目前配件剛好符合某個配置就顯示它
