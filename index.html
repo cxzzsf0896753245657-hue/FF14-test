@@ -202,8 +202,8 @@
     window.DATA_DIR = k === 'air' ? 'data/air/' : 'data/';
     const PER = ['ffxiv_submarine_timers', 'sub_groups', 'sub_active_group', 'sub_map_nodes', 'sub_craft_selected_parts', 'sub_craft_owned_map',
         'sub_craft_owned_v2', 'sub_craft_prev_owned', 'sub_craft_group', 'sub_craft_collapsed', 'sub_gp_presets', 'sub_group_inv', 'sub_inv_level',
-        'sub_ship_log', 'sub_sync_state', 'sub_sync_import', 'sub_sm_ship', 'sub_rp_hours', 'sub_rp_view', 'sub_rp_sort', 'sub_rp_layout',
-        'sub_custom_links', 'sub_tab_order', 'sub_rail_order', 'sub_sort_done', 'sub_sort', 'sub_smgroups_open', 'sub_gtabs_open', 'sub_card_detail'];
+        'sub_ship_log', 'sub_sync_state', 'sub_sync_import', 'sub_sm_ship', 'sub_rp_hours'];
+    // 介面設定（左側工具列與分頁順序、分隔線、自訂連結、排序、版面）兩種船共用，切換時維持原樣
     window.KIND_STORAGE_KEYS = PER;
     const S = Storage.prototype, real = window.localStorage;
     const g = S.getItem, s = S.setItem, r = S.removeItem;
@@ -708,6 +708,7 @@ window.UI_ACTIONS = {
         .kind-switch button.on { background: var(--accent-color, #4a90e2); color: #fff; }
         .kind-switch button:focus-visible { outline: 2px solid var(--accent-color, #4a90e2); outline-offset: 1px; }
         .header-wrapper > .kind-switch { margin: 0 0 10px; }
+        .desk-brand > .kind-switch { margin: -6px 0 -6px 10px; }   /* 不撐高標題列，下方版面位置和原本一樣 */
         /* 飛空艇：沒有對應的練級表與七張海圖示意圖 */
         html[data-kind="air"] [aria-controls="content1"], html[data-kind="air"] #content1,
         html[data-kind="air"] #content2 > .u2, html[data-kind="air"] #content2 > .map-divider { display: none !important; }
@@ -6626,6 +6627,9 @@ window.showConfirm = showConfirm;
         if (/sub_volume$/.test(k)) { volume = parseFloat(localStorage.getItem('sub_volume') || '0.5'); const vs = document.getElementById('volumeSlider'); if (vs) vs.value = volume; }
         if (/sub_(palette|theme)$/.test(k) && window.SubPalette) window.SubPalette.init();
         if (/sub_notify_on$/.test(k) && typeof renderNotifBtn === 'function') renderNotifBtn();
+        if (/sub_(rail|tab)_order$/.test(k) && typeof applyNavOrders === 'function') applyNavOrders();
+        if (/sub_custom_links$/.test(k) && typeof loadCustomLinks === 'function') loadCustomLinks();
+        if (/sub_rp_layout$/.test(k) && typeof rpLayoutApply === 'function') rpLayoutApply();
     });
 
     // 推播開關（每台裝置各自記；沒設定過時沿用瀏覽器權限）
