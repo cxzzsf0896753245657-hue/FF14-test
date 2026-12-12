@@ -192,7 +192,11 @@
     let k = null;
     try { k = new URLSearchParams(location.search).get('kind'); } catch (e) {}
     if (k !== 'air' && k !== 'sub') k = null;
-    try { if (k) localStorage.setItem('sub_ship_kind', k); else k = localStorage.getItem('sub_ship_kind'); } catch (e) {}
+    // 內嵌模式：切換船種時，另一種船的頁面放在同一個分頁的內嵌框裡（不重新整理），由外層頁面負責響鈴與推播
+    let embed = false;
+    try { embed = window.parent !== window && new URLSearchParams(location.search).get('embed') === '1' && !!window.parent.document && typeof window.parent.switchShipKind === 'function'; } catch (e) { embed = false; }
+    window.KIND_EMBED = embed;
+    try { if (k) { if (!embed) localStorage.setItem('sub_ship_kind', k); } else k = localStorage.getItem('sub_ship_kind'); } catch (e) {}
     if (k !== 'air') k = 'sub';
     window.SHIP_KIND = k;
     window.DATA_DIR = k === 'air' ? 'data/air/' : 'data/';
@@ -607,13 +611,56 @@ window.UI_ACTIONS = {
         (function () {
             const K = window.KIND, L = K.label;
             document.title = document.title.replace('潛水艇', L);
+            // 切換不重新整理：另一種船的頁面在背景先載好（內嵌框），切換時只是顯示或藏起來
+            const KF = { el: null, ready: false, want: false, cover: null, baseTitle: null };
+            function kfApply() {
+                const on = KF.want && KF.ready, f = KF.el;
+                if (KF.baseTitle == null) KF.baseTitle = document.title;
+                document.documentElement.classList.toggle('kind-frame-on', on);
+                if (f) { f.classList.toggle('on', on); f.setAttribute('aria-hidden', String(!on)); f.tabIndex = on ? 0 : -1; }
+                if (KF.cover) KF.cover.hidden = !(KF.want && !KF.ready);
+                let t = KF.baseTitle; if (on) { try { t = f.contentDocument.title || t; } catch (e) {} }
+                document.title = t;
+                if (on) { try { f.contentWindow.focus(); } catch (e) {} }
+            }
+            function kfReady() { if (KF.ready) return; KF.ready = true; window.__kindFrameReady = true; kfApply(); }
+            function kfEnsure() {
+                if (KF.el || window.KIND_EMBED || !document.body) return KF.el;
+                const u = new URL(location.href); u.hash = '';
+                u.searchParams.set('kind', K.id === 'air' ? 'sub' : 'air'); u.searchParams.set('embed', '1');
+                const f = document.createElement('iframe');
+                f.id = 'kindFrame'; f.title = K.otherLabel + '計時器'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+                f.addEventListener('load', kfReady);
+                f.src = u.toString();
+                document.body.appendChild(f);
+                const c = document.createElement('div'); c.id = 'kindCover'; c.hidden = true;
+                c.innerHTML = '<span class="kc-spin" aria-hidden="true"></span><span>正在切換到' + K.otherLabel + '…</span>';
+                document.body.appendChild(c);
+                KF.el = f; KF.cover = c; window.__kindFrame = f;
+                return f;
+            }
+            window.addEventListener('message', e => {
+                if (e.origin === location.origin && e.data === 'kind-frame-ready' && KF.el && e.source === KF.el.contentWindow) kfReady();
+            });
             window.switchShipKind = function (k) {
-                if (k === window.SHIP_KIND) return;
+                if (k !== 'air') k = 'sub';
+                if (window.KIND_EMBED) { try { window.parent.switchShipKind(k); } catch (e) {} return; }
                 try { localStorage.setItem('sub_ship_kind', k); } catch (e) {}
-                // 網址有 ?kind= 就換掉它；沒有就直接重新整理（讀上次選的種類）
-                const u = new URL(location.href);
-                if (u.searchParams.has('kind')) { u.searchParams.set('kind', k); location.href = u.toString(); } else location.reload();
+                KF.want = k !== window.SHIP_KIND;
+                if (KF.want) kfEnsure();
+                kfApply();
             };
+            if (window.KIND_EMBED) {
+                document.addEventListener('DOMContentLoaded', () => setTimeout(() => { try { window.parent.postMessage('kind-frame-ready', location.origin); } catch (e) {} }, 0));
+            } else {
+                // 頁面載完、閒下來之後先在背景載入另一種船，第一次切換也不用等
+                window.addEventListener('load', () => {
+                    const go = () => kfEnsure();
+                    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 4000 }) : go()), 2500);
+                });
+                document.addEventListener('pointerover', e => { if (e.target.closest && e.target.closest('.kind-switch')) kfEnsure(); }, { passive: true });
+                document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.kind-switch')) kfEnsure(); }, { passive: true });
+            }
             function makeSwitch() {
                 const w = document.createElement('span');
                 w.className = 'kind-switch'; w.setAttribute('role', 'group'); w.setAttribute('aria-label', '船種');
@@ -666,6 +713,15 @@ window.UI_ACTIONS = {
         html[data-kind="air"] #content2 > .u2, html[data-kind="air"] #content2 > .map-divider { display: none !important; }
         html[data-kind="air"] [data-mode="gold"] { display: none !important; }
         #mobileHeader > .kind-switch { margin: 0 6px; flex-shrink: 0; }
+        /* 另一種船的頁面（內嵌框）：切換時直接蓋在上面，不重新整理 */
+        #kindFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; margin: 0; padding: 0; z-index: 2147483000; background: var(--bg-color, #121212); visibility: hidden; pointer-events: none; }
+        #kindFrame.on { visibility: visible; pointer-events: auto; }
+        html.kind-frame-on, html.kind-frame-on body { overflow: hidden !important; }
+        html.kind-frame-on body > :not(#kindFrame):not(#kindCover) { visibility: hidden !important; }
+        #kindCover { position: fixed; inset: 0; z-index: 2147483001; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--bg-color, #121212); color: var(--text-muted, #aaa); font-size: 14px; }
+        #kindCover[hidden] { display: none; }
+        #kindCover .kc-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(127,127,127,.35); border-top-color: var(--accent-color, #9b7ec8); animation: kcSpin .8s linear infinite; }
+        @keyframes kcSpin { to { transform: rotate(360deg); } }
     </style>
     <style>
         /* ── 動態 token（參考 transitions.dev）── */
@@ -2254,6 +2310,17 @@ window.UI_ACTIONS = {
             .fleet-toolbar-row2 { display: contents; }
             .fleet-toolbar-row2 > .fleet-toolbar-right { order: -1; margin-left: 0; }
             .fleet-toolbar-row2 > .ginv-bar { margin: 2px 0 4px; flex: none; }
+        }
+        /* 桌機：工具列改用單欄 grid。原本是直向 flex，Chrome 會用最窄寬度去估第二排的高度，
+           以為庫存列和按鈕會折成兩行，結果整排多出一行空白，切換群組時高度跟著跳。
+           庫存列也固定一行，太長的說明文字用「…」截掉（滑鼠移上去看完整內容）。 */
+        @media (min-width: 641px) {
+            .fleet-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); }
+            .fleet-toolbar-row2 > .ginv-bar .ginv-row { flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+            .fleet-toolbar-row2 > .ginv-bar .ginv-item { min-width: 0; flex-shrink: 1; overflow: hidden; white-space: nowrap; }
+            .fleet-toolbar-row2 > .ginv-bar .ginv-item > b, .fleet-toolbar-row2 > .ginv-bar .ginv-acts,
+            .fleet-toolbar-row2 > .ginv-bar .ginv-g, .fleet-toolbar-row2 > .ginv-bar .ginv-none { flex-shrink: 0; }
+            .fleet-toolbar-row2 > .ginv-bar .ginv-item small { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
         }
         .fleet-toolbar-right {
             display: flex; align-items: center; gap: 8px; flex-shrink: 0;
@@ -6550,6 +6617,16 @@ window.showConfirm = showConfirm;
         renderSoundToggle();
     }
     renderSoundToggle();
+    // 給內嵌的另一種船頁面用：由這裡響鈴、推播
+    if (!window.KIND_EMBED) window.__kindRing = { sound: () => playSound(), notify: (n, l) => showNotification(n, l) };
+    // 另一個頁面（另一種船，或別的分頁）改了共用設定時，這裡跟著更新
+    window.addEventListener('storage', e => {
+        const k = e.key || '';
+        if (/sub_alarm_mode$/.test(k)) { alarmMode = localStorage.getItem('sub_alarm_mode') || 'soft'; renderSoundToggle(); }
+        if (/sub_volume$/.test(k)) { volume = parseFloat(localStorage.getItem('sub_volume') || '0.5'); const vs = document.getElementById('volumeSlider'); if (vs) vs.value = volume; }
+        if (/sub_(palette|theme)$/.test(k) && window.SubPalette) window.SubPalette.init();
+        if (/sub_notify_on$/.test(k) && typeof renderNotifBtn === 'function') renderNotifBtn();
+    });
 
     // 推播開關（每台裝置各自記；沒設定過時沿用瀏覽器權限）
     const NOTIF_KEY = 'sub_notify_on';
@@ -6581,6 +6658,7 @@ window.showConfirm = showConfirm;
         });
     }
     function showNotification(name, label) {
+        if (window.KIND_EMBED) { try { if (window.parent.__kindRing) return window.parent.__kindRing.notify(name, label || KIND.label); } catch (e) {} }
         if (!notifEnabled()) return;
         try { new Notification((label || KIND.label) + "回港通知", { body: `${name} 已經回到港口了！` }); } catch (e) { /* 部分手機瀏覽器不支援直接建立通知 */ }
     }
@@ -6589,6 +6667,8 @@ window.showConfirm = showConfirm;
     function changeAlarm(val) { alarmMode = val; localStorage.setItem('sub_alarm_mode', val); if (val !== 'off') { try { localStorage.setItem('sub_alarm_last', val); } catch (e) {} playSound(); } }
     function testVolume(val) { volume = parseFloat(val); localStorage.setItem('sub_volume', val); playSound(); }
     function playSound() {
+        // 內嵌的另一種船頁面：交給外層頁面發聲（外層的音效已經被使用者啟用過）
+        if (window.KIND_EMBED) { try { if (window.parent.__kindRing) return window.parent.__kindRing.sound(); } catch (e) {} }
         if (alarmMode === 'off') return;
         // 重用同一個 AudioContext，不再每次新建
         if (!_audioCtx || _audioCtx.state === 'closed') {
@@ -9328,6 +9408,7 @@ window.showConfirm = showConfirm;
             }
             if (!force && html === _ginvHtml) return;
             _ginvHtml = html; bar.innerHTML = html; bar.hidden = !html;
+            bar.querySelectorAll('.ginv-sum .ginv-item').forEach(el => { if (!el.title) el.title = el.textContent; });
             return;
         }
         const list = [activeGroup];
@@ -9351,6 +9432,7 @@ window.showConfirm = showConfirm;
         });
         if (!force && html === _ginvHtml) return;
         _ginvHtml = html; bar.innerHTML = html; bar.hidden = !html;
+        bar.querySelectorAll('.ginv-item small').forEach(el => { el.title = el.textContent; });
     }
     function groupInvFillModal(g) {
         const inv = (g && groupInv[g]) || {};
@@ -14868,12 +14950,15 @@ window.toggleUploadZone = function(btn) {
         const since = Date.now(), fired = new Set();
         setInterval(() => {
             const now = Date.now();
+            // 內嵌頁面不用看（外層會響）；另一種船的頁面已在背景載好時，由它自己的倒數響鈴
+            const quiet = window.KIND_EMBED || window.__kindFrameReady;
             for (const t of (window.otherKindShips ? window.otherKindShips() : [])) {
                 const end = Number(t && t.endTime) || 0;
                 if (!end || end > now || end < since) continue;
                 const key = t.id + '|' + end;
                 if (fired.has(key)) continue;
                 fired.add(key);
+                if (quiet) continue;
                 playSound();
                 showNotification(t.name, KIND.otherLabel);
             }
