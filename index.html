@@ -718,6 +718,7 @@ window.UI_ACTIONS = {
         #kindFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; margin: 0; padding: 0; z-index: 2147483000; background: var(--bg-color, #121212); visibility: hidden; pointer-events: none; }
         #kindFrame.on { visibility: visible; pointer-events: auto; }
         html.kind-frame-on, html.kind-frame-on body { overflow: hidden !important; }
+        html.kind-frame-on { scrollbar-gutter: auto !important; }   /* 外層不留捲軸空位，內嵌頁自己的捲軸才會顯示在最右邊 */
         html.kind-frame-on body > :not(#kindFrame):not(#kindCover) { visibility: hidden !important; }
         #kindCover { position: fixed; inset: 0; z-index: 2147483001; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--bg-color, #121212); color: var(--text-muted, #aaa); font-size: 14px; }
         #kindCover[hidden] { display: none; }
