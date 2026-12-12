@@ -6193,6 +6193,19 @@ const SUB_SURV_REQ=SUB_DATA.SUB_SURV_REQ||{};
 /* ===== SECTOR LOOKUP MAP (O(1) ID → row) ===== */
 const SECTOR_MAP=new Map(SUB_SECTORS.map(s=>[s[0],s]));
 
+/* ===== 航行耗時（分鐘）=====
+ * 潛水艇：(偵查距離＋航行距離)÷航速＋720。
+ * 飛空艇：每段航程、每站偵查各自除以航速後無條件捨去，再加 720（12 小時）；
+ * 公式與距離表同 FFXIVTC 飛空艇工具（以玩家實測驗證，誤差約 1 分）。order＝出發順序。 */
+const SHIP_IS_AIR=!!(SUB_DATA.KIND&&SUB_DATA.KIND.id==='air');
+function subTripMins(order,spd,totalDist){
+  if(!SHIP_IS_AIR)return totalDist/spd+720;
+  const first=SECTOR_MAP.get(order[0]);
+  let t=720,prev=first?SUB_HOMES[String(first[1])]:0;
+  for(const id of order){const e=(SUB_DIST[prev]||{})[id],sec=SECTOR_MAP.get(id);t+=Math.floor((e?e[0]:0)/spd)+Math.floor((sec?sec[7]||0:0)/spd);prev=id;}
+  return t;
+}
+
 /* ===== ROUTE CALCULATOR ===== */
 function subPerms(a){if(a.length<=1)return[a];const r=[];a.forEach((v,i)=>{subPerms([...a.slice(0,i),...a.slice(i+1)]).forEach(p=>r.push([v,...p]));});return r;}
 /* ===== ROUTE CALCULATOR（效能優化版） =====
@@ -6269,7 +6282,7 @@ function subFindRoutes(rank,stats,mustInc,mustExcl,mustIncMaps,mustExclMaps,must
           return;
         }
       }
-      const timeMins=totalDist/spd+720;
+      const timeMins=subTripMins(order,spd,totalDist);
       if(useTime&&timeMins>desiredMin*1.01)return;
       const epm=Math.floor(exp/Math.floor(timeMins));
       raw.push({seq:seq++,mapId,minRank,exp,timeMins,epm,range:totalRng,tank,secCount:k,secIds:order});
@@ -6362,11 +6375,11 @@ function subAutoRoute(rank,stats,allowed,o){
       if(bestP===null)return;
       seen++;
       const range=survR+bestTR;if(range>rngCap){rangeCut++;return;}
-      const timeMins=(survD+bestTD)/spd+720;
+      const order=new Array(k);for(let q=0;q<k;q++)order[q]=ids[pos[bestP[q]]];
+      const timeMins=subTripMins(order,spd,survD+bestTD);
       if(inc.size||exc.size){const h=new Date(o.depart+timeMins*60000).getHours();if(exc.has(h)||(inc.size&&!inc.has(h))){hourCut++;return;}}
       /* 同分：耗時短的優先 */
       if(bestKey&&key.every((v,i)=>v===bestKey[i])&&timeMins>=best.timeMins)return;
-      const order=new Array(k);for(let q=0;q<k;q++)order[q]=ids[pos[bestP[q]]];
       bestKey=key;best={mapId,secIds:order,exp,timeMins,range,score:key};
     };
     for(let n=1;n<=Math.min(5,M);n++){
@@ -6407,7 +6420,7 @@ self.onmessage = (e) => {
     try { self.postMessage({ id, ok: true, results: (fn === 'auto' ? subAutoRoute : subFindRoutes)(...args) }); }
     catch (err) { self.postMessage({ id, ok: false, error: String((err && err.message) || err) }); }
 };`;
-            const need = ['MAP_NAMES','SUB_HOMES','SUB_SECTORS','SUB_PATCH','SUB_TANK','SUB_DIST','SUB_RANKS','SUB_CAP','PARTS','SUB_LOOT','SUB_LOOT_TIER','SUB_SURV_REQ'];
+            const need = ['KIND','MAP_NAMES','SUB_HOMES','SUB_SECTORS','SUB_PATCH','SUB_TANK','SUB_DIST','SUB_RANKS','SUB_CAP','PARTS','SUB_LOOT','SUB_LOOT_TIER','SUB_SURV_REQ'];
             const dataJs = 'self.SUB_DATA = ' + JSON.stringify(Object.fromEntries(need.map(k => [k, SUB_DATA[k]]))) + ';\n';
             const url = URL.createObjectURL(new Blob([dataJs, core, glue], { type: 'text/javascript' }));
             worker = new Worker(url);
@@ -14027,7 +14040,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             if (sec[5] > minRank) minRank = sec[5];
             prev = id;
         }
-        return { timeMins: (survD + td) / spd + 720, range: survR + tr, exp, minRank };
+        return { timeMins: subTripMins(secIds, spd, survD + td), range: survR + tr, exp, minRank };
     }
     function subRouteLetters(r) {
         return r.secIds.map(id => { const s = SECTOR_MAP.get(id); return s ? s[2] : '?'; }).join('→');
