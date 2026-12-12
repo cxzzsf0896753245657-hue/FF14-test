@@ -653,51 +653,27 @@ window.UI_ACTIONS = {
                 if (was === KF.want) { kfApply(); return; }
                 fxRun(k);
             };
-            // 過場動畫：畫面先被雲層（往飛空艇）或海水（往潛水艇）蓋住，蓋住時才換頁，再讓它捲走
+            // 轉場：畫面短暫淡成背景色，淡到全滿時才換頁，再淡回來
             const FX = { el: null, busy: false };
-            const FX_ICON = {
-                air: '<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="48" cy="22" rx="34" ry="15"/><path d="M18 18h60M16 26h64"/><path d="M82 22l10-8v16z"/><path d="M36 37l-4 9M60 37l4 9"/><rect x="30" y="46" width="36" height="9" rx="4"/><path d="M8 22H2M8 14l-5-3M8 30l-5 3"/></svg>',
-                sub: '<svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 40c0-9 9-15 24-15h28c13 0 22 6 22 15s-9 15-22 15H36c-15 0-24-6-24-15z"/><path d="M40 25v-9h16v9"/><path d="M50 16V7h8"/><circle cx="38" cy="40" r="4"/><circle cx="54" cy="40" r="4"/><circle cx="70" cy="40" r="4"/><path d="M12 40H4M5 33v14"/></svg>'
-            };
-            function fxEnsure() {
-                if (FX.el) return FX.el;
-                const d = document.createElement('div'); d.id = 'kindFx'; d.setAttribute('aria-hidden', 'true');
-                d.innerHTML = '<div class="kfx-layer"><svg class="kfx-edge t" viewBox="0 0 1200 80" preserveAspectRatio="none"><path class="kfx-wave" d="M0 50C100 20 200 20 300 50S500 80 600 50 800 20 900 50 1100 80 1200 50V80H0Z"/><path class="kfx-cloud" d="M0 80V56A60 60 0 0 1 110 40A70 70 0 0 1 240 34A55 55 0 0 1 340 50A80 80 0 0 1 490 28A60 60 0 0 1 600 44A70 70 0 0 1 730 36A55 55 0 0 1 830 52A80 80 0 0 1 980 30A60 60 0 0 1 1090 44A60 60 0 0 1 1200 50V80Z"/></svg>'
-                    + '<svg class="kfx-edge b" viewBox="0 0 1200 80" preserveAspectRatio="none"><path class="kfx-wave" d="M0 50C100 20 200 20 300 50S500 80 600 50 800 20 900 50 1100 80 1200 50V80H0Z"/><path class="kfx-cloud" d="M0 80V56A60 60 0 0 1 110 40A70 70 0 0 1 240 34A55 55 0 0 1 340 50A80 80 0 0 1 490 28A60 60 0 0 1 600 44A70 70 0 0 1 730 36A55 55 0 0 1 830 52A80 80 0 0 1 980 30A60 60 0 0 1 1090 44A60 60 0 0 1 1200 50V80Z"/></svg>'
-                    + '<div class="kfx-parts"></div><div class="kfx-mid"><span class="kfx-ico"></span><span class="kfx-lbl"></span></div></div>';
-                document.body.appendChild(d);
-                return (FX.el = d);
-            }
-            function fxParts(d, k) {
-                const box = d.querySelector('.kfx-parts'); box.textContent = '';
-                const n = k === 'air' ? 7 : 14, r = Math.random;
-                for (let i = 0; i < n; i++) {
-                    const e = document.createElement('i');
-                    if (k === 'air') { const w = 90 + r() * 160; e.style.cssText = `left:${r() * 100}%;top:${8 + r() * 84}%;width:${w}px;height:${w * .32}px;animation-delay:${-r() * 600}ms`; }
-                    else { const w = 5 + r() * 12; e.style.cssText = `left:${r() * 100}%;top:${20 + r() * 80}%;width:${w}px;height:${w}px;animation-delay:${r() * 300}ms`; }
-                    box.appendChild(e);
-                }
-            }
             function fxRun(k) {
-                const d = fxEnsure(); FX.busy = true;
-                const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-                const IN = rm ? 160 : 460, HOLD = rm ? 60 : 260, OUT = rm ? 180 : 560;
+                if (!FX.el) { FX.el = document.createElement('div'); FX.el.id = 'kindFx'; FX.el.setAttribute('aria-hidden', 'true'); document.body.appendChild(FX.el); }
+                const d = FX.el; FX.busy = true;
+                const IN = 160, OUT = 220;
                 d.style.setProperty('--kfx-in', IN + 'ms'); d.style.setProperty('--kfx-out', OUT + 'ms');
-                d.dataset.to = k;
-                d.querySelector('.kfx-ico').innerHTML = FX_ICON[k] || '';
-                d.querySelector('.kfx-lbl').textContent = k === 'air' ? '飛空艇' : '潛水艇';
-                fxParts(d, k);
-                d.className = ''; void d.offsetWidth; d.className = 'in' + (rm ? ' rm' : '');
+                d.className = ''; void d.offsetWidth; d.className = 'in';
                 setTimeout(() => {
                     kfApply();
                     const done = () => {
-                        if (KF.want && !KF.ready) { setTimeout(done, 60); return; }   // 另一頁還沒載好：先停在蓋住的畫面
+                        if (KF.want && !KF.ready) { setTimeout(done, 60); return; }   // 另一頁還沒載好：先停在淡出的畫面
                         kfApply();
-                        d.className = 'out' + (rm ? ' rm' : '');
-                        setTimeout(() => { d.className = ''; FX.busy = false; }, OUT + 30);
+                        d.className = 'out';
+                        setTimeout(() => {
+                            d.className = ''; FX.busy = false;
+                            if (KF.want !== document.documentElement.classList.contains('kind-frame-on')) fxRun(k);   // 轉場中又按了切換：補做最後一次
+                        }, OUT + 30);
                     };
                     done();
-                }, IN + HOLD);
+                }, IN + 20);
             }
             if (window.KIND_EMBED) {
                 document.addEventListener('DOMContentLoaded', () => setTimeout(() => { try { window.parent.postMessage('kind-frame-ready', location.origin); } catch (e) {} }, 0));
@@ -771,44 +747,11 @@ window.UI_ACTIONS = {
         html.kind-frame-on body > :not(#kindFrame):not(#kindCover):not(#kindFx) { visibility: hidden !important; }
         #kindCover { position: fixed; inset: 0; z-index: 2147483001; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--bg-color, #121212); color: var(--text-muted, #aaa); font-size: 14px; }
         #kindCover[hidden] { display: none; }
-        /* 切換船種的過場：往飛空艇＝雲層由下往上捲過；往潛水艇＝海水由上往下沉 */
-        #kindFx { position: fixed; inset: 0; z-index: 2147483002; overflow: hidden; visibility: hidden; pointer-events: none; contain: strict;
-            --kfx-dir: 1; --kfx-top: var(--card-color, #1e1e1e); --kfx-bot: var(--card-color, #1e1e1e); }
-        #kindFx.in, #kindFx.out { visibility: visible; pointer-events: auto; cursor: progress; }
-        #kindFx[data-to="air"] { --kfx-dir: 1;
-            --kfx-top: color-mix(in srgb, var(--accent-2, #7aadce) 30%, var(--bg-color, #121212));
-            --kfx-bot: color-mix(in srgb, var(--accent-2, #7aadce) 12%, var(--bg-color, #121212)); }
-        #kindFx[data-to="sub"] { --kfx-dir: -1;
-            --kfx-top: color-mix(in srgb, var(--accent-color, #9b7ec8) 24%, var(--bg-color, #121212));
-            --kfx-bot: color-mix(in srgb, var(--accent-color, #9b7ec8) 8%, var(--bg-color, #121212)); }
-        .kfx-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--kfx-top); background: linear-gradient(180deg, var(--kfx-top), var(--kfx-bot));
-            transform: translateY(calc(var(--kfx-dir) * (100% + 90px))); will-change: transform; }
-        .kfx-edge { position: absolute; left: 0; width: 100%; height: 80px; display: block; }
-        .kfx-edge.t { bottom: 100%; fill: var(--kfx-top); }
-        .kfx-edge.b { top: 100%; fill: var(--kfx-bot); transform: scaleY(-1); }
-        #kindFx[data-to="air"] .kfx-wave, #kindFx[data-to="sub"] .kfx-cloud { display: none; }
-        .kfx-parts { position: absolute; inset: 0; overflow: hidden; }
-        .kfx-parts i { position: absolute; display: block; border-radius: 50%; }
-        #kindFx[data-to="air"] .kfx-parts i { background: color-mix(in srgb, var(--text-color, #e0e0e0) 9%, transparent); filter: blur(6px); animation: kfxDrift 1.4s linear both; }
-        #kindFx[data-to="sub"] .kfx-parts i { border: 1.5px solid color-mix(in srgb, var(--text-color, #e0e0e0) 30%, transparent); animation: kfxBubble 1.1s ease-in both; }
-        .kfx-mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--text-color, #e0e0e0); }
-        .kfx-ico { display: block; width: 88px; height: 58px; color: var(--accent-color, #9b7ec8); }
-        .kfx-ico svg { width: 100%; height: 100%; display: block; }
-        .kfx-lbl { font-size: 15px; font-weight: 700; letter-spacing: .3em; padding-left: .3em; opacity: .9; }
-        #kindFx.in .kfx-layer { animation: kfxIn var(--kfx-in, 460ms) cubic-bezier(.2, .75, .25, 1) both; }
-        #kindFx.out .kfx-layer { animation: kfxOut var(--kfx-out, 560ms) cubic-bezier(.55, 0, .7, .3) both; }
-        #kindFx.in .kfx-ico { animation: kfxIco 900ms cubic-bezier(.2, .75, .25, 1) both; }
-        #kindFx.in .kfx-lbl { animation: kfxLbl 600ms ease-out 120ms both; }
-        @keyframes kfxIn { from { transform: translateY(calc(var(--kfx-dir) * (100% + 90px))); } to { transform: translateY(0); } }
-        @keyframes kfxOut { from { transform: translateY(0); } to { transform: translateY(calc(var(--kfx-dir) * -1 * (100% + 90px))); } }
-        @keyframes kfxIco { from { transform: translateY(calc(var(--kfx-dir) * 46px)) rotate(calc(var(--kfx-dir) * -6deg)); opacity: 0; } 60% { opacity: 1; } to { transform: none; opacity: 1; } }
-        @keyframes kfxLbl { from { opacity: 0; letter-spacing: .6em; } to { opacity: .9; letter-spacing: .3em; } }
-        @keyframes kfxDrift { from { transform: translateX(40px); } to { transform: translateX(-80px); } }
-        @keyframes kfxBubble { from { transform: translateY(30px) scale(.6); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-160px) scale(1); opacity: 0; } }
-        #kindFx.rm .kfx-edge, #kindFx.rm .kfx-parts { display: none; }
-        #kindFx.in.rm .kfx-layer { animation: kfxFadeIn var(--kfx-in) ease both; transform: none; }
-        #kindFx.out.rm .kfx-layer { animation: kfxFadeOut var(--kfx-out) ease both; transform: none; }
-        #kindFx.rm .kfx-ico, #kindFx.rm .kfx-lbl { animation: none !important; }
+        /* 切換船種的轉場：淡成背景色再淡回來 */
+        #kindFx { position: fixed; inset: 0; z-index: 2147483002; background: var(--bg-color, #121212); opacity: 0; visibility: hidden; pointer-events: none; }
+        #kindFx.in, #kindFx.out { visibility: visible; pointer-events: auto; }
+        #kindFx.in { animation: kfxFadeIn var(--kfx-in, 160ms) ease-out both; }
+        #kindFx.out { animation: kfxFadeOut var(--kfx-out, 220ms) ease-in both; }
         @keyframes kfxFadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes kfxFadeOut { from { opacity: 1; } to { opacity: 0; } }
         #kindCover .kc-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(127,127,127,.35); border-top-color: var(--accent-color, #9b7ec8); animation: kcSpin .8s linear infinite; }
