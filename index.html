@@ -651,29 +651,29 @@ window.UI_ACTIONS = {
                 if (KF.want) kfEnsure();
                 if (FX.busy) return;                       // 過場中：換畫面那一刻會套用最後一次的選擇
                 if (was === KF.want) { kfApply(); return; }
-                fxRun(k);
+                fxRun();
             };
-            // 轉場：畫面短暫淡成背景色，淡到全滿時才換頁，再淡回來
-            const FX = { el: null, busy: false };
-            function fxRun(k) {
-                if (!FX.el) { FX.el = document.createElement('div'); FX.el.id = 'kindFx'; FX.el.setAttribute('aria-hidden', 'true'); document.body.appendChild(FX.el); }
-                const d = FX.el; FX.busy = true;
-                const IN = 160, OUT = 220;
-                d.style.setProperty('--kfx-in', IN + 'ms'); d.style.setProperty('--kfx-out', OUT + 'ms');
-                d.className = ''; void d.offsetWidth; d.className = 'in';
-                setTimeout(() => {
+            // 轉場：兩種船的頁面直接交叉淡化。兩邊一樣的地方（左側功能列、右上按鈕等）淡化時看起來不會動，只有不同的內容在過渡
+            const FX = { busy: false, dur: 240 };
+            function fxRun() {
+                const f = KF.el, root = document.documentElement;
+                FX.busy = true;
+                const finish = () => { FX.busy = false; if (KF.want !== root.classList.contains('kind-frame-on')) fxRun(); };   // 轉場中又按了切換：補做最後一次
+                if (!f) { kfApply(); finish(); return; }
+                if (KF.want && !KF.ready) {                // 另一頁還沒載好：先顯示「正在切換」，載好再換
                     kfApply();
-                    const done = () => {
-                        if (KF.want && !KF.ready) { setTimeout(done, 60); return; }   // 另一頁還沒載好：先停在淡出的畫面
-                        kfApply();
-                        d.className = 'out';
-                        setTimeout(() => {
-                            d.className = ''; FX.busy = false;
-                            if (KF.want !== document.documentElement.classList.contains('kind-frame-on')) fxRun(k);   // 轉場中又按了切換：補做最後一次
-                        }, OUT + 30);
-                    };
-                    done();
-                }, IN + 20);
+                    const wait = () => { if (KF.want && !KF.ready) { setTimeout(wait, 60); return; } kfApply(); finish(); };
+                    wait(); return;
+                }
+                const fade = (from, to, done) => {
+                    let ended = false, an = null;
+                    const end = () => { if (ended) return; ended = true; done(); f.classList.remove('xfade'); if (an) an.cancel(); };
+                    f.classList.add('xfade');
+                    try { an = f.animate([{ opacity: from }, { opacity: to }], { duration: FX.dur, easing: 'ease-in-out', fill: 'both' }); an.onfinish = end; } catch (e) { end(); return; }
+                    setTimeout(end, FX.dur + 400);         // 保險：動畫事件沒來也會收尾
+                };
+                if (KF.want) fade(0, 1, () => { kfApply(); setTimeout(finish, 0); });   // 內嵌頁從透明淡到不透明，蓋住原本的頁面
+                else { kfApply(); fade(1, 0, () => setTimeout(finish, 0)); }                     // 原本的頁面先在底下露出來，內嵌頁再淡成透明
             }
             if (window.KIND_EMBED) {
                 document.addEventListener('DOMContentLoaded', () => setTimeout(() => { try { window.parent.postMessage('kind-frame-ready', location.origin); } catch (e) {} }, 0));
@@ -744,16 +744,11 @@ window.UI_ACTIONS = {
         #kindFrame.on { visibility: visible; pointer-events: auto; }
         html.kind-frame-on, html.kind-frame-on body { overflow: hidden !important; }
         html.kind-frame-on { scrollbar-gutter: auto !important; }   /* 外層不留捲軸空位，內嵌頁自己的捲軸才會顯示在最右邊 */
-        html.kind-frame-on body > :not(#kindFrame):not(#kindCover):not(#kindFx) { visibility: hidden !important; }
+        html.kind-frame-on body > :not(#kindFrame):not(#kindCover) { visibility: hidden !important; }
         #kindCover { position: fixed; inset: 0; z-index: 2147483001; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--bg-color, #121212); color: var(--text-muted, #aaa); font-size: 14px; }
         #kindCover[hidden] { display: none; }
-        /* 切換船種的轉場：淡成背景色再淡回來 */
-        #kindFx { position: fixed; inset: 0; z-index: 2147483002; background: var(--bg-color, #121212); opacity: 0; visibility: hidden; pointer-events: none; }
-        #kindFx.in, #kindFx.out { visibility: visible; pointer-events: auto; }
-        #kindFx.in { animation: kfxFadeIn var(--kfx-in, 160ms) ease-out both; }
-        #kindFx.out { animation: kfxFadeOut var(--kfx-out, 220ms) ease-in both; }
-        @keyframes kfxFadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes kfxFadeOut { from { opacity: 1; } to { opacity: 0; } }
+        /* 切換船種的轉場：兩頁交叉淡化 */
+        #kindFrame.xfade { visibility: visible; pointer-events: none; }
         #kindCover .kc-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(127,127,127,.35); border-top-color: var(--accent-color, #9b7ec8); animation: kcSpin .8s linear infinite; }
         @keyframes kcSpin { to { transform: rotate(360deg); } }
     </style>
@@ -5415,7 +5410,7 @@ window.icHtml = function (t) {
         <div class="desk-brand" aria-hidden="true"><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器</div>
         <!-- 分頁切換列 -->
         <div class="rp-panel-tabs" id="rpPanelTabs" role="tablist" aria-label="主要功能">
-            <button type="button" class="rp-panel-tab active" id="tabFleet" role="tab" aria-controls="panelFleet" aria-selected="true" data-on-click="a37"><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> 潛水艇艦隊 <span class="u43" id="fleetCount" style="background: rgba(var(--accent-rgb),0.2); color: var(--accent-color); border: 1px solid #555; border-radius: 6px; display: inline-block; min-width: 36px;">0 艘</span></button>
+            <button type="button" class="rp-panel-tab active" id="tabFleet" role="tab" aria-controls="panelFleet" aria-selected="true" data-on-click="a37"><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> 潛水艇艦隊 <span class="u43" id="fleetCount" style="background: rgba(var(--accent-rgb),0.2); color: var(--accent-color); border: 1px solid #555; border-radius: 6px; display: inline-block; min-width: 46px; text-align: center;">0 艘</span></button>
             <button type="button" class="rp-panel-tab" id="tabSeamap" role="tab" aria-controls="panelSeamap" aria-selected="false" data-on-click="a162"><svg class="ic ic-map" aria-hidden="true"><use href="#i-map"/></svg> 海圖設定</button>
             <button type="button" class="rp-panel-tab" id="tabRoute" role="tab" aria-controls="panelRoute" aria-selected="false" data-on-click="a38"><svg class="ic ic-compass" aria-hidden="true"><use href="#i-compass"/></svg> 路線規劃</button>
             <button type="button" class="rp-panel-tab" id="tabGear" role="tab" aria-controls="panelGear" aria-selected="false" data-on-click="a39"><svg class="ic ic-settings" aria-hidden="true"><use href="#i-settings"/></svg> 配件規劃</button>
