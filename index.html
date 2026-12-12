@@ -653,27 +653,41 @@ window.UI_ACTIONS = {
                 if (was === KF.want) { kfApply(); return; }
                 fxRun();
             };
-            // 轉場：兩種船的頁面直接交叉淡化。兩邊一樣的地方（左側功能列、右上按鈕等）淡化時看起來不會動，只有不同的內容在過渡
-            const FX = { busy: false, dur: 240 };
+            // 轉場：只在內容區（分頁列以下）先淡成背景色、換頁、再淡回來。左側功能列和右上按鈕不動，新舊內容也不會疊在一起
+            const FX = { el: null, busy: false, out: 120, in: 160 };
+            function fxArea() {                            // 目前顯示中那一頁的內容區位置
+                let d = document;
+                if (document.documentElement.classList.contains('kind-frame-on') && KF.el) { try { d = KF.el.contentDocument || d; } catch (e) {} }
+                const vw = window.innerWidth, vh = window.innerHeight, ok = el => { if (!el) return null; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? r : null; };
+                const tabs = ok(d.querySelector('.rp-panel-tabs')), panel = ok(d.querySelector('.right-panel')), mh = ok(d.getElementById('mobileHeader'));
+                const top = tabs ? tabs.bottom : (mh ? mh.bottom : 0), left = panel ? panel.left : 0;
+                return { top: Math.max(0, Math.round(top)), left: Math.max(0, Math.round(left)), w: vw, h: vh };
+            }
             function fxRun() {
-                const f = KF.el, root = document.documentElement;
-                FX.busy = true;
+                const root = document.documentElement;
+                if (!FX.el) { FX.el = document.createElement('div'); FX.el.id = 'kindFx'; FX.el.setAttribute('aria-hidden', 'true'); document.body.appendChild(FX.el); }
+                const d = FX.el; FX.busy = true;
                 const finish = () => { FX.busy = false; if (KF.want !== root.classList.contains('kind-frame-on')) fxRun(); };   // 轉場中又按了切換：補做最後一次
-                if (!f) { kfApply(); finish(); return; }
-                if (KF.want && !KF.ready) {                // 另一頁還沒載好：先顯示「正在切換」，載好再換
-                    kfApply();
-                    const wait = () => { if (KF.want && !KF.ready) { setTimeout(wait, 60); return; } kfApply(); finish(); };
-                    wait(); return;
-                }
-                const fade = (from, to, done) => {
-                    let ended = false, an = null;
-                    const end = () => { if (ended) return; ended = true; done(); f.classList.remove('xfade'); if (an) an.cancel(); };
-                    f.classList.add('xfade');
-                    try { an = f.animate([{ opacity: from }, { opacity: to }], { duration: FX.dur, easing: 'ease-in-out', fill: 'both' }); an.onfinish = end; } catch (e) { end(); return; }
-                    setTimeout(end, FX.dur + 400);         // 保險：動畫事件沒來也會收尾
+                const a = fxArea();
+                Object.assign(d.style, { top: a.top + 'px', left: a.left + 'px', width: Math.max(0, a.w - a.left) + 'px', height: Math.max(0, a.h - a.top) + 'px' });
+                const anim = (from, to, ms, done) => {
+                    let ended = false, an = null; const end = () => { if (ended) return; ended = true; done(); };
+                    try { an = d.animate([{ opacity: from }, { opacity: to }], { duration: ms, easing: from ? 'ease-in' : 'ease-out', fill: 'forwards' }); an.onfinish = end; } catch (e) { d.style.opacity = String(to); end(); return; }
+                    setTimeout(end, ms + 400);             // 保險：動畫事件沒來也會收尾
+                    return an;
                 };
-                if (KF.want) fade(0, 1, () => { kfApply(); setTimeout(finish, 0); });   // 內嵌頁從透明淡到不透明，蓋住原本的頁面
-                else { kfApply(); fade(1, 0, () => setTimeout(finish, 0)); }                     // 原本的頁面先在底下露出來，內嵌頁再淡成透明
+                d.className = 'on';
+                const a1 = anim(0, 1, FX.out, () => {      // 舊內容淡出
+                    const swap = () => {
+                        if (KF.want && !KF.ready) { kfApply(); setTimeout(swap, 60); return; }   // 另一頁還沒載好：先顯示「正在切換」
+                        kfApply();
+                        requestAnimationFrame(() => {      // 新頁畫好之後再淡入
+                            if (a1) a1.cancel();
+                            anim(1, 0, FX.in, () => { d.className = ''; d.getAnimations().forEach(x => x.cancel()); setTimeout(finish, 0); });
+                        });
+                    };
+                    swap();
+                });
             }
             if (window.KIND_EMBED) {
                 document.addEventListener('DOMContentLoaded', () => setTimeout(() => { try { window.parent.postMessage('kind-frame-ready', location.origin); } catch (e) {} }, 0));
@@ -744,11 +758,12 @@ window.UI_ACTIONS = {
         #kindFrame.on { visibility: visible; pointer-events: auto; }
         html.kind-frame-on, html.kind-frame-on body { overflow: hidden !important; }
         html.kind-frame-on { scrollbar-gutter: auto !important; }   /* 外層不留捲軸空位，內嵌頁自己的捲軸才會顯示在最右邊 */
-        html.kind-frame-on body > :not(#kindFrame):not(#kindCover) { visibility: hidden !important; }
+        html.kind-frame-on body > :not(#kindFrame):not(#kindCover):not(#kindFx) { visibility: hidden !important; }
         #kindCover { position: fixed; inset: 0; z-index: 2147483001; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--bg-color, #121212); color: var(--text-muted, #aaa); font-size: 14px; }
         #kindCover[hidden] { display: none; }
-        /* 切換船種的轉場：兩頁交叉淡化 */
-        #kindFrame.xfade { visibility: visible; pointer-events: none; }
+        /* 切換船種的轉場：只在內容區淡成背景色再淡回來 */
+        #kindFx { position: fixed; z-index: 2147483002; background: var(--bg-color, #121212); opacity: 0; visibility: hidden; pointer-events: none; }
+        #kindFx.on { visibility: visible; pointer-events: auto; }
         #kindCover .kc-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(127,127,127,.35); border-top-color: var(--accent-color, #9b7ec8); animation: kcSpin .8s linear infinite; }
         @keyframes kcSpin { to { transform: rotate(360deg); } }
     </style>
