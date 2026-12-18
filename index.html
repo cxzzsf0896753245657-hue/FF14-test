@@ -3263,6 +3263,11 @@ window.UI_ACTIONS = {
         .un-lead { font-size: 13.5px; color: #999; margin-top: 3px; line-height: 1.6; }
         body.light-mode .un-lead { color: var(--text-faint); }
         .un-list { list-style: none; margin: 0; padding: 0; }
+        .un-tabs[hidden], .un-dots[hidden] { display: none; }
+        .un-letter { margin: 4px 0 12px; padding: 14px 16px; border-radius: 12px; background: rgba(var(--accent-rgb),0.08); border: 1px solid rgba(var(--accent-rgb),0.22); }
+        .un-letter-t { font-size: 14px; font-weight: 800; color: var(--accent-color); margin-bottom: 6px; }
+        .un-letter-b { font-size: 14px; line-height: 1.8; color: var(--text-color); white-space: pre-line; }
+        .un-letter-b s { opacity: .7; }
         .un-list li { position: relative; padding: 7px 0 7px 22px; font-size: 14px; line-height: 1.65; color: var(--text-color); }
         .un-list li::before { content: "✓"; position: absolute; left: 0; top: 7px; color: var(--accent-color); font-weight: 800; }
         .update-notice-foot { padding: 12px 22px 18px; display: flex; align-items: center; gap: 8px; }
@@ -4899,7 +4904,7 @@ window.icHtml = function (t) {
     <button type="button" class="rail-btn" data-view="content_log" data-title="船艇日誌" data-desc="自動記錄出發、升級、換配件、新增與刪除"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-list" aria-hidden="true"><use href="#i-list"/></svg></span><span class="rail-lbl">日誌</span></button>
     <button type="button" class="rail-btn" data-view="content4" data-title="開發日記" data-desc="版本更新紀錄"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-notebook-pen" aria-hidden="true"><use href="#i-notebook-pen"/></svg></span><span class="rail-lbl">開發</span></button>
     <button type="button" class="rail-add-sep" id="railAddSep" title="加入分隔線（加入後可以拖曳到想要的位置）" aria-label="加入分隔線"><span aria-hidden="true">＋</span><span class="rail-add-line" aria-hidden="true"></span></button>
-    <div class="rail-credit" title="版本・作者"><span>2.6.2</span><span>阿緋@鳳凰</span></div>
+    <div class="rail-credit" title="版本・作者"><span>2.6.3</span><span>阿緋@鳳凰</span></div>
 </nav>
 <div id="deskDrawerBackdrop" hidden></div>
 
@@ -4911,7 +4916,7 @@ window.icHtml = function (t) {
             <button type="button" class="drawer-close" id="drawerClose" aria-label="關閉面板" title="關閉（Esc）"><svg class="ic ic-x" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <div class="header-wrapper">
-            <h1><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器2.6.2 <span>阿緋@鳳凰</span></h1>
+            <h1><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器2.6.3 <span>阿緋@鳳凰</span></h1>
             <!-- 手機工具頁：推播、音效收成一項 -->
             <div class="lp-notif-bar">
                 <button type="button" class="lp-notif-toggle" id="lpNotifToggle" aria-expanded="false" aria-controls="lpControls"><svg class="ic ic-bell" aria-hidden="true"><use href="#i-bell"/></svg><b>通知</b><span id="lpNotifSum"></span><svg class="ic lp-notif-chev" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -5135,6 +5140,11 @@ window.icHtml = function (t) {
             <button type="button" class="collapsible-btn" data-on-click="a36" aria-expanded="false" aria-controls="content4"><span>+</span> 開發日記</button>
             <div id="content4" class="content">
                 <div class="u38" style="color: var(--text-color);">
+                   <div class="u39" style="color: var(--accent-color);"><svg class="ic ic-calendar-days" aria-hidden="true"><use href="#i-calendar-days"/></svg> 2026/12/18　v2.6.3<button type="button" class="dl-replay" data-on-click="a217">重看更新內容</button></div>
+                    <ul class="u40">
+                        <li>贊助選單新增 Portaly 傳送門</li>
+                        <li>新增一次性更新公告：新增贊助方式＋來自開發者的信</li>
+                    </ul>
                    <div class="u39" style="color: var(--accent-color);"><svg class="ic ic-calendar-days" aria-hidden="true"><use href="#i-calendar-days"/></svg> 2026/12/18　v2.6.2</div>
                     <ul class="u40">
                         <li>潛水艇等級上限比照繁中版進度鎖在 135 級，等級輸入、升級累計和性能計算都以 135 為上限</li>
@@ -5146,7 +5156,7 @@ window.icHtml = function (t) {
                         <li>航行中的船，耐久會自動換回出發前的數值，這趟的消耗等回港再扣</li>
                         <li>耐久改成和遊戲一樣顯示整數 %（無條件捨去），網站內部照遊戲的點數計算</li>
                     </ul>
-                   <div class="u39" style="color: var(--accent-color);"><svg class="ic ic-calendar-days" aria-hidden="true"><use href="#i-calendar-days"/></svg> 2026/12/12　v2.6.0<button type="button" class="dl-replay" data-on-click="a217">重看更新內容</button></div>
+                   <div class="u39" style="color: var(--accent-color);"><svg class="ic ic-calendar-days" aria-hidden="true"><use href="#i-calendar-days"/></svg> 2026/12/12　v2.6.0</div>
                     <ul class="u40">
                         <li>新增「飛空艇」模式：標題旁的「潛水艇／飛空艇」可以直接切換，不用重新整理</li>
                         <li>飛空艇有艦隊、海圖設定、路線規劃、配件規劃、配件製作和庫存管理；航行時間、經驗和可撈到的物品依遊戲數據計算</li>
@@ -6812,20 +6822,17 @@ window.showConfirm = showConfirm;
     // ── 更新內容通知（每位使用者、每個瀏覽器只顯示一次）──
     // 之後要再通知：改 id 與 items，所有人就會再看到一次
     const UPDATE_NOTICE = {
-        id: '2.6.0',
-        title: '🆕 2.6.0 更新',
-        date: '2026/12/12',
+        id: '2.6.3',
+        title: '🆕 2.6.3 更新',
+        date: '2026/12/18',
         tour: false,
         pages: [
-            { tab: '飛空艇', icon: 'ship-wheel', title: '新功能：飛空艇模式',
-              lead: '標題旁的「潛水艇／飛空艇」可以直接切換，不用重新整理',
-              items: ['飛空艇也有艦隊、海圖設定、路線規劃、配件規劃、配件製作和庫存管理',
-                      '航行時間、經驗和可撈到的物品，都依遊戲數據計算',
-                      '兩種船的船隊分開記錄，左側功能列和介面設定共用'] },
-            { tab: '其他', icon: 'sparkles', title: '其他改進',
-              lead: '完整內容請看「開發日記」。',
-              items: ['桌機版：版本和作者移到左側功能列最下方',
-                      '修正：艦隊切換群組時，群組面板高度會跳動'] }
+            { tab: '贊助', icon: 'coins', title: '新增贊助方式：Portaly 傳送門',
+              lead: '右上角「贊助貓罐頭」現在可以選 Ganknow 或 Portaly 傳送門',
+              items: [],
+              // 開發者的信（固定文字，不是使用者輸入，直接當 HTML 放）
+              letterTitle: '來自開發者的信：',
+              letterHtml: '哈囉！感謝大家對網站的長期愛用，沒想到從第一個版本到現在也超過半年了，很感謝大家提供的回饋跟建議一路改良網站功能到現在，希望大家使用上能夠越來越方便順手，也希望大家不用有負擔的繼續使用網站~(ㄅ歉我不太會說話 (つД｀) )\n\n祝航海平安 順遂 <s>賺大錢要分</s>' }
         ]
     };
 
@@ -6836,7 +6843,10 @@ window.showConfirm = showConfirm;
             `<button type="button" class="un-tab${i === _unPage ? ' on' : ''}" role="tab" aria-selected="${i === _unPage}" data-un="${i}">${escapeHtml(x.tab)}</button>`).join('');
         document.getElementById('updateNoticeBody').innerHTML =
             `<div class="un-hero"><span class="un-ico" aria-hidden="true">${IC(pg.icon)}</span><div><div class="un-title">${escapeHtml(pg.title)}</div><div class="un-lead">${escapeHtml(pg.lead)}</div></div></div>`
-            + `<ul class="un-list">${pg.items.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`;
+            + (pg.items && pg.items.length ? `<ul class="un-list">${pg.items.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : '')
+            + (pg.letterHtml ? `<div class="un-letter"><div class="un-letter-t">${escapeHtml(pg.letterTitle || '')}</div><div class="un-letter-b">${pg.letterHtml}</div></div>` : '');
+        document.getElementById('updateNoticeTabs').hidden = n < 2;
+        document.getElementById('updateNoticeDots').hidden = n < 2;
         document.getElementById('updateNoticeDots').innerHTML = P.map((_, i) => `<i class="${i === _unPage ? 'on' : ''}"></i>`).join('');
         document.getElementById('updateNoticePrev').hidden = _unPage === 0;
         const last = _unPage === n - 1, tour = last && UPDATE_NOTICE.tour;
