@@ -5531,7 +5531,7 @@ window.icHtml = function (t) {
                         <div class="rp-field">
                             <label for="rpLevel">等級</label>
                             <div class="num-spinner">
-                                <input type="text" id="rpLevel" placeholder="1-145">
+                                <input type="text" id="rpLevel" placeholder="1-135">
                                 <div class="num-spinner-btns">
                                     <button type="button" data-on-click="a45" title="增加" aria-label="增加">▲</button>
                                     <button type="button" data-on-click="a46" title="減少" aria-label="減少">▼</button>
@@ -5729,7 +5729,7 @@ window.icHtml = function (t) {
                         <div class="rp-field">
                             <label for="gpLevel">等級</label>
                             <div class="num-spinner">
-                                <input type="text" id="gpLevel" placeholder="1-145" data-on-input="a64">
+                                <input type="text" id="gpLevel" placeholder="1-135" data-on-input="a64">
                                 <div class="num-spinner-btns">
                                     <button type="button" data-on-click="a65" title="增加" aria-label="增加">▲</button>
                                     <button type="button" data-on-click="a66" title="減少" aria-label="減少">▼</button>
@@ -6222,7 +6222,13 @@ window.icHtml = function (t) {
 const SUB_HOMES=SUB_DATA.SUB_HOMES;
 const SUB_SECTORS=SUB_DATA.SUB_SECTORS;
 const SUB_DIST=SUB_DATA.SUB_DIST;
-const SUB_RANKS=SUB_DATA.SUB_RANKS;
+/* 潛水艇等級上限：比照繁中版目前進度鎖在 135 級（數據表裡有到 145 級的國際版資料）。
+ * 繁中版開放更高等級時，把 135 改掉即可；飛空艇不受影響 */
+const SUB_LEVEL_CAP=(window.KIND&&KIND.id==='air')?0:135;
+const SUB_RANKS=SUB_LEVEL_CAP?Object.fromEntries(Object.entries(SUB_DATA.SUB_RANKS).filter(([lv])=>+lv<=SUB_LEVEL_CAP)):SUB_DATA.SUB_RANKS;
+const SUB_LV_MAX=Math.max(...Object.keys(SUB_RANKS).map(Number));
+/* 等級超過上限時夾到上限（空白／非數字原樣回傳） */
+function subClampLevel(v){const n=parseInt(v,10);return n>SUB_LV_MAX?String(SUB_LV_MAX):v;}
 
 /* {rank: 容量上限} —— 裝備部件的造價總和不能超過此值 */
 const SUB_CAP=SUB_DATA.SUB_CAP;
@@ -8223,7 +8229,7 @@ window.showConfirm = showConfirm;
     const STAT_KEYS = ["explore", "gather", "speed", "range", "favor"];
     const STAT_LABELS = { explore: "探索", gather: "收集", speed: "航速", range: "航距", favor: "恩惠" };
 
-    // ── 等級基礎值表（51~145 級，[探查, 收集, 速度, 距離, 恩惠]）。表外等級一律視為 0 ──
+    // ── 等級基礎值表（51 級到等級上限，[探查, 收集, 速度, 距離, 恩惠]）。表外等級一律視為 0 ──
     // 由 SUB_RANKS（官方等級表：[升級經驗, 航速, 航距, 探索, 收集, 恩惠]）產生；51 級起才有性能加成
     const LEVEL_STAT_TABLE = Object.fromEntries(Object.entries(SUB_RANKS)
         .filter(([lv]) => +lv >= (KIND.id === 'air' ? 1 : 51))   // 飛空艇 1 級起就有（等級本身不加性能，全為 0）
@@ -8237,7 +8243,7 @@ window.showConfirm = showConfirm;
     // 依等級 + 四個部位等第，自動計算五項性能。表外等級／未設定的部位一律視為 0
     function computeStats(level, parts) {
         parts = parts || createEmptyParts();
-        const levelKey = String(parseInt(level, 10));
+        const levelKey = String(parseInt(subClampLevel(String(level ?? '')), 10));
         const base = LEVEL_STAT_TABLE[levelKey] || [0, 0, 0, 0, 0];
         const totals = [...base];
         PART_KEYS.forEach(key => {
@@ -8740,6 +8746,27 @@ window.showConfirm = showConfirm;
         setTimeout(() => updateConfigSummary(t.id), 0);
         return `耐久 −${Math.max(1, Math.round(max))}%（回港時扣）`;
     }
+    // 等級超過上限（繁中版目前 135）的船夾到上限；有改到回傳 true
+    function subClampTimerLevels(arr) {
+        let ch = false;
+        (arr || []).forEach(t => {
+            if (!t || t.level == null || t.level === '') return;
+            const v = subClampLevel(String(t.level));
+            if (v !== String(t.level)) {
+                t.level = v; ch = true;
+                if (t.expTrack) t.expTrack = { level: +v, exp: 0, known: false };
+                if (t.lastRoute && t.lastRoute.departLevel > SUB_LV_MAX) t.lastRoute.departLevel = SUB_LV_MAX;
+            }
+        });
+        return ch;
+    }
+    // 等級輸入框：填超過上限時，離開欄位就改成上限
+    document.addEventListener('change', e => {
+        const el = e.target;
+        if (!el || !['addShipLevel', 'cfg-level', 'rpLevel', 'gpLevel'].includes(el.id)) return;
+        const v = subClampLevel(el.value.trim());
+        if (v !== el.value.trim()) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
+    });
     // 舊資料（送出時就扣）轉成回港才扣：航行中的船把這趟加回去，改成待扣
     function durMigrateV2(arr) {
         let ch = false;
@@ -8762,7 +8789,7 @@ window.showConfirm = showConfirm;
         const parts = t.parts || createEmptyParts();
         const partStr = PART_KEYS.map(k => parts[k]).some(v => v) ? PART_KEYS.map(k => parts[k] || "-").join("") : "";
         const hasAnyPart = PART_KEYS.some(k => parts[k]);
-        const hasLevel = !!LEVEL_STAT_TABLE[String(parseInt(t.level, 10))];
+        const hasLevel = !!LEVEL_STAT_TABLE[String(parseInt(subClampLevel(String(t.level ?? '')), 10))];
         const lines = [];
         const dm = shipDurMin(t);
         let durTxt = '';
@@ -10127,6 +10154,7 @@ window.showConfirm = showConfirm;
 
     // 依目前視圖儲存（個人 or 房間）
     function saveActiveTimers() {
+        subClampTimerLevels(getActiveTimers());
         if (_currentFleetView === 'mine') {
             saveTimersToStorage();
         } else {
@@ -10266,6 +10294,8 @@ window.showConfirm = showConfirm;
             savedTimers = JSON.parse(data);
             // 耐久改成回港才扣：舊資料轉換一次
             try { if (durMigrateV2(savedTimers)) localStorage.setItem('ffxiv_submarine_timers', JSON.stringify(savedTimers)); } catch (e) {}
+            // 等級上限（繁中版目前 135）：超過的夾到上限
+            try { if (subClampTimerLevels(savedTimers)) localStorage.setItem('ffxiv_submarine_timers', JSON.stringify(savedTimers)); } catch (e) {}
             // 舊資料相容：補上缺少的群組欄位
             savedTimers.forEach(t => { if (!t.group) t.group = DEFAULT_GROUP; });
             // 若資料裡有 customGroups 清單裡沒有的群組名稱，補進清單，避免下拉選單顯示不到
@@ -12205,7 +12235,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             <div id="smStatBadges" class="sm-sp-stats">${smStatBadgesHtml(st)}</div>
             <div class="rp-parts-grid">${PART_KEYS.map(k => `<div class="rp-field"><label>${PART_LABELS[k]}</label><div class="part-sel-wrap" id="sm-part-${k}-wrap" data-partkey="${k}" data-panel="sm"></div></div>`).join('')}</div>
             <div class="sm-sp-top">
-                <div class="sm-sp-lv"><label for="smLevel">等級</label><div class="num-spinner"><input type="text" inputmode="numeric" id="smLevel" value="${lv}" placeholder="1-145"><div class="num-spinner-btns"><button type="button" data-lv="1" title="增加" aria-label="增加">▲</button><button type="button" data-lv="-1" title="減少" aria-label="減少">▼</button></div></div></div>
+                <div class="sm-sp-lv"><label for="smLevel">等級</label><div class="num-spinner"><input type="text" inputmode="numeric" id="smLevel" value="${lv}" placeholder="1-${SUB_LV_MAX}"><div class="num-spinner-btns"><button type="button" data-lv="1" title="增加" aria-label="增加">▲</button><button type="button" data-lv="-1" title="減少" aria-label="減少">▼</button></div></div></div>
                 <div class="sm-sp-preset"><label id="smPresetLbl">常用配件</label>${smPresetDropdown(t.parts)}</div>
             </div>
         </div>`;
@@ -14085,7 +14115,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
     }
 
     // ══ 再出發：記錄航線、累計經驗、依目前等級重新計算航行時間 ══════════════
-    const SUB_MAX_RANK = Math.max(...Object.keys(SUB_RANKS).map(Number));
+    const SUB_MAX_RANK = SUB_LV_MAX;
     function subExpNeed(lv) { const r = SUB_RANKS[lv]; return r ? r[0] : 0; }
     function subLevelNum(t) { return parseInt(t && t.level, 10) || 0; }
     // 目前等級的經驗紀錄；等級被其他方式（截圖辨識／手動）改過時，經驗視為未知並從 0 起算
