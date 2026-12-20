@@ -4904,7 +4904,7 @@ window.icHtml = function (t) {
     <button type="button" class="rail-btn" data-view="content_log" data-title="船艇日誌" data-desc="自動記錄出發、升級、換配件、新增與刪除"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-list" aria-hidden="true"><use href="#i-list"/></svg></span><span class="rail-lbl">日誌</span></button>
     <button type="button" class="rail-btn" data-view="content4" data-title="開發日記" data-desc="版本更新紀錄"><span class="rail-ico" aria-hidden="true"><svg class="ic ic-notebook-pen" aria-hidden="true"><use href="#i-notebook-pen"/></svg></span><span class="rail-lbl">開發</span></button>
     <button type="button" class="rail-add-sep" id="railAddSep" title="加入分隔線（加入後可以拖曳到想要的位置）" aria-label="加入分隔線"><span aria-hidden="true">＋</span><span class="rail-add-line" aria-hidden="true"></span></button>
-    <div class="rail-credit" title="版本・作者"><span>2.6.3</span><span>阿緋@鳳凰</span></div>
+    <div class="rail-credit" title="版本・作者"><span>2.6.4</span><span>阿緋@鳳凰</span></div>
 </nav>
 <div id="deskDrawerBackdrop" hidden></div>
 
@@ -4916,7 +4916,7 @@ window.icHtml = function (t) {
             <button type="button" class="drawer-close" id="drawerClose" aria-label="關閉面板" title="關閉（Esc）"><svg class="ic ic-x" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <div class="header-wrapper">
-            <h1><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器2.6.3 <span>阿緋@鳳凰</span></h1>
+            <h1><svg class="ic ic-sub" aria-hidden="true"><use href="#i-sub"/></svg> FF14 潛水艇計時器2.6.4 <span>阿緋@鳳凰</span></h1>
             <!-- 手機工具頁：推播、音效收成一項 -->
             <div class="lp-notif-bar">
                 <button type="button" class="lp-notif-toggle" id="lpNotifToggle" aria-expanded="false" aria-controls="lpControls"><svg class="ic ic-bell" aria-hidden="true"><use href="#i-bell"/></svg><b>通知</b><span id="lpNotifSum"></span><svg class="ic lp-notif-chev" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -5140,6 +5140,12 @@ window.icHtml = function (t) {
             <button type="button" class="collapsible-btn" data-on-click="a36" aria-expanded="false" aria-controls="content4"><span>+</span> 開發日記</button>
             <div id="content4" class="content">
                 <div class="u38" style="color: var(--text-color);">
+                   <div class="u39" style="color: var(--accent-color);"><svg class="ic ic-calendar-days" aria-hidden="true"><use href="#i-calendar-days"/></svg> 2026/12/20　v2.6.4</div>
+                    <ul class="u40">
+                        <li>損壞提醒改成回港後才顯示，和遊戲裡回港才扣耐久的時間一致</li>
+                        <li>航行中的船如果這趟回港後會損壞，先用黃色提醒「這趟回港後會損壞」</li>
+                        <li>船回港的那一刻，船卡、條列符號和艦隊上方的待修理數量會自動更新，不用重新整理</li>
+                    </ul>
                    <div class="u39" style="color: var(--accent-color);"><svg class="ic ic-calendar-days" aria-hidden="true"><use href="#i-calendar-days"/></svg> 2026/12/18　v2.6.3<button type="button" class="dl-replay" data-on-click="a217">重看更新內容</button></div>
                     <ul class="u40">
                         <li>贊助選單新增 Portaly 傳送門</li>
