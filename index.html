@@ -8732,6 +8732,8 @@ window.showConfirm = showConfirm;
         return r;
     }
     // 照下一趟路線，還能出港幾趟（任一部件到 0 就不能出港）
+    // 「還能出幾趟」的說明文字；0＝這趟回港後就會損壞（遊戲回港時才扣，所以航行中還不算損壞）
+    function durLeftTxt(left) { return left == null ? '' : left === 0 ? '・這趟回港後會損壞' : `・約可再出 ${left} 趟`; }
     function shipVoyagesLeft(t) {
         if (!t.dur) return null;
         const loss = routeDurLoss(t, nextRouteOf(t)), after = durAfterPend(t);
@@ -8809,10 +8811,10 @@ window.showConfirm = showConfirm;
         const dm = shipDurMin(t);
         let durTxt = '';
         if (dm != null && !opts?.noDurAlert) {
-            const left = shipVoyagesLeft(t), broken = dm.u <= 0 || left === 0, low = !broken && (dm.v < DUR_LOW || (left != null && left <= 1));
+            const left = shipVoyagesLeft(t), broken = dm.u <= 0, low = !broken && (dm.v < DUR_LOW || (left != null && left <= 1));
             const leftTxt = left == null ? '' : left === 0 ? (dm.u > 0 ? '・這趟回港後會損壞' : '・已損壞，要修理') : `・約可再出 ${left} 趟`;
             const cls = broken ? 'dur-broken' : low ? 'dur-low' : '';
-            const tip = broken ? `${PART_NAME_ZH[dm.k] || ''}已損壞，修理後才能出港` : `${PART_NAME_ZH[dm.k] || ''}耐久偏低，記得修理`;
+            const tip = broken ? `${PART_NAME_ZH[dm.k] || ''}已損壞，修理後才能出港` : left === 0 ? `${PART_NAME_ZH[dm.k] || ''}這趟回港後會損壞（遊戲裡回港時才扣耐久）` : `${PART_NAME_ZH[dm.k] || ''}耐久偏低，記得修理`;
             durTxt = `耐久 ${cls ? `<span class="${cls}" title="${escAttr(tip)}">最低 ${dm.v}%${leftTxt}</span>` : `最低 ${dm.v}%${leftTxt}`}`;
         }
         if (partStr && t.showParts !== false) lines.push(`配件：${partStr}${durTxt ? '・' + durTxt : ''}`);
@@ -8841,26 +8843,26 @@ window.showConfirm = showConfirm;
         const da = document.getElementById(`dur-alert-${id}`);
         if (da) {
             const dm = shipDurMin(t), left = dm ? shipVoyagesLeft(t) : null;
-            const broken = dm && (dm.u <= 0 || left === 0), low = dm && !broken && (dm.v < DUR_LOW || (left != null && left <= 1));
+            const broken = dm && dm.u <= 0, low = dm && !broken && (dm.v < DUR_LOW || (left != null && left <= 1));
             da.hidden = !(broken || low);
             if (broken || low) {
                 const need = shipRepairNeed(t), sh = repairStockShort(t);
                 da.className = 'dur-alert ' + (broken ? 'dur-broken' : 'dur-low');
                 da.innerHTML = broken && need
                     ? `${IC('triangle-alert')} <span>${need.parts.map(k => PART_NAME_ZH[k]).join('、')}已損壞・再出發時自動扣除材料（修理材料 ${need.cost} 個）${sh ? `<b class="dur-short">修理材料不足：需 ${sh.need}，剩 ${sh.have}</b>` : ''}</span>`
-                    : `${IC('triangle-alert')} ${broken ? `${PART_NAME_ZH[dm.k] || ''}已損壞，修理後才能出港` : `耐久最低 ${dm.v}%（${PART_NAME_ZH[dm.k] || ''}）${left != null ? `・約可再出 ${left} 趟` : ''}`}`;
+                    : `${IC('triangle-alert')} ${broken ? `${PART_NAME_ZH[dm.k] || ''}已損壞，修理後才能出港` : `耐久最低 ${dm.v}%（${PART_NAME_ZH[dm.k] || ''}）${durLeftTxt(left)}`}`;
             }
         }
         const ldm = document.getElementById(`ldur-${id}`);
         if (ldm) {
             const dm = shipDurMin(t), left = dm ? shipVoyagesLeft(t) : null;
-            const broken = dm && (dm.u <= 0 || left === 0), low = dm && !broken && (dm.v < DUR_LOW || (left != null && left <= 1));
+            const broken = dm && dm.u <= 0, low = dm && !broken && (dm.v < DUR_LOW || (left != null && left <= 1));
             ldm.hidden = !(broken || low);
             if (broken || low) {
                 const need = shipRepairNeed(t), sh = broken ? repairStockShort(t) : null;
                 const tip = broken
                     ? `${need ? need.parts.map(k => PART_NAME_ZH[k]).join('、') : (PART_NAME_ZH[dm.k] || '')}已損壞・再出發時自動扣除材料${need ? `（修理材料 ${need.cost} 個）` : ''}${sh ? `・修理材料不足：需 ${sh.need}，剩 ${sh.have}` : ''}`
-                    : `耐久最低 ${dm.v}%（${PART_NAME_ZH[dm.k] || ''}）${left != null ? `・約可再出 ${left} 趟` : ''}`;
+                    : `耐久最低 ${dm.v}%（${PART_NAME_ZH[dm.k] || ''}）${durLeftTxt(left)}`;
                 ldm.className = 'list-dur-mark ' + (broken ? (sh ? 'dur-broken short' : 'dur-broken') : 'dur-low');
                 ldm.innerHTML = IC(broken ? 'wrench' : 'triangle-alert');
                 ldm.title = tip; ldm.setAttribute('role', 'img'); ldm.setAttribute('aria-label', tip);
@@ -9013,6 +9015,9 @@ window.showConfirm = showConfirm;
                 document.getElementById(`bar-${timer.id}`).classList.add('finished');
                 queueResortCards();
                 updateRouteLine(timer.id);
+                // 回港這一刻才扣耐久（和遊戲一樣），損壞提醒從現在開始顯示
+                updateConfigSummary(timer.id);
+                if (typeof renderGroupInvBar === 'function') renderGroupInvBar(true);
                 _timerIntervals.delete(timer.id);
                 playSound();
                 showNotification(timer.name);
@@ -9620,7 +9625,7 @@ window.showConfirm = showConfirm;
             const c = shipRepairCost(t);
             const dm = shipDurMin(t);
             const left = shipVoyagesLeft(t);
-            const durTxt = dm == null ? '' : `<small class="${dm.u <= 0 || left === 0 ? 'dur-broken' : dm.v < DUR_LOW || (left != null && left <= 1) ? 'dur-low' : ''}">耐久最低 ${dm.v}%${left == null ? '' : left === 0 ? '・已損壞' : `・可再出 ${left} 趟`}</small>`;
+            const durTxt = dm == null ? '' : `<small class="${dm.u <= 0 ? 'dur-broken' : dm.v < DUR_LOW || (left != null && left <= 1) ? 'dur-low' : ''}">耐久最低 ${dm.v}%${dm.u <= 0 ? '・已損壞' : left == null ? '' : left === 0 ? '・回港後會損壞' : `・可再出 ${left} 趟`}</small>`;
             return `<label class="repair-row${c ? '' : ' off'}"><input type="checkbox" value="${escAttr(t.id)}"${c ? '' : ' disabled'}><span>${escapeHtml(t.name)} ${durTxt}</span><span>${c ? c + ' 個' : '未設定配件'}</span></label>`;
         }).join('') : '<div class="repair-row off">這個群組沒有船</div>';
         repairUpdateSum();
