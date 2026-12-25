@@ -23,6 +23,11 @@ window.SubGuide = (function () {
             mark(root, id);
             if (opt.scroller) opt.scroller.scrollTop = 0;
         }
+        // 上一章／下一章按下後按鈕會消失，把焦點放回內容，鍵盤才能繼續捲動
+        function showFocus(id, from) {
+            show(id);
+            if (opt.scroller && from.closest('.sg-ch')) { opt.scroller.tabIndex = -1; opt.scroller.style.outline = 'none'; opt.scroller.focus({ preventScroll: true }); }
+        }
         if (opt.page) {
             let raf = 0;
             const spy = () => {
@@ -42,10 +47,10 @@ window.SubGuide = (function () {
             const g = e.target.closest('[data-go]');
             if (g) { e.preventDefault(); if (opt.onGo) opt.onGo(g.dataset.go); return; }
             const a = e.target.closest('a[data-ch]');
-            if (a) { e.preventDefault(); show(a.dataset.ch); }
+            if (a) { e.preventDefault(); showFocus(a.dataset.ch, a); }
         });
         show(secs[0].dataset.chSec);
-        return { show };
+        return { show, sync: () => { const c = root.querySelector('.sg-tab.on'); if (c) mark(root, c.dataset.ch); } };
     }
     return { mount };
 })();

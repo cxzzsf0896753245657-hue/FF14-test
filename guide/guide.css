@@ -62,6 +62,9 @@ body.light-mode .sg { --sg-box: rgba(0,0,0,.018); --sg-line: rgba(var(--accent-r
 .sg-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sg-table.kv td:first-child { white-space: nowrap; font-weight: 700; color: var(--text-strong,#f3f3f3); width: 1%; }
 .sg-table.tight td, .sg-table.tight th { padding: 6px 12px; }
+.sg-table.grades td:nth-child(2) { white-space: nowrap; }
+.sg-table.grades td:last-child { min-width: 12em; }
+.sg-table.sets td:nth-child(2) { min-width: 9em; }
 
 /* 圖 */
 .sg-fig { margin: 10px 0 14px !important; }
