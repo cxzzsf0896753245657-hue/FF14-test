@@ -544,12 +544,12 @@ window.UI_ACTIONS = {
         img.thumb-img:focus-visible { outline-offset: 0; }
     </style>
     <title>FF14 潛水艇計時器｜繁中版回港提醒、路線計算、配件素材</title>
-    <meta name="description" content="FF14（FFXIV）繁中版潛水艇工具：回港倒數與通知、截圖辨識、路線計算器、各海域掉落物、配件素材計算、青磷水與維修材料庫存，附新手攻略。免安裝、免費使用。">
+    <meta name="description" content="FF14（FFXIV）繁中版潛水艇工具：回港倒數與通知、截圖辨識、路線計算器、各海域掉落物、配件素材計算、青磷水與修理材料庫存，附新手攻略。免安裝、免費使用。">
     <link rel="canonical" href="https://cxzzsf0896753245657-hue.github.io/Final-Fantasy-XIV-watre/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="FF14 潛水艇計時器">
     <meta property="og:title" content="FF14 潛水艇計時器｜繁中版回港提醒、路線計算、配件素材">
-    <meta property="og:description" content="FF14（FFXIV）繁中版潛水艇工具：回港倒數與通知、截圖辨識、路線計算器、各海域掉落物、配件素材計算、青磷水與維修材料庫存，附新手攻略。免安裝、免費使用。">
+    <meta property="og:description" content="FF14（FFXIV）繁中版潛水艇工具：回港倒數與通知、截圖辨識、路線計算器、各海域掉落物、配件素材計算、青磷水與修理材料庫存，附新手攻略。免安裝、免費使用。">
     <meta property="og:url" content="https://cxzzsf0896753245657-hue.github.io/Final-Fantasy-XIV-watre/">
     <meta property="og:image" content="https://cxzzsf0896753245657-hue.github.io/Final-Fantasy-XIV-watre/og.jpg">
     <meta property="og:image:width" content="1200">
@@ -5163,7 +5163,7 @@ window.icHtml = function (t) {
                 <div class="u38" style="color: var(--text-color);">
                    <div class="u39" style="color: var(--accent-color);"><svg class="ic ic-calendar-days" aria-hidden="true"><use href="#i-calendar-days"/></svg> 2026/12/26　v2.7.0</div>
                     <ul class="u40">
-                        <li>左側新增「攻略」：給第一次接觸潛水艇的人，從什麼是潛水艇、準備與登記、遊戲介面、第一次出航，到性能、配件、練等開圖、維修和撈金（手機版在底部的「更多」）</li>
+                        <li>左側新增「攻略」：給第一次接觸潛水艇的人，從什麼是潛水艇、準備與登記、遊戲介面、第一次出航，到性能、配件、練等開圖、修理和撈金（手機版在底部的「更多」）</li>
                         <li>攻略可以搜尋、打勾準備清單，填等級會標出還不能用的，也能試算配件夠不夠去某個地點</li>
                         <li>攻略每一段都標出資料來源，並分成官方、遊戲資料、Wiki、玩家攻略</li>
                         <li>攻略也有自己的網址，可以直接分享</li>
@@ -14731,7 +14731,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         rpApplySort();
     }
 </script>
-<link rel="stylesheet" href="guide/guide.css?v=ee028200">
+<link rel="stylesheet" href="guide/guide.css?v=c88e4b4a">
 <div id="guideDrawer" role="dialog" aria-modal="true" aria-label="潛水艇攻略" aria-hidden="true">
   <div class="manual-head">
     <div>
@@ -14969,7 +14969,7 @@ function guideGo(key) {
 }
 function guideLoad() {
     if (_guideLoad) return _guideLoad;
-    const box = document.getElementById('guideScroll'), v = 'ee028200';   // 攻略檔案改過就換這個代號（guide.css 的連結也要），瀏覽器才不會用到舊檔
+    const box = document.getElementById('guideScroll'), v = 'c88e4b4a';   // 攻略檔案改過就換這個代號（guide.css 的連結也要），瀏覽器才不會用到舊檔
     const js = () => window.SubGuide ? Promise.resolve() : new Promise((ok, no) => { const t = document.createElement('script'); t.src = 'guide/guide.js?v=' + v; t.onload = ok; t.onerror = no; document.head.appendChild(t); });
     _guideLoad = Promise.all([fetch('guide/index.html?v=' + v).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }), js()]).then(([html]) => {
         const src = new DOMParser().parseFromString(html, 'text/html').getElementById('sgRoot');
