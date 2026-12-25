@@ -867,6 +867,7 @@ window.UI_ACTIONS = {
         body.light-mode ::-webkit-scrollbar-thumb:hover { background-color: var(--accent-color); }
 
         html { overflow-y: scroll; scrollbar-gutter: stable; }
+        html.guide-open { overflow-y: hidden; }   /* 攻略開著時，後面的頁面不要跟著捲 */
 
         /* ── 贊助按鈕 ── */
         #sponsorBtn {
@@ -14730,7 +14731,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         rpApplySort();
     }
 </script>
-<link rel="stylesheet" href="guide/guide.css?v=e849af9a">
+<link rel="stylesheet" href="guide/guide.css?v=ee028200">
 <div id="guideDrawer" role="dialog" aria-modal="true" aria-label="潛水艇攻略" aria-hidden="true">
   <div class="manual-head">
     <div>
@@ -14968,7 +14969,7 @@ function guideGo(key) {
 }
 function guideLoad() {
     if (_guideLoad) return _guideLoad;
-    const box = document.getElementById('guideScroll'), v = 'e849af9a';   // 攻略檔案改過就換這個代號（guide.css 的連結也要），瀏覽器才不會用到舊檔
+    const box = document.getElementById('guideScroll'), v = 'ee028200';   // 攻略檔案改過就換這個代號（guide.css 的連結也要），瀏覽器才不會用到舊檔
     const js = () => window.SubGuide ? Promise.resolve() : new Promise((ok, no) => { const t = document.createElement('script'); t.src = 'guide/guide.js?v=' + v; t.onload = ok; t.onerror = no; document.head.appendChild(t); });
     _guideLoad = Promise.all([fetch('guide/index.html?v=' + v).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }), js()]).then(([html]) => {
         const src = new DOMParser().parseFromString(html, 'text/html').getElementById('sgRoot');
@@ -14991,7 +14992,7 @@ window.openGuide = function() {
     document.getElementById('manualOverlay').classList.add('open');
     document.getElementById('guideBtn')?.classList.add('active');
     document.getElementById('guideBtn')?.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden'; document.documentElement.classList.add('guide-open');
     requestAnimationFrame(() => document.getElementById('guideClose').focus({ preventScroll: true }));
     // 直接用檔案打開網站時瀏覽器不給讀取，改成連到獨立頁面
     guideLoad().then(g => g?.sync?.()).catch(() => { document.getElementById('guideScroll').innerHTML = '<p class="sg-loading">攻略沒有載入成功。<a href="guide/index.html" style="color:var(--accent-color)">改在新頁面打開</a></p>'; });
@@ -15002,7 +15003,7 @@ window.closeGuide = function() {
     document.getElementById('manualOverlay').classList.remove('open');
     document.getElementById('guideBtn')?.classList.remove('active');
     document.getElementById('guideBtn')?.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
+    document.body.style.overflow = ''; document.documentElement.classList.remove('guide-open');
     if (_guideFrom && _guideFrom.isConnected) _guideFrom.focus({ preventScroll: true });
 };
 window.manualGo = function(i) {

@@ -73,7 +73,7 @@ window.SubGuide = (function () {
             el.scrollIntoView({ block: 'start' });
             const b = el.closest('.sg-b') || el; b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
         }
-        function focusBody(a) { if (opt.scroller && a.closest('.sg-ch, .sg-side')) { opt.scroller.tabIndex = -1; opt.scroller.style.outline = 'none'; opt.scroller.focus({ preventScroll: true }); } }
+        function focusBody() { if (opt.scroller) { opt.scroller.tabIndex = -1; opt.scroller.style.outline = 'none'; opt.scroller.focus({ preventScroll: true }); } }
         function openMenu(on) { side.classList.toggle('open', on); menu.setAttribute('aria-expanded', on); if (on) { const t = $(root, '.sg-tab.on'); if (t) t.scrollIntoView({ block: 'nearest' }); } }
         function step(d) { const id = ids[ids.indexOf(cur) + d]; if (id) { if (d > 0) setRead(cur); show(id); } }
 
@@ -164,7 +164,7 @@ window.SubGuide = (function () {
                 else if (k === 'fleet') setRank(0);
                 else if (k === 'faqall') { const ds = $$(root, '.sg-faq details'), on = ds.some(d => !d.open); ds.forEach(d => { d.open = on; }); a.textContent = on ? '全部收合' : '全部展開'; }
                 else if (k === 'ckclear') { cks.forEach(c => { c.checked = false; }); Object.keys(ck).forEach(x => delete ck[x]); set('sub_guide_check', ck); paintCk(); }
-                else if (k === 'back') { back.hidden = true; if (from) { if (!opt.page && from.ch !== cur) show(from.ch, from.y); else scroller.scrollTop = from.y; } from = null; }
+                else if (k === 'back') { back.hidden = true; if (from) { if (!opt.page && from.ch !== cur) show(from.ch, from.y); else scroller.scrollTop = from.y; } from = null; focusBody(); }
                 else if (k === 'copy') {
                     const lab = $(a, 'span'), old = lab.dataset.o || (lab.dataset.o = lab.textContent), say = t => { lab.textContent = t; setTimeout(() => { lab.textContent = old; }, 1800); };
                     const txt = a.dataset.copy, fall = () => { const t = document.createElement('textarea'); t.value = txt; t.style.cssText = 'position:fixed;opacity:0'; root.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} t.remove(); say(ok ? '已複製' : '複製失敗'); };
@@ -173,11 +173,11 @@ window.SubGuide = (function () {
                 return;
             }
             const h = e.target.closest('[data-hit]');
-            if (h) { e.preventDefault(); openMenu(false); jump(blocks[h.dataset.hit].el, false); if (narrow()) { find.value = ''; search(); find.blur(); } return; }
+            if (h) { e.preventDefault(); openMenu(false); jump(blocks[h.dataset.hit].el, false); focusBody(); if (narrow()) { find.value = ''; search(); find.blur(); } return; }
             const x = e.target.closest('a[data-to]');
-            if (x) { e.preventDefault(); jump($(root, '[data-b="' + x.dataset.to + '"]'), true); return; }
+            if (x) { e.preventDefault(); jump($(root, '[data-b="' + x.dataset.to + '"]'), true); focusBody(); return; }
             const c = e.target.closest('a[data-ch]');
-            if (c) { openMenu(false); back.hidden = true; if (opt.page) return; e.preventDefault(); if (c.matches('.sg-next')) setRead(cur); show(c.dataset.ch, c.matches('.sg-tab') && c.dataset.ch !== cur ? pos[c.dataset.ch] : 0); focusBody(c); }
+            if (c) { openMenu(false); back.hidden = true; if (opt.page) return; e.preventDefault(); if (c.matches('.sg-next')) setRead(cur); show(c.dataset.ch, c.matches('.sg-tab') && c.dataset.ch !== cur ? pos[c.dataset.ch] : 0); focusBody(); }
         });
         document.addEventListener('click', e => { if (side.classList.contains('open') && !side.contains(e.target)) openMenu(false); });
         root.addEventListener('keydown', e => { if (e.key === 'Escape' && side.classList.contains('open')) { e.stopPropagation(); openMenu(false); menu.focus(); } });
