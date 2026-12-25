@@ -169,6 +169,8 @@
     document.addEventListener('DOMContentLoaded', () => {
         const b = document.createElement('div');
         b.id = 'testEnvBadge';
+        // 手機打開「更多」時收起，才不會蓋住裡面的按鈕
+        { const st = document.createElement('style'); st.textContent = 'body:has(#mobMoreSheet:not([hidden])) #testEnvBadge { display: none !important; }'; document.head.appendChild(st); }
         b.innerHTML = '<b>測試環境</b><span>資料和正式環境分開</span><button type="button" data-t="gen">建立測試資料</button><button type="button" data-t="copy">複製正式船隊</button>';
         b.querySelector('[data-t=gen]').addEventListener('click', async () => {
             const ok = await showConfirm('建立一組測試資料？\n13 個群組、約 50 艘船，包含練等、挖寶、開圖、撈金、固定時間、已回港、航行中、未設定資料等情況，也有配件耐久、群組庫存和船艇日誌。\n測試環境目前的船隊、群組、海圖、我的配置、庫存、日誌會被覆蓋。', '建立', 'primary').then(() => true, () => false);
