@@ -27,6 +27,7 @@ body.light-mode .sg { --sg-box: rgba(255,255,255,.7); --sg-in: rgba(0,0,0,.028);
 .sg-find .ic { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--sg-mut); pointer-events: none; }
 .sg .sg-find input { width: 100%; height: 36px; margin: 0; padding: 0 10px 0 33px; border-radius: 9px; border: 1px solid var(--sg-line); background: var(--sg-in); font-size: 14px; box-shadow: none; }
 .sg-find input::placeholder { color: var(--sg-mut); opacity: 1; }
+.sg-find input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/16px no-repeat; }
 .sg-toc, .sg-hits { overflow-y: auto; overscroll-behavior: contain; min-height: 0; flex: 1; margin: 0 -4px; padding: 0 4px; scrollbar-width: thin; scrollbar-color: rgba(var(--accent-rgb,155,126,200),.45) transparent; }
 .sg-stage { display: flex; align-items: center; gap: 7px; padding: 10px 6px 4px; font-size: 12.5px; font-weight: 700; color: var(--sg-mut); }
 .sg-stage:first-child { padding-top: 2px; }
@@ -177,7 +178,7 @@ body.light-mode .sg-k.off { color: #28688c; } body.light-mode .sg-k.dat { color:
 .sg-cap { margin-top: 6px !important; font-size: 13px; line-height: 1.6; color: var(--sg-mut); }
 .sg-pt { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; margin-right: 6px; border-radius: 12px; background: #35507a; color: #fff; font: 700 12.5px/1 sans-serif; vertical-align: 1px; white-space: nowrap; flex: none; }
 .sg p .sg-pt { margin: 0 2px; }
-.sg-pt.k { background: var(--sg-key); }
+.sg-pt.k { background: #8258d0; } .sg-pt.n { background: #2d7f78; }
 .sg-tag { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; border-radius: 6px; background: var(--sg-soft); color: var(--sg-acc); font-size: 12.5px; font-weight: 700; line-height: 20px; white-space: nowrap; }
 .sg-bar2 { display: grid; grid-template-columns: minmax(34px,1fr) 2.2em; align-items: center; gap: 7px; min-width: 92px; }
 .sg-bar2 i { height: 7px; border-radius: 9px; background: var(--sg-soft); overflow: hidden; }

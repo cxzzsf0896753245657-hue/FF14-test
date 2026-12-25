@@ -81,7 +81,7 @@ window.SubGuide = (function () {
         // ── 搜尋 ──
         // 其他攻略常見的說法，換成繁中版的用詞再找
         const SYN = { '維修': '修理', '部隊': '公會', '登記證': '登記票', '青鱗水': '青磷水', '青鳞水': '青磷水', '燃料': '青磷水', '航距': '航行距離', '運氣': '恩惠', '幸運': '恩惠', '賺錢': '撈金', '潛艇': '潛水艇', '解鎖': '解鎖', '經驗': '經驗值' };
-        const blocks = $$(root, '.sg-b, .sg-faq details').map(el => ({ el, ch: el.closest('.sg-ch').dataset.chSec, t: el.dataset.t || $(el, 'summary').textContent, x: (() => { const c = el.cloneNode(true); c.querySelectorAll('.sg-src, .sg-lk, script, svg, select, .sg-gs, .sg-sum' + (el.tagName === 'DETAILS' ? ', summary' : ', .sg-faq, .sg-h h3')).forEach(n => n.remove()); c.querySelectorAll('td,th,li,p,h4,b,small,dt,dd,summary,label,span').forEach(n => n.append(' ')); return c.textContent.replace(/\s+/g, ' ').trim(); })() }));
+        const blocks = $$(root, '.sg-b, .sg-faq details').map(el => ({ el, ch: el.closest('.sg-ch').dataset.chSec, t: el.dataset.t || $(el, 'summary').textContent, x: (() => { const c = el.cloneNode(true); c.querySelectorAll('.sg-src, .sg-lk, script, svg, select, .sg-gs, .sg-sum' + (el.tagName === 'DETAILS' ? ', summary' : ', .sg-faq, .sg-h h3')).forEach(n => n.remove()); c.querySelectorAll('td,th,li,p,h4,small,dt,dd,summary,label,:not(p)>b,:not(p)>span').forEach(n => n.append(' ')); return c.textContent.replace(/\s+/g, ' ').replace(/ (?=[。，、；：？！）])/g, '').trim(); })() }));
         function search() {
             const q = find.value.trim().toLowerCase(), on = !!q;
             toc.hidden = on; hits.hidden = !on; if (!on) { hits.innerHTML = ''; return; }
