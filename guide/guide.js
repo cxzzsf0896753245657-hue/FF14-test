@@ -78,11 +78,14 @@ window.SubGuide = (function () {
         function step(d) { const id = ids[ids.indexOf(cur) + d]; if (id) { if (d > 0) setRead(cur); show(id); } }
 
         // ── 搜尋 ──
-        const blocks = $$(root, '.sg-b').map(el => ({ el, ch: el.closest('.sg-ch').dataset.chSec, t: el.dataset.t || '', x: (() => { const c = el.cloneNode(true); c.querySelectorAll('.sg-src, script, svg').forEach(n => n.remove()); c.querySelectorAll('td,th,li,p,h4,b,small,dt,dd,summary,label,span').forEach(n => n.append(' ')); return c.textContent.replace(/\s+/g, ' ').trim(); })() }));
+        // 其他攻略常見的說法，換成繁中版的用詞再找
+        const SYN = { '維修': '修理', '部隊': '公會', '登記證': '登記票', '青鱗水': '青磷水', '青鳞水': '青磷水', '燃料': '青磷水', '航距': '航行距離', '運氣': '恩惠', '幸運': '恩惠', '賺錢': '撈金', '潛艇': '潛水艇', '解鎖': '解鎖', '經驗': '經驗值' };
+        const blocks = $$(root, '.sg-b, .sg-faq details').map(el => ({ el, ch: el.closest('.sg-ch').dataset.chSec, t: el.dataset.t || $(el, 'summary').textContent, x: (() => { const c = el.cloneNode(true); c.querySelectorAll('.sg-src, .sg-lk, script, svg, select, .sg-gs, .sg-sum' + (el.tagName === 'DETAILS' ? ', summary' : ', .sg-faq')).forEach(n => n.remove()); c.querySelectorAll('td,th,li,p,h4,b,small,dt,dd,summary,label,span').forEach(n => n.append(' ')); return c.textContent.replace(/\s+/g, ' ').trim(); })() }));
         function search() {
             const q = find.value.trim().toLowerCase(), on = !!q;
             toc.hidden = on; hits.hidden = !on; if (!on) { hits.innerHTML = ''; return; }
-            const words = q.split(/\s+/), out = [];
+            let words = q.split(/\s+/); const out = [];
+            if (!blocks.some(b => words.every(w => (b.t + b.x).toLowerCase().includes(w)))) words = words.map(w => SYN[w] || w);
             blocks.forEach((b, i) => {
                 const t = b.t.toLowerCase(), x = b.x.toLowerCase();
                 if (!words.every(w => t.includes(w) || x.includes(w))) return;
@@ -158,6 +161,7 @@ window.SubGuide = (function () {
                 else if (k === 'prev') step(-1); else if (k === 'next') step(1);
                 else if (k === 'rkup' || k === 'rkdn') step1(a);
                 else if (k === 'fleet') setRank(0);
+                else if (k === 'faqall') { const ds = $$(root, '.sg-faq details'), on = ds.some(d => !d.open); ds.forEach(d => { d.open = on; }); a.textContent = on ? '全部收合' : '全部展開'; }
                 else if (k === 'ckclear') { cks.forEach(c => { c.checked = false; }); Object.keys(ck).forEach(x => delete ck[x]); set('sub_guide_check', ck); paintCk(); }
                 else if (k === 'back') { back.hidden = true; if (from) { if (!opt.page && from.ch !== cur) show(from.ch, from.y); else scroller.scrollTop = from.y; } from = null; }
                 else if (k === 'copy') {
