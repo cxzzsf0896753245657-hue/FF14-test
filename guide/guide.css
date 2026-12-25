@@ -157,7 +157,8 @@ body.light-mode .sg-k.off { color: #28688c; } body.light-mode .sg-k.dat { color:
 
 /* 表格 */
 .sg-tw { overflow-x: auto; border-radius: 10px; background: var(--sg-in); scrollbar-width: thin; scrollbar-color: rgba(var(--accent-rgb,155,126,200),.45) transparent; }
-.sg-tw + *, .sg-steps + *, .sg-cards + *, .sg-dur + *, .sg-ui + *, .sg-cap + details { margin-top: 10px; }
+.sg :is(.sg-tw,.sg-steps,.sg-cards,.sg-dur,.sg-ui) + * { margin-top: 10px; } .sg .sg-cap + details { margin-top: 10px; }
+.sg .nw1 td:first-child { white-space: nowrap; }
 .sg table.dr td:nth-child(-n+2) { white-space: nowrap; }
 .sg-okm { color: var(--sg-ok); margin-right: 5px; }
 .sg table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 0; }
@@ -169,7 +170,7 @@ body.light-mode .sg-k.off { color: #28688c; } body.light-mode .sg-k.dat { color:
 .sg td.nw, .sg table.kv td:first-child { white-space: nowrap; }
 .sg table.kv td:first-child { font-weight: 700; color: var(--sg-str); width: 1%; }
 .sg-cap { margin-top: 6px !important; font-size: 13px; line-height: 1.6; color: var(--sg-mut); }
-.sg-pt { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; margin-right: 6px; border-radius: 12px; background: #35507a; color: #fff; font: 700 12.5px/1 sans-serif; vertical-align: 1px; }
+.sg-pt { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; margin-right: 6px; border-radius: 12px; background: #35507a; color: #fff; font: 700 12.5px/1 sans-serif; vertical-align: 1px; white-space: nowrap; flex: none; }
 .sg p .sg-pt { margin: 0 2px; }
 .sg-pt.k { background: var(--sg-key); }
 .sg-tag { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; border-radius: 6px; background: var(--sg-soft); color: var(--sg-acc); font-size: 12.5px; font-weight: 700; line-height: 20px; white-space: nowrap; }
@@ -226,7 +227,8 @@ body.light-mode .sg-k.off { color: #28688c; } body.light-mode .sg-k.dat { color:
 .sg-map { position: relative; border-radius: 9px; overflow: hidden; }
 .sg-map img { display: block; width: 100%; height: auto; }
 .sg-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.sg-mapwrap { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); gap: 14px; align-items: start; }
+.sg .mt td { white-space: nowrap; } .gm .sg-it { color: inherit; font-weight: 400; } .gm .sg-it img { width: 20px; height: 20px; }
+.sg-mapwrap { display: grid; grid-template-columns: minmax(0,.92fr) minmax(0,1fr); gap: 14px; align-items: start; }
 .sg svg .sg-r { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linejoin: round; opacity: .92; filter: drop-shadow(0 0 2px #000); }
 .sg svg .sg-ar { fill: #fff; stroke: #1c2a3f; stroke-width: 1.5; stroke-linejoin: round; }
 .sg svg .sg-pin circle { fill: #35507a; stroke: #fff; stroke-width: 2.5; }
@@ -276,7 +278,7 @@ body.light-mode .sg-k.off { color: #28688c; } body.light-mode .sg-k.dat { color:
 .sg-gx s { position: absolute; bottom: 0; left: var(--v); width: 2px; height: 15px; background: var(--sg-str); text-decoration: none; }
 .sg-gx s::before { content: attr(data-n); position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); font: 600 11px/1 sans-serif; white-space: nowrap; color: var(--sg-mut); }
 .sg-g em { font-style: normal; font-size: 13px; line-height: 1.45; color: var(--sg-mut); }
-.sg-g em b { font-size: 14px; }
+.sg-g em b { font-size: 14px; display: inline-block; min-width: 1.9em; text-align: right; font-variant-numeric: tabular-nums; }
 .sg-g.ok em b { color: var(--sg-ok); }
 .sg-sum { margin-top: 12px !important; padding: 9px 12px !important; border-radius: 9px; background: var(--sg-in); }
 
@@ -319,7 +321,7 @@ body.light-mode .sg-k.off { color: #28688c; } body.light-mode .sg-k.dat { color:
 .sg summary::after { content: ''; margin-left: auto; width: 7px; height: 7px; border-right: 2px solid var(--sg-mut); border-bottom: 2px solid var(--sg-mut); transform: rotate(45deg) translate(-2px,-2px); transition: transform .15s; flex-shrink: 0; }
 .sg details[open] > summary::after { transform: rotate(225deg) translate(-2px,-2px); }
 .sg summary .ic { color: var(--sg-acc); }
-.sg details > :not(summary) { margin: 0 12px 11px; }
+.sg details > :not(summary) { margin: 0 12px 0; } .sg details[open] { padding-bottom: 11px; }
 .sg-faq { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; align-items: start; }
 .sg-faq details + details { margin-top: 0; }
 .sg button.sg-all { margin-left: auto; }
