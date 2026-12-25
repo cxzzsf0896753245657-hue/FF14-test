@@ -367,7 +367,7 @@ body.light-mode .sg-k.off { color: #28688c; } body.light-mode .sg-k.dat { color:
   .sg-title h2 { font-size: 21px; }
   .sg-b { padding: 12px; }
   .sg-steps, .sg-cards, .sg-checks, .sg-grid2, .sg-ui, .sg-mapwrap, .sg-boat, .sg-faq, .sg-gl { grid-template-columns: minmax(0,1fr); }
-  .sg-kf { gap: 8px; } .sg-kf li { padding: 8px 9px; gap: 0 8px; grid-template-columns: 28px minmax(0,1fr); } .sg-kf .sg-kic, .sg-kf img { width: 28px; height: 28px; } .sg-kf b { font-size: 15px; }
+  .sg-kf { gap: 8px; } .sg-kf li { padding: 8px 9px; gap: 0 8px; grid-template-columns: 28px minmax(0,1fr); } .sg .sg-kf :is(.sg-kic,img.gi) { width: 28px; height: 28px; } .sg-kf b { font-size: 15px; }
   .sg-road { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px 0; } .sg-road li:nth-child(3)::after { display: none; }
   .sg-flow { grid-template-columns: minmax(0,1fr); gap: 12px; }
   .sg-flow li { display: grid; grid-template-columns: 24px 5.2em minmax(0,1fr); gap: 8px; text-align: left; align-items: center; padding: 7px 12px; }
@@ -377,12 +377,20 @@ body.light-mode .sg-k.off { color: #28688c; } body.light-mode .sg-k.dat { color:
   .sg-try { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .sg-try label:last-child { grid-column: 1 / -1; }
   .sg-g { grid-template-columns: minmax(0,1fr) auto; gap: 2px 10px; } .sg-gx { grid-column: 1 / -1; grid-row: 2; } .sg-g em { text-align: right; }
   .sg-time li { grid-template-columns: minmax(0,1fr) auto; gap: 3px 10px; } .sg-time div { grid-column: 1 / -1; grid-row: 2; }
-  .sg-lvs > li { grid-template-columns: auto minmax(0,1fr); } .sg-lvs > li > :last-child { grid-column: 1 / -1; } .sg-lvr, .sg-lvc { text-align: left; } .sg-lvc { text-align: right; } .sg-lvr small, .sg-lvc small { display: inline; margin-right: 5px; } .sg-lvc strong { display: inline; }
+  .sg-lvs > li { grid-template-columns: auto minmax(0,1fr); } .sg-lvs > li > :last-child { grid-column: 1 / -1; } .sg-lvr, .sg-lvc { text-align: left; } .sg-lvc { text-align: right; } .sg-lvr small, .sg-lvc small { display: inline; margin-right: 5px; } .sg-lvc strong { display: inline; } .sg .sg-lvc small { margin: 0 0 0 7px; }
   .sg-srcs li { grid-template-columns: minmax(0,1fr); }
   .sg-mats { grid-template-columns: repeat(2,minmax(0,1fr)); } .sg-mats li { font-size: 13px; gap: 6px; padding-right: 7px; }
   .sg :is(th,td) { padding: 7px 9px; }
   .gm-2 { grid-template-columns: minmax(0,1fr); }
-  .sg-ckbar { margin-left: 0; width: 100%; }
+  /* 欄位多的表格在手機改成一筆一張卡，不用左右捲 */
+  .cd :is(table,tbody) { display: block; } .cd thead { display: none; }
+  .cd tr { display: grid; grid-template-columns: repeat(var(--c),minmax(0,1fr)); gap: 7px 10px; padding: 10px 12px; border-bottom: 1px solid var(--sg-line); }
+  .cd tr:last-child { border-bottom: 0; }
+  .sg .cd td { display: block; padding: 0; border: 0; text-align: left; white-space: normal; min-width: 0; }
+  .sg .cd td:is(.f,.F) { grid-column: 1 / -1; } .sg .cd td.w { grid-column: span 2; } .sg .cd td.w + .w { text-align: right; }
+  .sg .cd td:first-child { font-size: 15px; font-weight: 700; color: var(--sg-str); }
+  .cd td[data-l]::before { content: attr(data-l); display: block; font-size: 12px; font-weight: 400; line-height: 1.45; color: var(--sg-mut); }
+  .cd .sg-bar2 { min-width: 0; }
 }
 
 /* 計時器裡的攻略面板 */

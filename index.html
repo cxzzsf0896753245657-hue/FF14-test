@@ -14730,7 +14730,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         rpApplySort();
     }
 </script>
-<link rel="stylesheet" href="guide/guide.css?v=14272415">
+<link rel="stylesheet" href="guide/guide.css?v=13e1cafd">
 <div id="guideDrawer" role="dialog" aria-modal="true" aria-label="潛水艇攻略" aria-hidden="true">
   <div class="manual-head">
     <div>
@@ -14968,7 +14968,7 @@ function guideGo(key) {
 }
 function guideLoad() {
     if (_guideLoad) return _guideLoad;
-    const box = document.getElementById('guideScroll'), v = '14272415';   // 攻略檔案改過就換這個代號（guide.css 的連結也要），瀏覽器才不會用到舊檔
+    const box = document.getElementById('guideScroll'), v = '13e1cafd';   // 攻略檔案改過就換這個代號（guide.css 的連結也要），瀏覽器才不會用到舊檔
     const js = () => window.SubGuide ? Promise.resolve() : new Promise((ok, no) => { const t = document.createElement('script'); t.src = 'guide/guide.js?v=' + v; t.onload = ok; t.onerror = no; document.head.appendChild(t); });
     _guideLoad = Promise.all([fetch('guide/index.html?v=' + v).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }), js()]).then(([html]) => {
         const src = new DOMParser().parseFromString(html, 'text/html').getElementById('sgRoot');

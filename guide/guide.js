@@ -146,7 +146,8 @@ window.SubGuide = (function () {
             $$(box, '.hit, .sg-pin.on').forEach(x => x.classList.remove('hit', 'on'));
             if (on) $$(box, k).forEach(x => x.classList.add(x.matches('.sg-pin') ? 'on' : 'hit'));
         };
-        root.addEventListener('pointerover', e => pair(e, true)); root.addEventListener('pointerout', e => pair(e, false));
+        root.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') pair(e, true); }); root.addEventListener('pointerout', e => { if (e.pointerType === 'mouse') pair(e, false); });
+        root.addEventListener('click', e => pair(e, true));   // 手機沒有滑鼠，點一下就會亮著
 
         const step1 = (b) => { const i = $(b.closest('.sg-num'), 'input'); setRank((lv || 0) + (b.dataset.act === 'rkup' ? 1 : -1)); i.value = lv || ''; };
         root.addEventListener('input', e => { if (e.target.matches('[data-rk]')) setRank(e.target.value); });
