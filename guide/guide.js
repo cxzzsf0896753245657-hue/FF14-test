@@ -62,7 +62,8 @@ window.SubGuide = (function () {
             requestAnimationFrame(atEnd);
         }
         function atEnd() { if (!opt.page && scroller.clientHeight && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 60) setRead(cur); }
-        const back = $(root, '.sg-back'); let from = null;
+        const back = $(root, '.sg-back'); let from = null, land = 0;
+        const leave = () => { if (!back.hidden && Math.abs(scroller.scrollTop - land) > innerHeight * 1.2) { back.hidden = true; from = null; } };   // 已經往下看很遠，就不再擋畫面
         function jump(el, remember) {
             if (!el) return;
             const ch = el.closest('.sg-ch').dataset.chSec;
@@ -70,7 +71,7 @@ window.SubGuide = (function () {
             if (!opt.page && ch !== cur) show(ch);
             if (el.tagName === 'DETAILS') el.open = true;
             const d = el.closest('details'); if (d) d.open = true;
-            el.scrollIntoView({ block: 'start' });
+            el.scrollIntoView({ block: 'start' }); land = scroller.scrollTop;
             const b = el.closest('.sg-b') || el; b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
         }
         function focusBody() { if (opt.scroller) { opt.scroller.tabIndex = -1; opt.scroller.style.outline = 'none'; opt.scroller.focus({ preventScroll: true }); } }
@@ -190,13 +191,14 @@ window.SubGuide = (function () {
                 secs.forEach(s => { if (s.getBoundingClientRect().top <= line) c = s.dataset.chSec; });
                 if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) c = ids[ids.length - 1];
                 if (c !== cur) mark(c);
+                leave();
             };
             addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(spy); }, { passive: true });
             addEventListener('resize', () => { sizes(); spy(); });
             sizes(); spy();
         } else {
             root.classList.add('sg-tabbed');
-            let raf = 0; scroller.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; atEnd(); }); }, { passive: true });
+            let raf = 0; scroller.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; atEnd(); leave(); }); }, { passive: true });
             addEventListener('resize', sizes);
             sizes(); show(get('sub_guide_last', ids[0]));
         }
