@@ -14728,7 +14728,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         rpApplySort();
     }
 </script>
-<link rel="stylesheet" href="guide/guide.css">
+<link rel="stylesheet" href="guide/guide.css?v=6006882d">
 <div id="guideDrawer" role="dialog" aria-modal="true" aria-label="潛水艇攻略" aria-hidden="true">
   <div class="manual-head">
     <div>
@@ -14966,7 +14966,7 @@ function guideGo(key) {
 }
 function guideLoad() {
     if (_guideLoad) return _guideLoad;
-    const box = document.getElementById('guideScroll'), v = document.querySelector('.rail-credit span')?.textContent || '';
+    const box = document.getElementById('guideScroll'), v = '6006882d';   // 攻略檔案改過就換這個代號（guide.css 的連結也要），瀏覽器才不會用到舊檔
     const js = () => window.SubGuide ? Promise.resolve() : new Promise((ok, no) => { const t = document.createElement('script'); t.src = 'guide/guide.js?v=' + v; t.onload = ok; t.onerror = no; document.head.appendChild(t); });
     _guideLoad = Promise.all([fetch('guide/index.html?v=' + v).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }), js()]).then(([html]) => {
         const src = new DOMParser().parseFromString(html, 'text/html').getElementById('sgRoot');
@@ -14991,7 +14991,7 @@ window.openGuide = function() {
     document.body.style.overflow = 'hidden';
     requestAnimationFrame(() => document.getElementById('guideClose').focus({ preventScroll: true }));
     // 直接用檔案打開網站時瀏覽器不給讀取，改成連到獨立頁面
-    guideLoad().then(g => g.sync()).catch(() => { document.getElementById('guideScroll').innerHTML = '<p class="sg-loading">攻略沒有載入成功。<a href="guide/index.html" style="color:var(--accent-color)">改在新頁面打開</a></p>'; });
+    guideLoad().then(g => g?.sync?.()).catch(() => { document.getElementById('guideScroll').innerHTML = '<p class="sg-loading">攻略沒有載入成功。<a href="guide/index.html" style="color:var(--accent-color)">改在新頁面打開</a></p>'; });
 };
 window.closeGuide = function() {
     const d = document.getElementById('guideDrawer'); if (!d.classList.contains('open')) return;
