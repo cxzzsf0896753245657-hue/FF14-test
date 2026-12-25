@@ -81,6 +81,7 @@ body.light-mode .sg { --sg-box: rgba(255,255,255,.7); --sg-in: rgba(0,0,0,.028);
 .sg-k.ply { color: #c3a6cf; border-color: rgba(195,166,207,.45); }
 body.light-mode .sg-k.off { color: #28688c; } body.light-mode .sg-k.dat { color: #2c6e4b; } body.light-mode .sg-k.ply { color: #7c4a8c; }
 
+.sg-kinds { display: flex; flex-wrap: wrap; gap: 3px 16px; margin-bottom: 10px !important; font-size: 13px; color: var(--sg-mut); } .sg-kinds span { white-space: nowrap; }
 .sg-srcbar { margin-top: 12px; } .sg-srcbar .sg-src { border-top: 0; margin-top: 0 !important; padding-top: 0 !important; }
 .sg-k.tol { color: #9fb0c4; border-color: rgba(159,176,196,.45); } body.light-mode .sg-k.tol { color: #4a5f78; }
 
