@@ -76,7 +76,6 @@ body.light-mode .sg { --sg-pic: #e9e6f2; --sg-box: rgba(255,255,255,.7); --sg-in
 /* 遊戲圖示 */
 .sg img.gi { width: 32px; height: 32px; border-radius: 5px; flex-shrink: 0; object-fit: contain; }
 .sg img.gi.s { width: 24px; height: 24px; }
-.sg img.gi.b { width: 64px; height: 64px; border-radius: 9px; }
 .sg-it { vertical-align: middle; display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--sg-str); }
 
 /* 圖：大圖示、潛水艇、遊戲畫面、海圖局部。所有圖卡同一個比例 */
@@ -107,9 +106,9 @@ body.light-mode .sg { --sg-pic: #e9e6f2; --sg-box: rgba(255,255,255,.7); --sg-in
 .sg-ol li::before { content: counter(s); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--sg-key); color: var(--sg-on); font: 700 13px/1 sans-serif; }
 .sg-mix { display: grid; grid-template-columns: minmax(0,1fr) var(--w,280px); gap: 22px; align-items: start; }
 .sg-mix figcaption { margin-top: 6px; font-size: 12.5px; line-height: 1.5; text-align: center; color: var(--sg-mut); }
-.sg-ship.big > i { left: auto; top: auto; width: 27px; height: 27px; font-size: 14.5px; transform: translate(-50%,-50%); background: var(--sg-key); box-shadow: 0 0 0 2px #fff; }
+.sg-ship.big > i { position: absolute; display: grid; place-items: center; border-radius: 50%; color: #fff; font-style: normal; font-weight: 700; width: 27px; height: 27px; font-size: 14.5px; transform: translate(-50%,-50%); background: var(--sg-key); box-shadow: 0 0 0 2px #fff; }
 .sg-mix .sg-photo { aspect-ratio: 696 / 280; } .sg-mix .sg-photo img { inset: 0; width: 100%; height: 100%; }
-.sg-rt { display: inline-flex; align-items: center; gap: 3px; vertical-align: -6px; } .sg-rt .sg-to { width: 7px; height: 7px; margin: 0 3px 0 0; border-width: 2px 2px 0 0; }
+.sg-rt { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; } .sg-rt .sg-to { width: 7px; height: 7px; margin: 0 3px 0 0; border-width: 2px 2px 0 0; }
 
 /* 打勾清單 */
 .sg-checks li + li { border-top: 1px solid var(--sg-line); }
@@ -215,7 +214,6 @@ body.light-mode .sg { --sg-pic: #e9e6f2; --sg-box: rgba(255,255,255,.7); --sg-in
 /* 配件、階段 */
 .sg .no { font-size: 18px; line-height: 1.2; color: var(--sg-acc); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sg .top { color: var(--sg-acc); } .sg .lock .no, .sg .lock .top { color: inherit; } .sg tr.lock :is(td,.sg-pt) { opacity: .62; }
-.sg-its { display: flex; flex-wrap: wrap; gap: 3px 14px; } .sg-its .sg-it { font-weight: 500; }
 .sg .plan td { padding-block: 9px; } .sg .plan .lv { white-space: nowrap; }
 .sg tr.now td { background: var(--sg-soft); } .sg tr.now .lv::after { content: '你在這裡'; display: block; width: max-content; margin-top: 3px; padding: 1px 7px; border-radius: 6px; background: var(--sg-key); color: #fff; font-size: 12px; font-weight: 700; }
 .sg table.mid :is(th,td) { text-align: center; } .sg table.mid th { font-size: 13.5px; color: var(--sg-str); } .sg table.mid td { font-weight: 700; color: var(--sg-str); }
@@ -249,7 +247,7 @@ body.light-mode .sg { --sg-pic: #e9e6f2; --sg-box: rgba(255,255,255,.7); --sg-in
 
 /* 素材 */
 .sg-mats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px 22px; }
-.sg-mats li { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 3px 0; font-size: 14.5px; line-height: 1.4; } .sg-mats b { font-variant-numeric: tabular-nums; }
+.sg-mats li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: baseline; padding: 4px 2px; border-bottom: 1px solid var(--sg-line, rgba(128,128,128,.2)); font-size: 14.5px; line-height: 1.4; } .sg-mats b { font-variant-numeric: tabular-nums; }
 
 /* 收合、問答、名詞、來源 */
 .sg details { background: var(--sg-in); border-radius: 10px; border: 0; margin: 0; padding: 0; }
