@@ -122,8 +122,11 @@ body.light-mode .sg { --sg-pic: #e9e6f2; --sg-box: rgba(255,255,255,.7); --sg-in
 .sg-tiles.tap .sg-photo { aspect-ratio: 8 / 5; } .sg-tiles.tap .sg-photo img { inset: 0; width: 100%; height: 100%; object-position: top left; }
 :is(.go5,.go4) > li { position: relative; }
 :is(.go5,.go4) > li:not(:last-child)::after { content: ''; position: absolute; right: -11px; top: 0; width: 9px; height: 9px; margin-top: calc((100cqw - 330px) / 15 * .9); border-top: 3px solid var(--sg-acc); border-right: 3px solid var(--sg-acc); transform: rotate(45deg); }
+.sg-gm { display: flex; flex-direction: column; justify-content: center; gap: 5px; aspect-ratio: 3 / 2; padding: 10px; margin-bottom: 8px; border-radius: 9px; background: #262626; }
+.sg-gm i { display: block; padding: 5px 7px; border-radius: 4px; background: #39393c; color: #eee; font-size: 12px; font-style: normal; white-space: nowrap; overflow: hidden; } .sg-gm em { color: #9fd8a8; font-style: normal; }
+.sg-pic kbd { padding: 6px 11px; border: 1px solid var(--sg-line); border-bottom-width: 3px; border-radius: 8px; background: color-mix(in srgb, var(--sg-str) 5%, transparent); color: var(--sg-str); font: 700 17px/1.2 inherit; } .sg .sg-bell .ic { width: 52px; height: 52px; color: var(--sg-acc); }
 .sg-tk { display: flex; align-items: center; justify-content: center; gap: 1px; min-height: 26px; margin-bottom: 3px; }
-.sg-tiles .sg-tk img { width: 24px; height: 24px; } .sg-tk:has(> :nth-child(6)) img { width: 20px; height: 20px; }
+.sg-tiles .sg-tk img { width: 24px; height: 24px; } .sg-tiles .sg-tk:has(> :nth-child(6)) img { width: 19px; height: 19px; }
 
 /* 操作路徑：依序要按的東西 */
 .sg-way { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-bottom: 12px !important; }
@@ -176,7 +179,7 @@ body.light-mode .sg { --sg-pic: #e9e6f2; --sg-box: rgba(255,255,255,.7); --sg-in
 .sg-checks label > :first-child { display: flex; align-items: center; justify-content: center; align-content: center; margin-bottom: 8px; aspect-ratio: 2 / 1; border-radius: 9px; background: var(--sg-pic); }
 .sg-checks label > .sg-photo { aspect-ratio: 16 / 9; }
 .sg-checks .sg-big:first-child { position: relative; } .sg-checks .sg-big:first-child img { width: 80px; height: 80px; } .sg-checks .sg-big:first-child i { right: calc(50% - 52px); bottom: calc(50% - 46px); }
-.sg-checks label > .sg-gp:first-child { display: grid; grid-template-columns: repeat(4,auto); gap: 6px; } .sg-checks .sg-gp img, .sg-checks .sg-gp .sg-big:first-child img { width: 40px; height: 40px; }
+.sg-checks label > .sg-gp:first-child { display: grid; grid-template-columns: repeat(4,auto); gap: 6px; } .sg .sg-checks .sg-gp .sg-gp img, .sg .sg-checks label > .sg-gp:first-child img, .sg .sg-checks label > .sg-gp:first-child .sg-big img { width: 36px; height: 36px; border-radius: 7px; } .sg-checks label > .sg-gp:first-child { justify-content: center; }
 .sg-checks label > :nth-child(2) { display: flex; align-items: center; gap: 9px; } .sg-checks label > :nth-child(2) b { font-size: 15.5px; line-height: 1.45; }
 .sg-checks label > :nth-child(3) { margin-left: 31px; font-size: 13.5px; line-height: 1.55; color: var(--sg-mut); }
 .sg-checks input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin: 0; border: 2px solid var(--sg-mut); border-radius: 6px; background: transparent; cursor: pointer; }
@@ -224,7 +227,7 @@ body.light-mode .sg { --sg-pic: #e9e6f2; --sg-box: rgba(255,255,255,.7); --sg-in
 
 /* 遊戲畫面示意：圖在左、說明在右 */
 .sg-ui { display: grid; gap: 12px; }
-.sg-uw.two { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(0,1fr); gap: 12px; } .sg-uw > .sg-ship { aspect-ratio: auto; height: 100%; min-height: 190px; } .sg-uw > .sg-ship img { width: auto; height: 122%; left: 50%; transform: translate(-50%,-50%); } .sg-uw > .sg-gp { border-radius: 9px; background: var(--sg-pic); padding: 12px; } .sg .sg-uw > .sg-gp img { width: 84px; height: 84px; }
+.sg-uw.two { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(0,1fr); gap: 12px; } .sg-uw > .sg-ship { aspect-ratio: auto; height: 100%; min-height: 190px; } .sg-uw > .sg-ship img { width: auto; height: 122%; left: 50%; transform: translate(-50%,-50%); } .sg-uw > .sg-gp:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(2,auto); gap: 10px; justify-content: center; align-content: center; } .sg-uw > .sg-gp { border-radius: 9px; background: var(--sg-pic); padding: 12px; } .sg .sg-uw > .sg-gp img { width: 84px; height: 84px; }
 .gm-2.map { grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); }
 .gm { background: #2b2b2e; border: 1px solid #5f594b; border-radius: 8px; padding: 14px 16px; color: #ece7dc; font-size: 15px; line-height: 1.65; }
 .sg .gm b { color: #fff; }
@@ -353,7 +356,8 @@ body.light-mode .sg { --sg-pic: #e9e6f2; --sg-box: rgba(255,255,255,.7); --sg-in
 .sg summary .ic { color: var(--sg-acc); }
 .sg details > :not(summary) { margin: 0 12px 0; } .sg details[open] { padding-bottom: 11px; }
 .sg-qa, .sg-gl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
-.sg-qa div { padding: 9px 14px; border-radius: 9px; background: var(--sg-in); } .sg-qa dt { font-weight: 700; color: var(--sg-str); } .sg-qa dd { color: var(--sg-mut); line-height: 1.6; } .sg-qa div.flash { animation: sg-flash 1.6s ease-out; }
+.sg-qa div { padding: 9px 14px; border-radius: 9px; background: var(--sg-in); } @container sg (min-width: 621px) { .sg-qa > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.sg-qa dt { font-weight: 700; color: var(--sg-str); } .sg-qa dd { color: var(--sg-mut); line-height: 1.6; } .sg-qa div.flash { animation: sg-flash 1.6s ease-out; }
 .sg-gl { grid-template-columns: repeat(4,minmax(0,1fr)); } .sg-gl div { padding: 8px 12px; border-radius: 9px; background: var(--sg-in); line-height: 1.5; } .sg-gl dt { font-weight: 700; color: var(--sg-str); } .sg-gl dd { font-size: 13.5px; color: var(--sg-mut); }
 .sg-srcs { display: grid; gap: 8px; } .sg-srcs div { display: grid; grid-template-columns: 76px minmax(0,1fr); gap: 10px; align-items: baseline; } .sg-srcs dd { font-size: 13.5px; line-height: 1.7; color: var(--sg-mut); }
 .sg .sg-srcs a { color: var(--sg-txt); text-decoration: underline; text-decoration-color: var(--sg-line); text-underline-offset: 3px; } .sg .sg-srcs a:hover { color: var(--sg-acc); }
