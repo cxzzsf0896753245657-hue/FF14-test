@@ -237,9 +237,11 @@ body.light-mode .sg { --sg-pic: #e9e6f2; --sg-box: rgba(255,255,255,.7); --sg-in
 .sg-sum { margin-top: 12px !important; padding: 9px 12px !important; border-radius: 9px; background: var(--sg-in); }
 
 /* 時間條、耐久條 */
+.sg .nb { display: inline-block; white-space: nowrap; }
 .sg-time { display: grid; gap: 8px; }
 .sg-time li { display: grid; grid-template-columns: 5em minmax(0,1fr) 7.6em; gap: 12px; align-items: center; font-size: 14px; }
 .sg-time div { display: flex; height: 24px; border-radius: 7px; overflow: hidden; }
+.sg-time div span:last-child { border-radius: 0 7px 7px 0; }
 .sg-time div span { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; width: var(--w); }
 .sg-time .f { background: #55606f; } .sg-time .v { background: #7a5fc0; } .sg-time .s { background: #2d7f78; }
 
@@ -307,6 +309,7 @@ body.light-mode .sg { --sg-pic: #e9e6f2; --sg-box: rgba(255,255,255,.7); --sg-in
   .sg :is(th,td) { padding: 7px 6px; } .sg :is(th,td):first-child { padding-left: 10px; } .sg table { font-size: 13.5px; } .sg th { white-space: normal; line-height: 1.35; vertical-align: bottom; }
   .sg table.kv td:first-child { white-space: normal; width: 34%; }
   .gm-2, .gm-2.map { grid-template-columns: minmax(0,1fr); }
+  .gm-2.map > :first-child { width: min(100%,280px); margin: 0 auto; } .sg-mapwrap > :first-child { width: min(100%,380px); margin: 0 auto; }
 }
 
 /* 計時器裡的攻略面板 */
