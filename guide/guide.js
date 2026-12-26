@@ -125,7 +125,6 @@ window.SubGuide = (function () {
             const L = lv || +tc.selectedOptions[0].dataset.lv, c = D.combo[tc.value], s = D.sec[tp.value], b = L > 50 ? D.bonus[L - 51] : [0, 0, 0, 0, 0];
             const v = [0, 1, 2, 3, 4].map(i => c[i] + b[i]), mins = 720 + s[9] / v[2];
             const row = (ic, n, val, marks, ok, txt, max) => '<div class="sg-g' + (ok ? ' ok' : '') + '"><b><svg class="ic"><use href="#i-' + ic + '"/></svg>' + n + '</b><div class="sg-gx"><i style="--v:' + Math.min(100, Math.max(0, val / max * 100)) + '%"></i>' + marks.map(m => '<s data-n="' + m + '" style="--v:' + Math.min(99, m / max * 100) + '%"></s>').join('') + '</div><em><b>' + val + '</b>　' + txt + '</em></div>';
-            $(root, '.sg-ts').innerHTML = [...tc.value].map((n, i) => { const k = D.ic[n - 1][i]; return '<span><img class="gi b" alt="" src="https://v2.xivapi.com/api/asset?path=ui/icon/' + String(Math.floor(k / 1000) * 1000).padStart(6, '0') + '/' + String(k).padStart(6, '0') + '_hr1.tex&format=webp"><i>' + n + '</i>' + ['船體', '船尾', '船首', '艦橋'][i] + '</span>'; }).join('');
             gs.innerHTML = row('search', '探索性能', v[0], [s[3], s[4]], v[0] >= s[3], v[0] >= s[4] ? '三層都撈得到' : v[0] >= s[3] ? '撈得到第 1、2 層' : '只有第 1 層', 220)
                 + row('package', '收集性能', v[1], [s[5], s[6]], v[1] >= s[5], v[1] >= s[6] ? '數量：大量' : v[1] >= s[5] ? '數量：中量' : '數量：少量', 220)
                 + row('sparkles', '恩惠', v[4], [s[7]], v[4] >= s[7], v[4] >= s[7] ? '有機會撈第二次' : '不會撈第二次', 220)
