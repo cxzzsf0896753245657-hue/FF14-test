@@ -22,9 +22,9 @@ window.SubGuide = (function () {
         $$(root, '.sg-tab').forEach(t => { names[t.dataset.ch] = t.dataset.name; });
         let cur = null;
 
-        // 遊戲圖示讀不到時直接拿掉，不留破圖
-        root.addEventListener('error', e => { if (e.target.matches && e.target.matches('img.gi')) e.target.remove(); }, true);
-        $$(root, 'img.gi').forEach(im => { if (im.complete && im.currentSrc && !im.naturalWidth) im.remove(); });
+        // 遊戲圖示、圖片讀不到時直接拿掉，不留破圖
+        root.addEventListener('error', e => { if (e.target.matches && e.target.matches('img.gi, img.ph')) e.target.remove(); }, true);
+        $$(root, 'img.gi, img.ph').forEach(im => { if (im.complete && im.currentSrc && !im.naturalWidth) im.remove(); });
 
         function sizes() {
             root.style.setProperty('--sg-bar', narrow() ? '50px' : '0px');
@@ -81,7 +81,7 @@ window.SubGuide = (function () {
         // ── 搜尋 ──
         // 其他攻略常見的說法，換成繁中版的用詞再找
         const SYN = { '維修': '修理', '部隊': '公會', '登記證': '登記票', '青鱗水': '青磷水', '青鳞水': '青磷水', '燃料': '青磷水', '航距': '航行距離', '運氣': '恩惠', '幸運': '恩惠', '賺錢': '撈金', '潛艇': '潛水艇', '解鎖': '解鎖', '經驗': '經驗值' };
-        const blocks = $$(root, '.sg-b, .sg-faq details').map(el => ({ el, ch: el.closest('.sg-ch').dataset.chSec, t: el.dataset.t || $(el, 'summary').textContent, x: (() => { const c = el.cloneNode(true); c.querySelectorAll('.sg-src, .sg-lk, script, svg, select, .sg-gs, .sg-sum' + (el.tagName === 'DETAILS' ? ', summary' : ', .sg-faq, .sg-h h3')).forEach(n => n.remove()); c.querySelectorAll('td,th,li,p,h4,small,dt,dd,summary,label,:not(p)>b,:not(p)>span').forEach(n => n.append(' ')); return c.textContent.replace(/\s+/g, ' ').replace(/ (?=[。，、；：？！）])/g, '').trim(); })() }));
+        const blocks = $$(root, '.sg-b:not(#sg-faq-q), .sg-qa > div').map(el => ({ el, ch: el.closest('.sg-ch').dataset.chSec, t: el.dataset.t || $(el, 'dt').textContent, x: (() => { const c = el.cloneNode(true); c.querySelectorAll('.sg-lk, .sg-mk, .sg-clock, .sg-pic, script, svg, select, .sg-gs, .sg-sum' + (el.matches('.sg-qa > div') ? ', dt' : ', .sg-h h3')).forEach(n => n.remove()); c.querySelectorAll('td,th,li,p,h4,small,dt,dd,summary,label,:not(p)>b,:not(p)>span').forEach(n => n.append(' ')); return c.textContent.replace(/\s+/g, ' ').replace(/ (?=[。，、；：？！）])/g, '').trim(); })() }));
         function search() {
             const q = find.value.trim().toLowerCase(), on = !!q;
             toc.hidden = on; hits.hidden = !on; if (!on) { hits.innerHTML = ''; return; }
@@ -125,6 +125,7 @@ window.SubGuide = (function () {
             const L = lv || +tc.selectedOptions[0].dataset.lv, c = D.combo[tc.value], s = D.sec[tp.value], b = L > 50 ? D.bonus[L - 51] : [0, 0, 0, 0, 0];
             const v = [0, 1, 2, 3, 4].map(i => c[i] + b[i]), mins = 720 + s[9] / v[2];
             const row = (ic, n, val, marks, ok, txt, max) => '<div class="sg-g' + (ok ? ' ok' : '') + '"><b><svg class="ic"><use href="#i-' + ic + '"/></svg>' + n + '</b><div class="sg-gx"><i style="--v:' + Math.min(100, Math.max(0, val / max * 100)) + '%"></i>' + marks.map(m => '<s data-n="' + m + '" style="--v:' + Math.min(99, m / max * 100) + '%"></s>').join('') + '</div><em><b>' + val + '</b>　' + txt + '</em></div>';
+            $(root, '.sg-ts').innerHTML = [...tc.value].map((n, i) => { const k = D.ic[n - 1][i]; return '<span><img class="gi b" alt="" src="https://v2.xivapi.com/api/asset?path=ui/icon/' + String(Math.floor(k / 1000) * 1000).padStart(6, '0') + '/' + String(k).padStart(6, '0') + '_hr1.tex&format=webp"><i>' + n + '</i>' + ['船體', '船尾', '船首', '艦橋'][i] + '</span>'; }).join('');
             gs.innerHTML = row('search', '探索性能', v[0], [s[3], s[4]], v[0] >= s[3], v[0] >= s[4] ? '三層都撈得到' : v[0] >= s[3] ? '撈得到第 1、2 層' : '只有第 1 層', 220)
                 + row('package', '收集性能', v[1], [s[5], s[6]], v[1] >= s[5], v[1] >= s[6] ? '數量：大量' : v[1] >= s[5] ? '數量：中量' : '數量：少量', 220)
                 + row('sparkles', '恩惠', v[4], [s[7]], v[4] >= s[7], v[4] >= s[7] ? '有機會撈第二次' : '不會撈第二次', 220)
@@ -163,7 +164,6 @@ window.SubGuide = (function () {
                 else if (k === 'prev') step(-1); else if (k === 'next') step(1);
                 else if (k === 'rkup' || k === 'rkdn') step1(a);
                 else if (k === 'fleet') setRank(0);
-                else if (k === 'faqall') { const ds = $$(root, '.sg-faq details'), on = ds.some(d => !d.open); ds.forEach(d => { d.open = on; }); a.textContent = on ? '全部收合' : '全部展開'; }
                 else if (k === 'ckclear') { cks.forEach(c => { c.checked = false; }); Object.keys(ck).forEach(x => delete ck[x]); set('sub_guide_check', ck); paintCk(); }
                 else if (k === 'back') { back.hidden = true; if (from) { if (!opt.page && from.ch !== cur) show(from.ch, from.y); else scroller.scrollTop = from.y; } from = null; focusBody(); }
                 else if (k === 'copy') {
