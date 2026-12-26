@@ -96,7 +96,7 @@ window.SubGuide = (function () {
             const hl = s => { let r = esc(s); words.forEach(w => { r = r.replace(new RegExp('(?![^<]*>)' + esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '<mark>$&</mark>'); }); return r; };
             hits.innerHTML = out.slice(0, 12).map(({ i }) => {
                 const b = blocks[i], p = Math.max(0, b.x.toLowerCase().indexOf(words[0]) - 14);
-                return '<a class="sg-hit" href="#" data-hit="' + i + '"><small>' + esc(names[b.ch]) + '</small><b>' + hl(b.t) + '</b>' + (p ? '…' : '') + hl(b.x.slice(p, p + 46)) + '…</a>';
+                return '<a class="sg-hit" href="#" data-hit="' + i + '"><small>' + esc(names[b.ch]) + '</small><b>' + hl(b.t) + '</b>' + (words.some(w => b.t.toLowerCase().includes(w.toLowerCase())) ? '' : (p ? '…' : '') + hl(b.x.slice(p, p + 24)) + '…') + '</a>';
             }).join('') || '<p class="sg-nohit">找不到「' + esc(find.value.trim()) + '」。換個短一點的詞試試，例如「修理」「登記票」「3124」。</p>';
         }
         find.addEventListener('input', search);
