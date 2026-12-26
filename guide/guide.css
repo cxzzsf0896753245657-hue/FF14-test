@@ -417,7 +417,7 @@ body.light-mode .sg { --sg-pic: #e9e6f2; --sg-box: rgba(255,255,255,.7); --sg-in
   .sg-srcs div { grid-template-columns: minmax(0,1fr); gap: 2px; }
   .sg :is(th,td) { padding: 7px 9px; }
   .sg table.kv td:first-child { white-space: normal; width: 34%; }
-  .gm-2, .gm-2.map { grid-template-columns: minmax(0,1fr); } .sg-nums { grid-template-columns: repeat(2,minmax(0,1fr)); } .sg-uw > .sg-ship { aspect-ratio: 5 / 2; min-height: 0; height: auto; } .sg .sg-uw > .sg-gp img { width: 64px; height: 64px; } .sg-tiles .sg-pic { gap: 10px !important; } .sg .sg-tiles .sg-pic img { width: 54px; height: 54px; }
+  .gm-2, .gm-2.map { grid-template-columns: minmax(0,1fr); } .sg-nums { grid-template-columns: repeat(2,minmax(0,1fr)); } .sg-uw > .sg-ship { aspect-ratio: 2 / 1; min-height: 0; height: auto; } .sg-uw > .sg-ship img { height: 165%; } .sg-nums > :last-child:nth-child(odd) { grid-column: 1 / -1; } .sg-uw > .sg-gp:has(> :nth-child(4)) { grid-template-columns: repeat(4,auto); } .sg .sg-uw > .sg-gp img { width: 64px; height: 64px; } .sg-tiles .sg-pic { gap: 10px !important; } .sg .sg-tiles .sg-pic img { width: 54px; height: 54px; }
 }
 
 /* 計時器裡的攻略面板 */
