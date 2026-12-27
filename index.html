@@ -4567,7 +4567,7 @@ window.UI_ACTIONS = {
     <!-- Firebase SDK -->
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-        import { getDatabase, ref, set, get, onValue, off, update, remove } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+        import { getDatabase, ref, set, get, onValue, update, goOffline, goOnline } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
 
         const firebaseConfig = {
             apiKey: "AIzaSyAqcX6hhHVBe58ko9-XVtLzYHLOn6yhmfY",
@@ -4579,8 +4579,115 @@ window.UI_ACTIONS = {
             appId: "1:506472520239:web:bbdd534f016fdb217484da"
         };
 
-        const app = initializeApp(firebaseConfig);
-        const db  = getDatabase(app);
+        /* ══ 雲端連線中樞 ══
+           資料庫能同時連線的數量有限，所以：
+           ・一個分頁只用一條即時連線，內嵌的另一種船頁面共用外層這條，不另外開
+           ・沒啟用同步、也沒加入房間時完全不連線
+           ・分頁在背景超過 1 分鐘就讓出連線，改成每 5 分鐘檢查一次；回到畫面時重新連線並補抓最新資料
+           ・即時連線連不上（例如名額滿了）時改用一般網路請求讀寫，每 20 秒檢查一次更新，不會卡住 */
+        function createHub() {
+            const db = getDatabase(initializeApp(firebaseConfig));
+            const GRACE = 60e3, FIRST_POLL = 6e3, POLL = 20e3, POLL_HIDDEN = 300e3, TIMEOUT = 12e3;
+            const subs = new Map(), stateCbs = new Set();
+            let started = false, connected = false, released = false, state = 'idle', pollT = null, hideT = null, chain = Promise.resolve(), wsWrites = 0, tries = 0;
+            const setState = s => { if (s === state) return; state = s; stateCbs.forEach(cb => { try { cb(s); } catch (e) {} }); };
+            const limit = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), TIMEOUT))]);
+
+            // 一般網路請求（不佔即時連線的名額）
+            async function rest(method, path, body) {
+                const u = new URL(firebaseConfig.databaseURL);
+                u.pathname = '/' + path.split('/').map(encodeURIComponent).join('/') + '.json';
+                if (method !== 'GET') u.searchParams.set('print', 'silent');
+                const ac = new AbortController(), t = setTimeout(() => ac.abort(), TIMEOUT), opt = { method, cache: 'no-store', signal: ac.signal };
+                if (method !== 'GET') { opt.body = JSON.stringify(body); opt.keepalive = opt.body.length < 20000; }   // 送出後馬上關掉頁面也會送完
+                try {
+                    const r = await fetch(u, opt);
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return method === 'GET' ? await r.json() : null;
+                } finally { clearTimeout(t); }
+            }
+            // 讀取一律向伺服器要最新的（即時連線的 get() 在監聽中只會給本機暫存，睡眠醒來時可能是舊的）
+            async function read(path) {
+                try { return await rest('GET', path); }
+                catch (e) { if (!connected) throw e; const s = await limit(get(ref(db, path))); return s.exists() ? s.val() : null; }
+            }
+            // 寫入依序送出，成功或失敗都會有結果
+            function send(method, path, body) {
+                const run = async () => {
+                    try { await rest(method, path, body); }
+                    catch (e) {
+                        if (!connected || /^HTTP/.test(e.message)) throw e;
+                        wsWrites++;
+                        try { await limit(method === 'PATCH' ? update(ref(db, path), body) : set(ref(db, path), body)); } finally { wsWrites--; }
+                    }
+                };
+                const p = chain.then(run, run); chain = p.catch(() => {});
+                return p;
+            }
+            function deliver(path, v) {
+                const s = subs.get(path); if (!s) return;
+                s.has = true; s.val = v; s.at = v ? v.updatedAt : undefined;
+                [...s.cbs].forEach(cb => { try { cb(v); } catch (e) { console.error('同步資料處理失敗', e); } });
+            }
+            async function check(path) {
+                const s = subs.get(path); if (!s) return;
+                if (s.has && s.val) { const at = await rest('GET', path + '/updatedAt'); if (at != null && at === s.at) return; }
+                deliver(path, await rest('GET', path));
+            }
+            async function poll() {
+                pollT = null;
+                if (connected || !subs.size) return;
+                const r = await Promise.allSettled([...subs.keys()].map(check));
+                if (connected) return;
+                const bad = r.some(x => x.status === 'rejected');
+                setState(bad ? 'fail' : released ? 'idle' : 'poll');
+                if (!bad) stateCbs.forEach(cb => { try { cb('checked'); } catch (e) {} });   // 剛對過雲端，手上是最新資料
+                // 每分鐘主動再試一次即時連線（內建的重試間隔會拉長到 5 分鐘），一有名額就換回即時同步
+                if (!released && !document.hidden && !wsWrites && ++tries % 3 === 0) { goOffline(db); goOnline(db); }
+                plan();
+            }
+            function plan(ms) { clearTimeout(pollT); pollT = null; if (!connected && subs.size) pollT = setTimeout(poll, ms || (document.hidden ? POLL_HIDDEN : POLL)); }
+            function release() {   // 背景分頁讓出連線
+                if (!document.hidden || released) return;
+                if (wsWrites) { hideT = setTimeout(release, 5000); return; }
+                released = true; goOffline(db); connected = false; setState('idle'); plan();
+            }
+            function onVis() {
+                clearTimeout(hideT);
+                if (!started) return;
+                if (document.hidden) { hideT = setTimeout(release, GRACE); return; }
+                if (released) { released = false; setState('connecting'); goOnline(db); }
+                if (!connected) plan(FIRST_POLL);
+            }
+            function start() {
+                if (started) return;
+                started = true; setState('connecting');
+                document.addEventListener('visibilitychange', onVis);
+                window.addEventListener('online', () => { if (!connected) plan(1000); });
+                onValue(ref(db, '.info/connected'), s => {
+                    const c = s.val() === true; if (c === connected) return;
+                    connected = c;
+                    if (c) { clearTimeout(pollT); pollT = null; setState('live'); }
+                    else if (!released) { setState('connecting'); plan(FIRST_POLL); }
+                });
+                plan(FIRST_POLL);
+                if (document.hidden) hideT = setTimeout(release, GRACE);
+            }
+            function subscribe(path, cb) {
+                let s = subs.get(path);
+                if (s) { s.cbs.add(cb); if (s.has) setTimeout(() => { if (s.cbs.has(cb)) cb(s.val); }, 0); }
+                else {
+                    s = { cbs: new Set([cb]), has: false }; subs.set(path, s); start();
+                    s.un = onValue(ref(db, path), snap => deliver(path, snap.exists() ? snap.val() : null), e => console.warn('監聽被拒絕', path, e));
+                    if (!connected && !pollT) plan(FIRST_POLL);
+                }
+                return () => { s.cbs.delete(cb); if (!s.cbs.size && subs.get(path) === s) { s.un(); subs.delete(path); } };
+            }
+            return { read, subscribe, patch: (p, v) => send('PATCH', p, v), put: (p, v) => send('PUT', p, v), state: () => state, onState: cb => { stateCbs.add(cb); } };
+        }
+        let hub = null;
+        if (window.KIND_EMBED) { try { hub = window.parent.__cloudHub || null; } catch (e) {} }
+        if (!hub) hub = window.__cloudHub = createHub();
 
         function generateUUID() {
             return 'xxxx-xxxx-xxxx-xxxx'.replace(/x/g, () => Math.floor(Math.random()*16).toString(16));
@@ -4595,7 +4702,7 @@ window.UI_ACTIONS = {
             return uuid;
         }
         const myUUID = getMyUUID();
-        let _userListener = null, _roomListeners = {}, _syncEnabled = false;
+        let _userOff = null, _roomOffs = {}, _syncEnabled = false;
 
         function _getSavedRooms() {
             try { return JSON.parse(localStorage.getItem('sub_room_ids') || '[]'); }
@@ -4615,18 +4722,20 @@ window.UI_ACTIONS = {
         async function pushNickname() {
             const name = getMyNickname();
             if (!name) return;
-            await update(ref(db, `users/${myUUID}`), { nickname: name });
+            await hub.patch(`users/${myUUID}`, { nickname: name });
         }
         async function pushMemberName(roomId) {
             const name = getMyNickname();
             if (!name) return;
-            await update(ref(db, `rooms/${roomId}/memberNames`), { [myUUID]: name });
+            await hub.patch(`rooms/${roomId}`, { ['memberNames/' + myUUID]: name, updatedAt: Date.now() });
         }
 
         // 讓外部 JS 可以查詢 Firebase 房間資料
         window._fbGet = async function(roomId) {
-            const snap = await get(ref(db, `rooms/${roomId}`));
-            return snap.exists() ? snap.val() : null;
+            for (;;) {   // 網路暫時不通時等一下再試，開頁時的房間才不會漏掉
+                try { return await hub.read(`rooms/${roomId}`); }
+                catch (e) { if (/^HTTP/.test(e.message)) throw e; await new Promise(r => setTimeout(r, 15000)); }
+            }
         };
         window._getMyNickname = getMyNickname;
         window._setMyNickname = setMyNickname;
@@ -4646,23 +4755,22 @@ window.UI_ACTIONS = {
         };
         window.CloudSync = {
             myUUID,
-            async getUser() {
-                const snap = await get(ref(db, `users/${myUUID}${KIND_PATH}`));
-                return snap.exists() ? snap.val() : null;
-            },
+            getUser() { return hub.read(`users/${myUUID}${KIND_PATH}`); },
+            state() { return hub.state(); },
+            onState(cb) { hub.onState(cb); },
             // 只寫入有變動的欄位（多路徑更新），不再整包覆蓋
             async writeUser(patch) {
                 if (!_syncEnabled) return;
-                await update(ref(db, `users/${myUUID}${KIND_PATH}`), patch);
+                await hub.patch(`users/${myUUID}${KIND_PATH}`, patch);
             },
             listenUser(cb) {
-                if (_userListener) off(ref(db, `users/${myUUID}${KIND_PATH}`), 'value', _userListener);
-                _userListener = onValue(ref(db, `users/${myUUID}${KIND_PATH}`), snap => cb(snap.exists() ? snap.val() : null));
+                if (_userOff) _userOff();
+                _userOff = hub.subscribe(`users/${myUUID}${KIND_PATH}`, cb);
             },
             async createRoom(name) {
                 const roomId = generateRoomCode();
                 const myName = getMyNickname() || myUUID.slice(0,8);
-                await set(ref(db, `rooms/${roomId}`), {
+                await hub.put(`rooms/${roomId}`, {
                     name: name||'共同艦隊', owner: myUUID,
                     members:{[myUUID]:true},
                     memberNames:{[myUUID]: myName},
@@ -4676,33 +4784,28 @@ window.UI_ACTIONS = {
                 return roomId;
             },
             async joinRoom(roomId) {
-                const snap = await get(ref(db, `rooms/${roomId}`));
-                if (!snap.exists() || snap.val().closed || !snap.val().owner) throw new Error('找不到此房間代碼');
+                let room;
+                try { room = await hub.read(`rooms/${roomId}`); } catch (e) { throw new Error('連不上雲端，請稍後再試'); }
+                if (!room || room.closed || !room.owner) throw new Error('找不到此房間代碼');
                 const myName = getMyNickname() || myUUID.slice(0,8);
-                await update(ref(db, `rooms/${roomId}/members`), {[myUUID]:true});
-                await update(ref(db, `rooms/${roomId}/memberNames`), {[myUUID]: myName});
+                await hub.patch(`rooms/${roomId}`, { ['members/' + myUUID]: true, ['memberNames/' + myUUID]: myName, updatedAt: Date.now() });
                 const rooms = _getSavedRooms();
-                const roomName = snap.val().name || '共同艦隊';
+                const roomName = room.name || '共同艦隊';
                 if (!rooms.find(r => r.id === roomId)) {
                     rooms.push({ id: roomId, name: roomName });
                     _saveRooms(rooms);
                 }
-                return snap.val();
+                return room;
             },
             listenRoom(roomId, cb) {
-                if (_roomListeners[roomId]) off(ref(db, `rooms/${roomId}`), 'value', _roomListeners[roomId]);
-                _roomListeners[roomId] = onValue(ref(db, `rooms/${roomId}`), snap => {
-                    cb(snap.exists() ? kindRoom(snap.val()) : null);
-                });
+                this.stopListenRoom(roomId);
+                _roomOffs[roomId] = hub.subscribe(`rooms/${roomId}`, v => cb(v ? kindRoom(v) : null));
             },
             stopListenRoom(roomId) {
-                if (_roomListeners[roomId]) {
-                    off(ref(db, `rooms/${roomId}`), 'value', _roomListeners[roomId]);
-                    delete _roomListeners[roomId];
-                }
+                if (_roomOffs[roomId]) { _roomOffs[roomId](); delete _roomOffs[roomId]; }
             },
             async writeRoom(roomId, patch) {
-                await update(ref(db, `rooms/${roomId}`), { ...kindPatch(patch), updatedAt: Date.now() });
+                await hub.patch(`rooms/${roomId}`, { ...kindPatch(patch), updatedAt: Date.now() });
             },
             leaveRoom(roomId) {
                 this.stopListenRoom(roomId);
@@ -4722,12 +4825,11 @@ window.UI_ACTIONS = {
             isEnabled() { return _syncEnabled; },
             // 房主解散房間：先標記已解散（成員立刻收到），再刪除整個房間
             async closeRoom(roomId) {
-                await update(ref(db, `rooms/${roomId}`), { closed: Date.now() });
-                try { await remove(ref(db, `rooms/${roomId}`)); } catch (e) { console.warn('刪除房間失敗（已標記解散）', e); }
+                await hub.patch(`rooms/${roomId}`, { closed: Date.now(), updatedAt: Date.now() });
+                try { await hub.put(`rooms/${roomId}`, null); } catch (e) { console.warn('刪除房間失敗（已標記解散）', e); }
             },
             async kickMember(roomId, targetUUID) {
-                await remove(ref(db, `rooms/${roomId}/members/${targetUUID}`));
-                await remove(ref(db, `rooms/${roomId}/memberNames/${targetUUID}`));
+                await hub.patch(`rooms/${roomId}`, { ['members/' + targetUUID]: null, ['memberNames/' + targetUUID]: null, updatedAt: Date.now() });
             }
         };
 
@@ -15686,7 +15788,9 @@ window.toggleUploadZone = function(btn) {
     // 避免舊資料贏過別台裝置較新的修改或刪除。
     // 電腦睡眠、分頁被瀏覽器凍結後醒來：計時器會停住，用心跳間隔偵測，醒來後也要先對資料
     let pulled = false, hiddenAt = 0, beat = Date.now();
-    const isStale = () => !pulled || Date.now() - beat > 30000 || (document.hidden && hiddenAt && Date.now() - hiddenAt > 60000);
+    const isStale = () => !pulled || Date.now() - beat > 30000;
+    // 修改時間一定要比這艘船上一次的時間晚：另一台裝置的時鐘較快時，這裡的修改才不會被當成舊的
+    const later = prev => Math.max(Date.now(), (prev || 0) + 1);
     function load() {
         if (st) return st;
         try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { st = null; }
@@ -15707,11 +15811,11 @@ window.toggleUploadZone = function(btn) {
             st.init = true; save(); return;
         }
         const stale = isStale();
-        Object.keys(cur).forEach(id => { if (st.snap[id] !== cur[id]) { const known = id in st.snap; st.snap[id] = cur[id]; st.shipT[id] = (stale && known) ? (st.shipT[id] || 0) : now; delete st.tomb[id]; st.dirty[id] = 1; } });
-        Object.keys(st.snap).forEach(id => { if (!(id in cur)) { delete st.snap[id]; delete st.shipT[id]; st.tomb[id] = now; st.dirty[id] = 1; } });
+        Object.keys(cur).forEach(id => { if (st.snap[id] !== cur[id]) { const known = id in st.snap; st.snap[id] = cur[id]; st.shipT[id] = (stale && known) ? (st.shipT[id] || 0) : later(st.shipT[id]); delete st.tomb[id]; st.dirty[id] = 1; } });
+        Object.keys(st.snap).forEach(id => { if (!(id in cur)) { st.tomb[id] = later(st.shipT[id]); delete st.snap[id]; delete st.shipT[id]; st.dirty[id] = 1; } });
         Object.keys(META).forEach(k => { const v = metaRaw(k), h = v == null ? null : hash(v);
             if (!(k in st.msnap)) { st.msnap[k] = h; st.metaT[k] = 0; if (h != null) st.mdirty[k] = 1; return; }   // 新加入的同步項目：只建立基準
-            if (h !== st.msnap[k]) { st.msnap[k] = h; st.metaT[k] = stale ? (st.metaT[k] || 0) : now; st.mdirty[k] = 1; } });
+            if (h !== st.msnap[k]) { st.msnap[k] = h; st.metaT[k] = stale ? (st.metaT[k] || 0) : later(st.metaT[k]); st.mdirty[k] = 1; } });
         Object.keys(st.tomb).forEach(id => { if (now - st.tomb[id] > TOMB_KEEP) delete st.tomb[id]; });
         save();
     }
@@ -15777,11 +15881,11 @@ window.toggleUploadZone = function(btn) {
                 else if (L && !L.x) st.dirty[id] = 1;
                 return;
             }
-            if (!L) { if (prefer === 'local') { if (!R.x) { st.tomb[id] = Date.now(); st.dirty[id] = 1; } } else if (applyEntry(arr, id, R) && !R.x) changed = true; return; }
+            if (!L) { if (prefer === 'local') { if (!R.x) { st.tomb[id] = later(R.t); st.dirty[id] = 1; } } else if (applyEntry(arr, id, R) && !R.x) changed = true; return; }
             // 時間相同：雲端從上次同步後沒變過 → 本機有改就以本機為準（並蓋上現在的時間再上傳）
             const useR = prefer === 'remote' ? true : prefer === 'local' ? false : (R.t > L.t || (R.t === L.t && !st.dirty[id]));
             if (useR) { if (applyEntry(arr, id, R)) changed = true; }
-            else { if (!L.x && L.t <= R.t) st.shipT[id] = Date.now(); st.dirty[id] = 1; }
+            else { if (L.t <= R.t) { if (L.x) st.tomb[id] = later(R.t); else st.shipT[id] = later(R.t); } st.dirty[id] = 1; }
         });
         if (changed) { savedTimers = arr; localStorage.setItem('ffxiv_submarine_timers', JSON.stringify(arr)); if (typeof shipLogSync === 'function') shipLogSync(); }
         let mchanged = false;
@@ -15793,7 +15897,7 @@ window.toggleUploadZone = function(btn) {
             if (useR) {
                 if (R.d === 'null') localStorage.removeItem(META[k]); else localStorage.setItem(META[k], R.d);
                 st.msnap[k] = R.d === 'null' ? null : hash(R.d); st.metaT[k] = R.t; delete st.mdirty[k]; mchanged = true;
-            } else { if (L.t <= R.t) st.metaT[k] = Date.now(); st.mdirty[k] = 1; }
+            } else { if (L.t <= R.t) st.metaT[k] = later(R.t); st.mdirty[k] = 1; }
         });
         save();
         if (changed || mchanged) refreshUI();
@@ -15830,6 +15934,26 @@ window.toggleUploadZone = function(btn) {
         }
     }
 
+    // 依連線方式顯示狀態；連不上時跳一次提示，不要默默失敗
+    let failTold = false;
+    function showOk() {
+        failTold = false;
+        setStatus(window.CloudSync.state() === 'poll' ? '✅ 已連線（即時連線忙碌，改成約 20 秒同步一次）' : '✅ 已連線，同步中', true);
+    }
+    function showFail(msg) {
+        setStatus(msg, false);
+        if (failTold || document.hidden || window.KIND_EMBED) return;
+        failTold = true;
+        if (typeof showToast === 'function') showToast('雲端同步連不上，修改先存在這台裝置，連上後會自動補傳', { type: 'warning', ms: 6000 });
+    }
+    window.addEventListener('cloudSyncReady', () => window.CloudSync.onState(s => {
+        if (s === 'idle') { pulled = false; return; }            // 背景讓出連線：下次修改前要先對過雲端
+        if (!window.CloudSync.isEnabled() || enabling) return;
+        if (s === 'checked') { if (online && !resyncing) { pulled = true; beat = Date.now(); push(); } return; }
+        if (s === 'live' || s === 'poll') { if (pulled && !Object.keys(load().dirty).length) showOk(); else if (!document.hidden) resync(); }
+        else if (s === 'fail') showFail('⚠️ 連不上雲端，修改先存在這台裝置，會自動重試');
+    }));
+
     // ── 上傳 ──
     let pushing = false, again = false, retryT = null, online = false;
     async function push() {
@@ -15848,9 +15972,9 @@ window.toggleUploadZone = function(btn) {
                 ids.forEach(id => { const e = localEntry(id); if (e && patch['ships/' + id] && e.t === patch['ships/' + id].t) delete st.dirty[id]; });
                 mk.forEach(k => { if ((st.metaT[k] || 0) === patch['meta/' + k].t) delete st.mdirty[k]; });
                 st.legacy = false; save();
-                setStatus('✅ 已連線，同步中', true);
+                showOk();
             } catch (e) {
-                setStatus('⚠️ 上傳失敗，連線恢復後會自動補傳', false);
+                showFail('⚠️ 上傳失敗，修改先存在這台裝置，會自動補傳');
                 clearTimeout(retryT); retryT = setTimeout(push, 15000);
             }
             pushOwnedRoom(ids, mk);
@@ -15859,19 +15983,22 @@ window.toggleUploadZone = function(btn) {
         if (again) { again = false; push(); }
     }
     // 連線恢復、或從背景回來超過 1 分鐘：先抓雲端最新資料合併，再上傳
+    let resyncing = false;
     async function resync() {
         const CS = window.CloudSync;
-        if (!CS || !CS.isEnabled() || !online || enabling) return;
-        pulled = false;
+        if (!CS || !CS.isEnabled() || !online || enabling || resyncing) return;
+        pulled = false; resyncing = true;
         try { const raw = await CS.getUser(); load(); scan(); if (raw) merge(decodeShips(raw), decodeMeta(raw), 'newer'); }
-        catch (e) { clearTimeout(retryT); retryT = setTimeout(resync, 15000); return; }
-        pulled = true; push();
+        catch (e) { showFail('⚠️ 連不上雲端，修改先存在這台裝置，會自動重試'); clearTimeout(retryT); retryT = setTimeout(resync, 15000); return; }
+        finally { resyncing = false; }
+        pulled = true; beat = Date.now(); showOk(); push();
     }
     window.addEventListener('online', () => { if (online) resync(); else if (localStorage.getItem('sub_cloud_enabled') === '1') enable(); });
-    setInterval(() => { const gap = Date.now() - beat; beat = Date.now(); if (gap > 30000 && !document.hidden) resync(); }, 5000);
+    setInterval(() => { const gap = Date.now() - beat; beat = Date.now(); if (gap > 30000) { if (document.hidden) pulled = false; else resync(); } }, 5000);
     document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { hiddenAt = Date.now(); return; }
         const away = hiddenAt && Date.now() - hiddenAt > 60000; hiddenAt = 0;
-        if (away) resync();
+        if (away || !pulled) resync();
     });
 
     // ── 啟用同步 ──
@@ -15905,7 +16032,7 @@ window.toggleUploadZone = function(btn) {
             setStatus('連線中...', null);
             let raw;
             try { raw = await CS.getUser(); }
-            catch (e) { setStatus('⚠️ 連線失敗，請確認網路', false); clearTimeout(retryT); retryT = setTimeout(() => { enabling = false; enable(); }, 15000); return; }
+            catch (e) { showFail('⚠️ 連不上雲端，修改先存在這台裝置，會自動重試'); clearTimeout(retryT); retryT = setTimeout(() => { enabling = false; enable(); }, 15000); return; }
             const remote = decodeShips(raw), rmeta = decodeMeta(raw);
             st.legacy = isLegacy(raw);
             let prefer = 'newer', first = st.base !== uuid;
@@ -15938,12 +16065,12 @@ window.toggleUploadZone = function(btn) {
             st.base = uuid; save();
             if (st.legacy) markAll();
             await push();
-            CS.listenUser(r => { if (!r) return; const lg = isLegacy(r); if (lg) st.legacy = true; merge(decodeShips(r), decodeMeta(r), 'newer'); if (!document.hidden) pulled = true; if (lg) markAll(); push(); });
+            CS.listenUser(r => { if (!r) return; const lg = isLegacy(r); if (lg) st.legacy = true; merge(decodeShips(r), decodeMeta(r), 'newer'); pulled = true; beat = Date.now(); if (lg) markAll(); push(); });
             // 房主：重新連線後把房間和自己的船隊對齊一次
             const own = window._ownedRoomId;
             if (own && window._fbGet) window._fbGet(own).then(r => { if (r) ownerRoomSync(own, r); }).catch(() => {});
             else if (pendingOwner) setTimeout(() => { if (pendingOwner) ownerRoomSync(...pendingOwner); }, 0);
-            setStatus('✅ 已連線，同步中', true);
+            showOk();
             const w = document.getElementById('cloudEnableWrap'); if (w) w.style.display = 'none';
         } finally {
             enabling = false;
@@ -15974,7 +16101,7 @@ window.toggleUploadZone = function(btn) {
     // 成員端：在房間檢視修改海圖 → 上傳到房間（房主會寫回自己的海圖）
     function saveRoomMap(roomId, d) {
         const room = _rooms[roomId]; if (!room || !window.CloudSync) return;
-        const e = { t: Date.now(), d };
+        const e = { t: later(room.mapNodes && room.mapNodes.t), d };
         room.mapNodes = e;
         return window.CloudSync.writeRoom(roomId, { 'meta/mapNodes': e }).catch(() => showAlert('⚠️ 房間資料上傳失敗，請確認網路'));
     }
@@ -15986,13 +16113,13 @@ window.toggleUploadZone = function(btn) {
     // 成員端：在房間視圖修改 → 只上傳有變動的船（房主會把它寫回自己的船隊）
     function saveRoom(roomId) {
         const room = _rooms[roomId]; if (!room || !window.CloudSync) return;
-        const prev = room.raw || {}, now = Date.now(), patch = {}, seen = new Set();
+        const prev = room.raw || {}, patch = {}, seen = new Set();
         (room.timers || []).forEach(t => {
             seen.add(t.id);
             const d = JSON.stringify(t), p = prev[t.id];
-            if (room.legacy || !p || p.x || p.d !== d) { patch['ships/' + t.id] = { t: now, d }; prev[t.id] = { t: now, d }; }
+            if (room.legacy || !p || p.x || p.d !== d) { const e = { t: later(p && p.t), d }; patch['ships/' + t.id] = e; prev[t.id] = { ...e }; }
         });
-        Object.keys(prev).forEach(id => { if (!prev[id].x && !seen.has(id)) { patch['ships/' + id] = { t: now, x: 1 }; prev[id] = { t: now, x: 1 }; } });
+        Object.keys(prev).forEach(id => { if (!prev[id].x && !seen.has(id)) { const e = { t: later(prev[id].t), x: 1 }; patch['ships/' + id] = e; prev[id] = { ...e }; } });
         if (room.legacy) { patch.timers = null; room.legacy = false; }
         room.raw = prev;
         if (Object.keys(patch).length) return window.CloudSync.writeRoom(roomId, patch).catch(() => showAlert('⚠️ 房間資料上傳失敗，請確認網路'));
@@ -16023,7 +16150,7 @@ window.toggleUploadZone = function(btn) {
             // 房間設為「只能看」時，成員的修改一律不採用，並用房主的資料蓋回去
             if (R && (!L || R.t > L.t) && raw.perm !== 'view') { if (applyEntry(arr, id, R)) { st.dirty[id] = 1; changed = true; } }
             else if (L && !(L.x && !R)) patch['ships/' + id] = wire(L);
-            else if (R && !L && raw.perm === 'view' && !R.x) patch['ships/' + id] = { t: Date.now(), x: 1 };
+            else if (R && !L && raw.perm === 'view' && !R.x) patch['ships/' + id] = { t: later(R.t), x: 1 };
         });
         const g = metaRaw('groups') || '[]', rg = raw.meta && raw.meta.groups;
         if (!rg || rg.d !== g) patch['meta/groups'] = { t: st.metaT.groups || 0, d: g };
@@ -16091,10 +16218,10 @@ window.toggleUploadZone = function(btn) {
     const themeIco = document.querySelector('#railTheme .rail-ico');
     const syncTheme = () => { if (themeIco) themeIco.innerHTML = IC(document.body.classList.contains('light-mode') ? 'sun' : 'moon'); };
     new MutationObserver(syncTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] }); syncTheme();
-    // 雲端同步已連線時，在圖示上顯示綠點
+    // 雲端同步的狀態點：已連線綠色、連線中黃色、連不上紅色
     const badge = document.getElementById('cloudStatusBadge'), dot = document.getElementById('railCloudDot');
     if (badge && dot) {
-        const upd = () => { dot.hidden = /未連線/.test(badge.textContent) || !/已連線|連線中|同步/.test(badge.textContent); };
+        const upd = () => { const t = badge.textContent; dot.hidden = /未連線/.test(t); dot.style.background = /失敗/.test(t) ? '#ff5370' : /連線中/.test(t) ? '#ffcb6b' : ''; };
         new MutationObserver(upd).observe(badge, { childList: true, characterData: true, subtree: true }); upd();
     }
     window.DeskDrawer = { open: view => open(rail.querySelector(`[data-view="${view}"]`)), close };
