@@ -64,7 +64,7 @@ window.SubGuide = (function () {
             el.scrollIntoView({ block: 'start' }); land = scroller.scrollTop;
             const b = el.closest('.sg-b') || el; b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
         }
-        function focusBody() { if (opt.scroller) { opt.scroller.tabIndex = -1; opt.scroller.style.outline = 'none'; opt.scroller.focus({ preventScroll: true }); } }
+        function focusBody() { if (opt.scroller) { opt.scroller.tabIndex = -1; opt.scroller.style.outline = 'none'; opt.scroller.focus({ preventScroll: true }); } else if (root.contains(document.activeElement)) document.activeElement.blur(); }
         function openMenu(on) { side.classList.toggle('open', on); menu.setAttribute('aria-expanded', on); if (on) { const t = $(root, '.sg-tab.on'); if (t) t.scrollIntoView({ block: 'nearest' }); } }
         function step(d) { const id = ids[ids.indexOf(cur) + d]; if (id) show(id); }
 
