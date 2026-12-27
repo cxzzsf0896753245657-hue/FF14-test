@@ -173,7 +173,7 @@ window.SubGuide = (function () {
         root.addEventListener('keydown', e => { if (e.key === 'Escape' && side.classList.contains('open')) { e.stopPropagation(); openMenu(false); menu.focus(); } });
 
         root.classList.add('sg-tabbed');
-        if (opt.page) { secs.forEach(x => x.removeAttribute('id')); history.scrollRestoration = 'manual'; }   // 網址帶 #章節 時由下面換章，不要讓瀏覽器自己捲
+        if (opt.page) history.scrollRestoration = 'manual';   // 章節不放 id，網址帶 #章節 時由下面換章，瀏覽器才不會自己捲
         let raf = 0; (opt.page ? window : scroller).addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; leave(); }); }, { passive: true });
         addEventListener('resize', sizes);
         const open = h => { const el = h.startsWith('sg-') && $(root, '[data-b="' + CSS.escape(h.slice(3)) + '"]'); if (el) jump(el); else show(h || get('sub_guide_last', ids[0])); };
