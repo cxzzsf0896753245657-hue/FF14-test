@@ -205,7 +205,7 @@ body.light-mode .sg { --sg-pic: #e9e6f2; --sg-box: rgba(255,255,255,.7); --sg-in
 .sg .no { font-size: 18px; line-height: 1.2; color: var(--sg-acc); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sg .top { color: var(--sg-acc); } .sg .lock .no, .sg .lock .top { color: inherit; } .sg tr.lock :is(td,.sg-pt) { opacity: .62; }
 .sg .plan td { padding-block: 9px; } .sg .plan .lv { white-space: nowrap; }
-.sg tr.now td { background: var(--sg-soft); } .sg tr.now .lv::after { content: '你在這裡'; display: block; width: max-content; margin-top: 3px; padding: 1px 7px; border-radius: 6px; background: var(--sg-key); color: #fff; font-size: 12px; font-weight: 700; }
+.sg tr.now .lv::after { content: '你在這裡'; display: block; width: max-content; margin-top: 3px; padding: 1px 7px; border-radius: 6px; background: var(--sg-key); color: #fff; font-size: 12px; font-weight: 700; }
 .sg table.mid th { font-size: 13.5px; color: var(--sg-str); } .sg table.mid td { font-weight: 700; color: var(--sg-str); }
 
 /* 試算 */
@@ -242,8 +242,7 @@ body.light-mode .sg { --sg-pic: #e9e6f2; --sg-box: rgba(255,255,255,.7); --sg-in
 .sg-mats li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: baseline; padding: 4px 2px; border-bottom: 1px solid var(--sg-line, rgba(128,128,128,.2)); font-size: 14.5px; line-height: 1.4; } .sg-mats b { font-variant-numeric: tabular-nums; }
 
 /* 需要時再看：收起來的補充 */
-.sg-more { margin-top: 24px; } .sg-more > p { margin-bottom: 4px; font-size: 13.5px; color: var(--sg-mut); }
-.sg details.sg-fold { padding: 0; } .sg-ch > .sg-b:has(+ .sg-more) { border-bottom: 0; } .sg-more { padding-top: 14px; border-top: 1px solid var(--sg-line); margin-top: 0; }
+.sg details.sg-fold { padding: 0; } .sg-ch > .sg-b:has(+ .sg-more) { border-bottom: 0; } .sg-more { border-top: 1px solid var(--sg-line); }
 .sg summary { display: flex; align-items: center; gap: 9px; padding: 9px 0; font-size: 15.5px; font-weight: 600; cursor: pointer; color: var(--sg-str); list-style: none; }
 .sg summary:hover { color: var(--sg-acc); }
 .sg summary::-webkit-details-marker { display: none; }
