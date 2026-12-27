@@ -212,7 +212,7 @@ body.light-mode .sg { --sg-pic: #e9e6f2; --sg-box: rgba(255,255,255,.7); --sg-in
 .sg-try { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
 .sg-try label { display: grid; gap: 3px; font-size: 12.5px; font-weight: 700; color: var(--sg-mut); }
 .sg .sg-try select { width: 100%; height: 38px; margin: 0; padding: 0 10px; border-radius: 9px; border: 1px solid var(--sg-line); background: var(--card-color,#1e1e1e); font-size: 14px; font-weight: 600; color: var(--sg-str); }
-.sg-try .sg-num { height: 38px; } .sg-try .sg-num input { flex: 1; }
+.sg-try .sg-num { height: 38px; justify-self: start; }
 .sg-gs { display: grid; gap: 7px; margin-top: 12px; }
 .sg-g { display: grid; grid-template-columns: 6.6em minmax(0,1fr) 12.5em; gap: 12px; align-items: center; font-size: 14px; }
 .sg-g > b { display: flex; align-items: center; gap: 6px; } .sg-g > b .ic { color: var(--sg-acc); }
@@ -263,7 +263,7 @@ body.light-mode .sg { --sg-pic: #e9e6f2; --sg-box: rgba(255,255,255,.7); --sg-in
 .sg .sg-pn a:hover { color: var(--sg-acc); }
 .sg-pn .sg-next { margin-left: auto; }
 .sg-back { position: sticky; bottom: 14px; height: 0; z-index: 7; display: flex; justify-content: center; align-items: flex-end; pointer-events: none; }
-.sg .sg-back button { pointer-events: auto; background: var(--sg-key); border-color: var(--sg-key); color: #fff; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.sg .sg-back button { pointer-events: auto; background: var(--card-color,#1e1e1e); border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
 
 @container sg (max-width: 860px) {
   .sg-wrap { display: block; }
