@@ -1,7 +1,6 @@
 /* 潛水艇攻略的互動：
- * - 獨立頁面（guide/）：所有章節排成一頁，左側目錄標出目前讀到哪裡。
- * - 計時器左側的「攻略」面板：讀取 guide/index.html 的內容，一次顯示一章。
- * 記在瀏覽器裡的東西：看過的章節、打勾清單、自己填的潛水艇等級。 */
+ * 獨立頁面（guide/）和計時器左側的「攻略」面板是同一份內容，都是一次顯示一章。
+ * 記在瀏覽器裡的東西：上次看到哪一章、打勾清單、自己填的潛水艇等級。 */
 window.SubGuide = (function () {
     'use strict';
     const $ = (r, s) => r.querySelector(s), $$ = (r, s) => [...r.querySelectorAll(s)];
@@ -20,6 +19,7 @@ window.SubGuide = (function () {
         const scroller = opt.scroller || document.scrollingElement;
         const narrow = () => getComputedStyle($(root, '.sg-bar')).display !== 'none';
         $$(root, '.sg-tab').forEach(t => { names[t.dataset.ch] = t.dataset.name; });
+        const OLD = { build: 'prep', stats: 'parts', src: 'faq' };   // 合併前的章節代號
         let cur = null;
 
         // 遊戲圖示、圖片讀不到時直接拿掉，不留破圖
@@ -38,37 +38,27 @@ window.SubGuide = (function () {
                 else t.removeAttribute('aria-current');
             });
             const i = ids.indexOf(id);
-            barName.innerHTML = '<small>' + (i + 1) + '/' + ids.length + '</small>' + esc(names[id]);
+            barName.textContent = names[id];
             $(root, '[data-act=prev]').disabled = i <= 0; $(root, '[data-act=next]').disabled = i >= ids.length - 1;
         }
-
-        // ── 看過的章節 ──
-        let read = new Set(get('sub_guide_read', []).filter(x => ids.includes(x)));
-        function paintRead() {
-            $$(root, '.sg-tab').forEach(t => t.classList.toggle('read', read.has(t.dataset.ch)));
-            const p = $(root, '.sg-prog'); p.firstElementChild.textContent = '已看 ' + read.size + '/' + ids.length; p.lastElementChild.style.setProperty('--p', read.size / ids.length * 100 + '%');
-        }
-        function setRead(id) { if (!read.has(id)) { read.add(id); set('sub_guide_read', [...read]); paintRead(); } }
 
         // ── 換章、跳到區塊 ──
         const pos = {};
         function show(id, keep) {
-            if (!ids.includes(id)) id = ids[0];
-            if (opt.page) { document.getElementById(id).scrollIntoView(); return; }
+            id = OLD[id] || id; if (!ids.includes(id)) id = ids[0];
             if (cur) pos[cur] = scroller.scrollTop;
             secs.forEach(s => s.classList.toggle('on', s.dataset.chSec === id));
             mark(id); set('sub_guide_last', id);
+            if (opt.page) history.replaceState(null, '', '#' + id);
             scroller.scrollTop = keep || 0;
-            requestAnimationFrame(atEnd);
         }
-        function atEnd() { if (!opt.page && scroller.clientHeight && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 60) setRead(cur); }
         const back = $(root, '.sg-back'); let from = null, land = 0;
         const leave = () => { if (!back.hidden && Math.abs(scroller.scrollTop - land) > innerHeight * 1.2) { back.hidden = true; from = null; } };   // 已經往下看很遠，就不再擋畫面
         function jump(el, remember) {
             if (!el) return;
             const ch = el.closest('.sg-ch').dataset.chSec;
             if (remember) { from = { ch: cur, y: scroller.scrollTop }; back.hidden = false; }
-            if (!opt.page && ch !== cur) show(ch);
+            if (ch !== cur) show(ch);
             if (el.tagName === 'DETAILS') el.open = true;
             const d = el.closest('details'); if (d) d.open = true;
             el.scrollIntoView({ block: 'start' }); land = scroller.scrollTop;
@@ -76,12 +66,12 @@ window.SubGuide = (function () {
         }
         function focusBody() { if (opt.scroller) { opt.scroller.tabIndex = -1; opt.scroller.style.outline = 'none'; opt.scroller.focus({ preventScroll: true }); } }
         function openMenu(on) { side.classList.toggle('open', on); menu.setAttribute('aria-expanded', on); if (on) { const t = $(root, '.sg-tab.on'); if (t) t.scrollIntoView({ block: 'nearest' }); } }
-        function step(d) { const id = ids[ids.indexOf(cur) + d]; if (id) { if (d > 0) setRead(cur); show(id); } }
+        function step(d) { const id = ids[ids.indexOf(cur) + d]; if (id) show(id); }
 
         // ── 搜尋 ──
         // 其他攻略常見的說法，換成繁中版的用詞再找
         const SYN = { '維修': '修理', '部隊': '公會', '登記證': '登記票', '青鱗水': '青磷水', '青鳞水': '青磷水', '燃料': '青磷水', '航距': '航行距離', '運氣': '恩惠', '幸運': '恩惠', '賺錢': '撈金', '潛艇': '潛水艇', '解鎖': '解鎖', '經驗': '經驗值' };
-        const blocks = $$(root, '.sg-b:not(#sg-faq-q), .sg-qa > div').map(el => ({ el, ch: el.closest('.sg-ch').dataset.chSec, t: el.dataset.t || $(el, 'dt').textContent, x: (() => { const c = el.cloneNode(true); c.querySelectorAll('.sg-lk, .sg-mk, .sg-clock, .sg-pic, script, svg, select, .sg-gs, .sg-sum' + (el.matches('.sg-qa > div') ? ', dt' : ', .sg-h h3')).forEach(n => n.remove()); c.querySelectorAll('td,th,li,p,h4,small,dt,dd,summary,label,:not(p)>b,:not(p)>span').forEach(n => n.append(' ')); return c.textContent.replace(/\s+/g, ' ').replace(/ (?=[。，、；：？！）])/g, '').trim(); })() }));
+        const blocks = $$(root, '.sg-b:not(#sg-faq-q), .sg-qa > div').map(el => ({ el, ch: el.closest('.sg-ch').dataset.chSec, t: el.dataset.t || $(el, 'dt').textContent, x: (() => { const c = el.cloneNode(true); c.querySelectorAll('.sg-lk, .sg-mk, .sg-clock, .sg-pic, script, svg, select, .sg-gs, .sg-sum' + (el.matches('.sg-qa > div') ? ', dt' : ', .sg-h h3, summary')).forEach(n => n.remove()); c.querySelectorAll('td,th,li,p,h4,small,dt,dd,summary,label,:not(p)>b,:not(p)>span').forEach(n => n.append(' ')); return c.textContent.replace(/\s+/g, ' ').replace(/ (?=[。，、；：？！）])/g, '').trim(); })() }));
         function search() {
             const q = find.value.trim().toLowerCase(), on = !!q;
             toc.hidden = on; hits.hidden = !on; if (!on) { hits.innerHTML = ''; return; }
@@ -111,7 +101,7 @@ window.SubGuide = (function () {
         function paintRank() {
             const f = fleet(); lv = mine || f;
             $$(root, '[data-rk]').forEach(i => { if (document.activeElement !== i) i.value = lv || ''; });
-            $$(root, '.sg-rkmsg').forEach(m => { m.innerHTML = !lv ? '填了之後，還不能用的會變灰上鎖。' : mine ? (f && f !== mine ? '自己填的。<a href="#" class="sg-x" data-act="fleet">改用艦隊最高的 ' + f + ' 級</a>' : '還不能用的已經變灰上鎖。') : '取自你艦隊裡等級最高的船，可以自己改。'; });
+            $$(root, '.sg-rkmsg').forEach(m => { m.innerHTML = !lv ? '填了之後，還不能用的會變灰。' : mine ? (f && f !== mine ? '<a href="#" class="sg-x" data-act="fleet">改用艦隊最高的 ' + f + ' 級</a>' : '') : '取自你艦隊裡等級最高的船'; });
             $$(root, '[data-lv]').forEach(el => el.classList.toggle('lock', !!lv && +el.dataset.lv > lv));
             $$(root, '[data-from]').forEach(el => el.classList.toggle('now', !!lv && lv >= +el.dataset.from && lv <= +el.dataset.to));
             tryIt();
@@ -124,12 +114,12 @@ window.SubGuide = (function () {
         function tryIt() {
             const L = lv || +tc.selectedOptions[0].dataset.lv, c = D.combo[tc.value], s = D.sec[tp.value], b = L > 50 ? D.bonus[L - 51] : [0, 0, 0, 0, 0];
             const v = [0, 1, 2, 3, 4].map(i => c[i] + b[i]), mins = 720 + s[9] / v[2];
-            const row = (ic, n, val, marks, ok, txt, max) => '<div class="sg-g' + (ok ? ' ok' : '') + '"><b><svg class="ic"><use href="#i-' + ic + '"/></svg>' + n + '</b><div class="sg-gx"><i style="--v:' + Math.min(100, Math.max(0, val / max * 100)) + '%"></i>' + marks.map(m => '<s data-n="' + m + '" style="--v:' + Math.min(99, m / max * 100) + '%"></s>').join('') + '</div><em><b>' + val + '</b>　' + txt + '</em></div>';
-            gs.innerHTML = row('search', '探索性能', v[0], [s[3], s[4]], v[0] >= s[3], v[0] >= s[4] ? '三層都撈得到' : v[0] >= s[3] ? '撈得到第 1、2 層' : '只有第 1 層', 220)
-                + row('package', '收集性能', v[1], [s[5], s[6]], v[1] >= s[5], v[1] >= s[6] ? '數量：大量' : v[1] >= s[5] ? '數量：中量' : '數量：少量', 220)
-                + row('sparkles', '恩惠', v[4], [s[7]], v[4] >= s[7], v[4] >= s[7] ? '有機會撈第二次' : '不會撈第二次', 220)
-                + row('map', '航行距離', v[3], [s[8]], v[3] >= s[8], v[3] >= s[8] ? '到得了' : '到不了，不能出發', 220)
-                + row('zap', '巡航速度', v[2], [], true, '來回約 ' + hm(mins), 220);
+            const row = (n, val, marks, ok, txt, max) => '<div class="sg-g' + (ok ? ' ok' : '') + '"><b>' + n + '</b><div class="sg-gx"><i style="--v:' + Math.min(100, Math.max(0, val / max * 100)) + '%"></i>' + marks.map(m => '<s data-n="' + m + '" style="--v:' + Math.min(99, m / max * 100) + '%"></s>').join('') + '</div><em><b>' + val + '</b>　' + txt + '</em></div>';
+            gs.innerHTML = row('探索性能', v[0], [s[3], s[4]], v[0] >= s[3], v[0] >= s[4] ? '三層都撈得到' : v[0] >= s[3] ? '撈得到第 1、2 層' : '只有第 1 層', 220)
+                + row('收集性能', v[1], [s[5], s[6]], v[1] >= s[5], v[1] >= s[6] ? '數量：大量' : v[1] >= s[5] ? '數量：中量' : '數量：少量', 220)
+                + row('恩惠', v[4], [s[7]], v[4] >= s[7], v[4] >= s[7] ? '有機會撈第二次' : '不會撈第二次', 220)
+                + row('航行距離', v[3], [s[8]], v[3] >= s[8], v[3] >= s[8] ? '到得了' : '到不了，不能出發', 220)
+                + row('巡航速度', v[2], [], true, '來回約 ' + hm(mins), 220);
             const no = L < s[2] ? '這個地點要 <b>' + s[2] + ' 級</b>才能去。' : L < c[5] ? tc.value + ' 要 <b>' + c[5] + ' 級</b>才裝得上。' : (L <= 50 ? D.cap[L] : 80) < c[6] ? '承載力不夠：這組重 ' + c[6] + '，' + L + ' 級只能裝 ' + D.cap[L] + '。' : v[3] < s[8] ? '航行距離不夠，<b>按不了出發</b>。' : '';
             sum.innerHTML = '<b>' + L + ' 級的 ' + tc.value + ' 去 ' + s[0] + ' ' + esc(s[1]) + '：</b>' + (no || (v[0] >= s[4] ? '好東西都有機會拿到' : v[0] >= s[3] ? '拿得到第 2 層的道具，最好的第 3 層還要探索 ' + s[4] : '能去，但只拿得到最普通的第 1 層') + '，用 ' + s[10] + ' 桶青磷水。');
         }
@@ -164,7 +154,7 @@ window.SubGuide = (function () {
                 else if (k === 'rkup' || k === 'rkdn') step1(a);
                 else if (k === 'fleet') setRank(0);
                 else if (k === 'ckclear') { cks.forEach(c => { c.checked = false; }); Object.keys(ck).forEach(x => delete ck[x]); set('sub_guide_check', ck); paintCk(); }
-                else if (k === 'back') { back.hidden = true; if (from) { if (!opt.page && from.ch !== cur) show(from.ch, from.y); else scroller.scrollTop = from.y; } from = null; focusBody(); }
+                else if (k === 'back') { back.hidden = true; if (from) { if (from.ch !== cur) show(from.ch, from.y); else scroller.scrollTop = from.y; } from = null; focusBody(); }
                 else if (k === 'copy') {
                     const lab = $(a, 'span'), old = lab.dataset.o || (lab.dataset.o = lab.textContent), say = t => { lab.textContent = t; setTimeout(() => { lab.textContent = old; }, 1800); };
                     const txt = a.dataset.copy, fall = () => { const t = document.createElement('textarea'); t.value = txt; t.style.cssText = 'position:fixed;opacity:0'; root.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} t.remove(); say(ok ? '已複製' : '複製失敗'); };
@@ -177,31 +167,18 @@ window.SubGuide = (function () {
             const x = e.target.closest('a[data-to]');
             if (x) { e.preventDefault(); jump($(root, '[data-b="' + x.dataset.to + '"]'), true); focusBody(); return; }
             const c = e.target.closest('a[data-ch]');
-            if (c) { openMenu(false); back.hidden = true; if (opt.page) return; e.preventDefault(); if (c.matches('.sg-next')) setRead(cur); show(c.dataset.ch, c.matches('.sg-tab') && c.dataset.ch !== cur ? pos[c.dataset.ch] : 0); focusBody(); }
+            if (c) { openMenu(false); back.hidden = true; e.preventDefault(); show(c.dataset.ch, c.matches('.sg-tab') && c.dataset.ch !== cur ? pos[c.dataset.ch] : 0); focusBody(); }
         });
         document.addEventListener('click', e => { if (side.classList.contains('open') && !side.contains(e.target)) openMenu(false); });
         root.addEventListener('keydown', e => { if (e.key === 'Escape' && side.classList.contains('open')) { e.stopPropagation(); openMenu(false); menu.focus(); } });
 
-        if (opt.page) {
-            let raf = 0;
-            const spy = () => {
-                raf = 0;
-                const line = (narrow() ? 50 : 0) + 90; let c = ids[0];
-                secs.forEach(s => { if (s.getBoundingClientRect().top <= line) c = s.dataset.chSec; });
-                if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) c = ids[ids.length - 1];
-                if (c !== cur) mark(c);
-                leave();
-            };
-            addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(spy); }, { passive: true });
-            addEventListener('resize', () => { sizes(); spy(); });
-            sizes(); spy();
-        } else {
-            root.classList.add('sg-tabbed');
-            let raf = 0; scroller.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; atEnd(); leave(); }); }, { passive: true });
-            addEventListener('resize', sizes);
-            sizes(); show(get('sub_guide_last', ids[0]));
-        }
-        paintRead(); paintCk(); paintRank();
+        root.classList.add('sg-tabbed');
+        let raf = 0; (opt.page ? window : scroller).addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; leave(); }); }, { passive: true });
+        addEventListener('resize', sizes);
+        const open = h => { const el = h.startsWith('sg-') && $(root, '[data-b="' + CSS.escape(h.slice(3)) + '"]'); if (el) jump(el); else show(h || get('sub_guide_last', ids[0])); };
+        sizes(); open(opt.page ? decodeURIComponent(location.hash.slice(1)) : '');
+        if (opt.page) addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if (h && h !== cur) open(h); });
+        paintCk(); paintRank();
         return { show, sync: () => { sizes(); mark(cur); paintRank(); } };
     }
     return { mount };
