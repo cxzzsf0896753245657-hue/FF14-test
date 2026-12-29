@@ -1,0 +1,14 @@
+Android API 31 WebView Current WebView package (name, version): (com.google.android.webview, 91.0.4472.114)
+All files should be loaded. Notifying the device.
+PASS 網頁載入、數據齊全、沒有錯誤列 
+PASS 用的是手機版面 393x751
+PASS 推播開關是開的 granted 已開啟：回港時跳出手機通知，App 關掉也會
+PASS 雲端同步程式載入 
+FAIL 再打開時和雲端一致 []
+PASS 沒網路也打得開，資料還在 重開機號
+All files should be loaded. Notifying the device.
+  開機完成，離回港還有 129 秒
+PASS 更新、重開機後沒開 App 也會提醒 ["潛水艇回港通知 / 重開機號 已經回到港口了！"]
+PASS 覆蓋安裝後船隊還在 
+PASS 沒有當機紀錄 
+1 項失敗
