@@ -1,0 +1,34 @@
+name: app emulator test
+on: { push: { branches: [android-app-test] } }
+permissions: { contents: write }
+jobs:
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { api: [30, 34, 36] } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: tools
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -qq; sudo apt-get install -y -qq aapt dalvik-exchange zipalign apksigner librsvg2-bin >/dev/null
+          S=$ANDROID_HOME/cmdline-tools/latest/bin
+          $S/sdkmanager "platforms;android-34" "platform-tools" "emulator" "system-images;android-${{ matrix.api }};google_apis;x86_64" >/dev/null
+          echo no | $S/avdmanager create avd -n t -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_5
+      - name: build
+        run: |
+          git clone -q --depth 1 https://github.com/cxzzsf0896753245657-hue/Final-Fantasy-XIV-watre site
+          echo throwaway > pw; keytool -genkeypair -keystore k -storepass throwaway -alias a -keyalg RSA -keysize 2048 -validity 9 -dname CN=test
+          TEST=1 bash build.sh site $ANDROID_HOME/platforms/android-34/android.jar k pw app.apk
+      - name: test
+        run: |
+          mkdir out; export PATH=$ANDROID_HOME/platform-tools:$PATH
+          $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -memory 3072 >emu.log 2>&1 &
+          timeout 300 adb wait-for-device; timeout 240 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'; sleep 10
+          timeout 900 node test/emu.js app.apk out 2>&1 | tee out/log.txt
+      - name: results
+        if: always()
+        run: |
+          mkdir -p r/${{ matrix.api }}; cp out/* r/${{ matrix.api }}/ || true; cd r; git init -q -b android-app-out-${{ matrix.api }}; git add .; git -c user.name=ci -c user.email=ci@localhost commit -qm r
+          git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} HEAD
