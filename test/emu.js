@@ -7,7 +7,7 @@ const shot=n=>fs.writeFileSync(out+'/'+n+'.png',X('adb',['exec-out','screencap',
 const until=async(f,ms,step=1000)=>{const t=Date.now();while(Date.now()-t<ms){try{const v=await f();if(v)return v}catch(e){}await sleep(step)}return false};
 const pid=()=>sh('pidof',PK).trim();
 const top=()=>(sh('dumpsys','activity','activities').match(/(topResumedActivity|mResumedActivity|ResumedActivity)[^\n]*/)||[''])[0];
-const notes=()=>sh('dumpsys','notification','--noredact').split('NotificationRecord(').filter(x=>x.includes('pkg='+PK)).map(x=>[(x.match(/android\.title=\w+ \((.*?)\)\n/)||[])[1],(x.match(/android\.text=\w+ \((.*?)\)\n/)||[])[1]].join(' / ')).filter(x=>x!==' / ');
+const notes=()=>sh('dumpsys','notification','--noredact').split('NotificationRecord(').filter(x=>x.includes('pkg='+PK)).map(x=>[(x.match(/android\.title=\w+ \((.*?)\)\n/)||[])[1],(x.match(/android\.text=\w+ \((.*?)\)\n/)||[])[1]].join(' / ')).filter(x=>x!==' / '&&!/^Serial console/.test(x));
 let ws=null,seq=0,wait={};
 async function cdp(){ if(ws)try{ws.close()}catch(e){} const p=await until(()=>pid(),15000);
  adb('forward','tcp:9333','localabstract:webview_devtools_remote_'+p);
@@ -25,7 +25,7 @@ const srv=http.createServer((q,r)=>{const h={'Access-Control-Allow-Origin':'*','
  if(q.method==='GET'){r.writeHead(200,h);return r.end(JSON.stringify(at(p)??null));}
  let b='';q.on('data',d=>b+=d).on('end',()=>{const v=JSON.parse(b);if(q.method==='PATCH')for(const k in v){const f=[...p,...k.split('/')];at(f.slice(0,-1),1)[f.at(-1)]=v[k];}else at(p.slice(0,-1),1)[p.at(-1)]=v;r.writeHead(204,h);r.end();});}).listen(9099,'0.0.0.0');
 const rev=()=>{try{adb('reverse','tcp:9099','tcp:9099')}catch(e){}};
-const kill=async()=>{const p=pid();if(p)sh('run-as',PK,'kill','-9',p);await sleep(1200);};
+const kill=async()=>{const p=pid();if(p)sh('run-as',PK,'kill','-9',p);await sleep(1200);if(pid()){sh('am','kill',PK);await sleep(1500);}};
 (async()=>{
  rev();const api=sh('getprop','ro.build.version.sdk').trim();console.log('Android API',api,'WebView',(sh('dumpsys','webviewupdate').match(/Current WebView package[^\n]*/)||[''])[0]);
  adb('install','-r',apk);start();await sleep(6000);shot('1-first');

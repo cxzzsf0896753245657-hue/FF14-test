@@ -164,8 +164,11 @@ final class Ships {
         for (Ship s : list(c)) if (!fired.contains(s.key()) && s.end < next) next = s.end;
         if (next == Long.MAX_VALUE || !on(c)) { am.cancel(pi); return; }
         next = Math.max(next, now + 100);
-        boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
-        if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
+        if (Build.VERSION.SDK_INT < 31) {
+            // Android 11 以前，不常打開的 App 一般鬧鐘會被系統延後（最久一天）；只有「鬧鐘時鐘」這種不會
+            PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(next, open), pi);
+        } else if (am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
     }
 
