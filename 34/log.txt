@@ -1,0 +1,34 @@
+Android API 34 WebView Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)
+All files should be loaded. Notifying the device.
+PASS 第一次開會問通知權限 topResumedActivity=ActivityRecord{51d02a1 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t8}
+PASS 網頁載入、數據齊全、沒有錯誤列 
+PASS 用的是手機版面 393x778
+PASS 推播開關是開的 granted 已開啟：回港時跳出手機通知，App 關掉也會
+PASS 雲端同步程式載入 
+PASS 設了準時鬧鐘 RTC_WAKEUP #2: Alarm{ca42f57 type 0 origWhen 1798566761624 whenElapsed 79253 tw.ff14.submarine}
+      tag=*walarm*:tw.ff14.submarine/.AlarmReceiver
+      type=RTC_WAKEUP origWhen=2026-12-29 17:52:41.624 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x5
+PASS App 開著時回港只有一則通知 ["潛水艇回港通知 / 前景號 已經回到港口了！"]
+PASS 返回鍵先關說明 
+PASS 返回鍵回到艦隊 
+PASS 複製 
+PASS 上傳截圖會開選圖畫面 topResumedActivity=ActivityRecord{796769c u0 com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity t8}
+PASS 站外連結開到瀏覽器 topResumedActivity=ActivityRecord{4a5575e u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t9}
+PASS 回來後還在網站頁 
+PASS App 已經被關掉 
+PASS 關著時準時跳通知 ["2 艘潛水艇回港了 / 背景甲、背景乙"]
+  約晚 628 ms（含檢查間隔）
+PASS 飛空艇也跳 ["2 艘潛水艇回港了 / 背景甲、背景乙","飛空艇回港通知 / 飛天號 已經回到港口了！"]
+PASS 輸入 ID 後電腦的船出現在 App 電腦一號 / 已連線，同步中
+PASS 在 App 改的會上傳 
+PASS 背景會讀雲端（只讀） ["GET /users/aaaa-bbbb-cccc-dddd/updatedAt.json","GET /users/aaaa-bbbb-cccc-dddd/ships.json","GET /users/aaaa-bbbb-cccc-dddd/air/updatedAt.json","GET /users/aaaa-bbbb-cccc-dddd/air/ships.json"]
+PASS 沒變過就不再下載船隊 6
+PASS 電腦改了時間，手機 App 關著也照新時間提醒 ["潛水艇回港通知 / 電腦二號 已經回到港口了！","潛水艇回港通知 / 電腦一號 已經回到港口了！"]
+PASS 再打開時和雲端一致 ["電腦一號","電腦二號"]
+PASS 沒網路也打得開，資料還在 電腦一號,電腦二號,重開機號
+All files should be loaded. Notifying the device.
+  開機完成，離回港還有 124 秒
+PASS 更新、重開機後沒開 App 也會提醒 ["潛水艇回港通知 / 重開機號 已經回到港口了！"]
+PASS 覆蓋安裝後船隊還在 
+PASS 沒有當機紀錄 
+全部通過
