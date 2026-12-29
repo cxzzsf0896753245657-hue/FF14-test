@@ -1171,6 +1171,9 @@ window.UI_ACTIONS = {
             background: rgba(var(--room-rgb), .13); border: 1px solid rgba(var(--room-rgb), .55); color: var(--text-color); }
         .room-view-banner[hidden] { display: none; }
         .rvb-ico { font-size: 18px; flex: none; }
+        /* 同步／新版本提醒：和共同艦隊的橫條同樣版型，用橘黃色 */
+        .sync-banner { --room-rgb: 214,150,60; --room-color: rgb(214,150,60); }
+        body.light-mode .sync-banner { --room-color: rgb(150,92,10); }
         .rvb-text { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.45; }
         .rvb-text b { color: var(--room-color); margin-right: 6px; }
         .rvb-text span { opacity: .85; }
@@ -5195,6 +5198,9 @@ window.icHtml = function (t) {
                             <span id="cloudSyncDot"></span>
                             <span id="cloudSyncMsg"></span>
                         </div>
+                        <div class="u16" id="cloudNowWrap" hidden>
+                            <button type="button" class="u19" id="cloudNowBtn" style="width: 100%; background: transparent; border: 1px solid var(--edit-border); color: var(--text-color); border-radius: 8px; cursor: pointer;"><svg class="ic ic-refresh-cw" aria-hidden="true"><use href="#i-refresh-cw"/></svg> 立即同步</button>
+                        </div>
                         <div class="u16" id="cloudEnableWrap">
                             <button type="button" class="u19" data-on-click="a27" style="width: 100%; background: rgba(var(--accent-rgb),0.15); border: 1px solid var(--accent-color); color: var(--accent-color); border-radius: 8px; cursor: pointer;"><svg class="ic ic-cloud" aria-hidden="true"><use href="#i-cloud"/></svg> 啟用雲端同步</button>
                         </div>
@@ -5601,6 +5607,12 @@ window.icHtml = function (t) {
 
         <!-- 艦隊分頁 -->
         <div id="panelFleet" role="tabpanel" aria-labelledby="tabFleet">
+            <!-- 同步沒在運作、或分頁是舊版時的提醒 -->
+            <div class="room-view-banner sync-banner" id="syncBanner" role="status" hidden>
+                <span class="rvb-ico" aria-hidden="true"><svg class="ic ic-cloud" aria-hidden="true"><use href="#i-cloud"/></svg></span>
+                <span class="rvb-text"><b id="syncBannerTitle"></b><span id="syncBannerSub"></span></span>
+                <button type="button" class="rvb-back" id="syncBannerBtn"></button>
+            </div>
             <!-- 我的艦隊 / 共同編輯 切換列 -->
             <div id="fleetViewSwitcher">
                 <div class="fleet-seg-control" id="fleetSegControl">
@@ -15737,7 +15749,7 @@ window.toggleUploadZone = function(btn) {
     window.cloudImportUUID = async function() {
         const newUUID = document.getElementById('importUUIDInput')?.value.trim();
         if (!newUUID) return fieldError('importUUIDInput', '請輸入 ID');
-        if (newUUID === window.CloudSync?.myUUID) return showAlert('這就是目前使用的 ID');
+        if (newUUID === window.CloudSync?.myUUID) { window.SubSync?.realign(); return; }   // 同一個 ID：重新和雲端比對一次
         // 換 ID 後重新整理頁面，同步模組才會改用新的 ID；重新整理後若兩邊都有資料會先詢問
         localStorage.setItem('sub_user_uuid', newUUID);
         localStorage.setItem('sub_cloud_enabled', '1');
@@ -15875,7 +15887,7 @@ window.toggleUploadZone = function(btn) {
         const ids = new Set([...Object.keys(remote), ...arr.map(t => t.id), ...Object.keys(st.tomb)]);
         ids.forEach(id => {
             const L = localEntry(id), R = remote[id];
-            if (same(L, R)) { if (R.t > L.t) { if (R.x) st.tomb[id] = R.t; else st.shipT[id] = R.t; } delete st.dirty[id]; return; }
+            if (same(L, R)) { if (R.x) st.tomb[id] = R.t; else st.shipT[id] = R.t; delete st.dirty[id]; return; }   // 內容相同：一律改記雲端的時間，本機留著較晚的時間戳會擋掉別台之後的修改
             if (!R) {
                 if (prefer === 'remote' && L && !L.x) { const i = arr.findIndex(x => x.id === id); arr.splice(i, 1); delete st.shipT[id]; delete st.snap[id]; delete st.dirty[id]; changed = true; }
                 else if (L && !L.x) st.dirty[id] = 1;
@@ -15892,7 +15904,7 @@ window.toggleUploadZone = function(btn) {
         Object.keys(META).forEach(k => {
             const L = localMeta(k), R = rmeta[k];
             if (!R) { if (prefer !== 'remote' && L.d !== 'null') st.mdirty[k] = 1; return; }
-            if (L.d === R.d) { st.metaT[k] = Math.max(L.t, R.t); delete st.mdirty[k]; return; }
+            if (L.d === R.d) { st.metaT[k] = R.t; delete st.mdirty[k]; return; }
             const useR = prefer === 'remote' ? true : prefer === 'local' ? false : (R.t > L.t || (R.t === L.t && !st.mdirty[k]));
             if (useR) {
                 if (R.d === 'null') localStorage.removeItem(META[k]); else localStorage.setItem(META[k], R.d);
@@ -15929,19 +15941,54 @@ window.toggleUploadZone = function(btn) {
         if (dot) dot.style.background = ok === true ? '#4caf50' : ok === false ? '#ff5370' : '#ffcb6b';
         if (txt) txt.textContent = msg.replace(/^[✅⚠️]+\s*/, '');
         if (badge) {
-            badge.textContent = ok === true ? '已連線' : ok === false ? '連線失敗' : '連線中...';
+            badge.textContent = ok === true ? '已連線' : ok === false ? '連線失敗' : /尚未/.test(msg) ? '尚未同步' : '連線中...';
             badge.className = 'cloud-status-badge' + (ok === true ? ' connected' : ok === false ? ' error' : '');
         }
     }
 
     // 依連線方式顯示狀態；連不上時跳一次提示，不要默默失敗
-    let failTold = false;
+    let failTold = false, cloudAt = 0;
+    const sawCloud = raw => { if (raw && +raw.updatedAt) cloudAt = +raw.updatedAt; };
+    const cloudAtText = () => { if (!cloudAt) return ''; const d = new Date(cloudAt), p = n => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
     function showOk() {
         failTold = false;
-        setStatus(window.CloudSync.state() === 'poll' ? '✅ 已連線（即時連線忙碌，改成約 20 秒同步一次）' : '✅ 已連線，同步中', true);
+        const at = cloudAtText();
+        setStatus((window.CloudSync.state() === 'poll' ? '✅ 已連線（即時連線忙碌，改成約 20 秒同步一次）' : '✅ 已連線，同步中') + (at ? `・雲端最後更新 ${at}` : ''), true);
+        banner('fail'); banner('choice');
+        const nw = document.getElementById('cloudNowWrap'); if (nw) nw.hidden = false;
+    }
+    // 艦隊上方的提醒橫條：同步沒在運作時一直顯示，不會只閃一下
+    const banners = {}, BANNER_ORDER = ['fail', 'choice', 'lib', 'other', 'ver'];
+    function banner(key, title, sub, btn, fn) {
+        if (title) banners[key] = { title, sub, btn, fn }; else delete banners[key];
+        const el = document.getElementById('syncBanner'), b = banners[BANNER_ORDER.find(k => banners[k])]; if (!el) return;
+        el.hidden = !b; if (!b) return;
+        document.getElementById('syncBannerTitle').textContent = b.title;
+        document.getElementById('syncBannerSub').textContent = b.sub;
+        const bt = document.getElementById('syncBannerBtn'); bt.textContent = b.btn; bt.onclick = b.fn;
+    }
+    // 同步過程出錯（不是網路問題）也要講清楚
+    function syncError(e) {
+        console.error('同步失敗', e);
+        showFail(e && /quota/i.test(e.name + e.message) ? '⚠️ 這個瀏覽器的儲存空間滿了，雲端的資料存不進來' : '⚠️ 同步時發生錯誤，請重新整理再試');
+    }
+    async function syncNow() {
+        const CS = window.CloudSync; if (!CS) return location.reload();
+        if (!CS.isEnabled() || !online) await enable(); else await resync();
+        if (CS.isEnabled() && online && pulled) showToast('已和雲端對過資料' + (cloudAt ? `，雲端最後更新 ${cloudAtText()}` : ''));
+    }
+    // 輸入同一個 ID：重新比對，兩邊不同時讓使用者選要用哪一邊
+    async function realign() {
+        load(); if (enabling) return;
+        const old = st.base; st.base = null; save();
+        localStorage.setItem('sub_sync_import', '1');
+        await enable();
+        if (st.base) { showToast('已和雲端對過資料'); return; }
+        if (old && window.CloudSync?.isEnabled()) { st.base = old; localStorage.removeItem('sub_sync_import'); save(); showOk(); }
     }
     function showFail(msg) {
         setStatus(msg, false);
+        banner('fail', '雲端同步沒有成功', msg.replace(/^[⚠️]+\s*/, '') + '。這裡看到的可能不是最新資料', '重試', () => syncNow());
         if (failTold || document.hidden || window.KIND_EMBED) return;
         failTold = true;
         if (typeof showToast === 'function') showToast('雲端同步連不上，修改先存在這台裝置，連上後會自動補傳', { type: 'warning', ms: 6000 });
@@ -15971,7 +16018,7 @@ window.toggleUploadZone = function(btn) {
                 await CS.writeUser(patch);
                 ids.forEach(id => { const e = localEntry(id); if (e && patch['ships/' + id] && e.t === patch['ships/' + id].t) delete st.dirty[id]; });
                 mk.forEach(k => { if ((st.metaT[k] || 0) === patch['meta/' + k].t) delete st.mdirty[k]; });
-                st.legacy = false; save();
+                st.legacy = false; save(); cloudAt = patch.updatedAt;
                 showOk();
             } catch (e) {
                 showFail('⚠️ 上傳失敗，修改先存在這台裝置，會自動補傳');
@@ -15988,9 +16035,12 @@ window.toggleUploadZone = function(btn) {
         const CS = window.CloudSync;
         if (!CS || !CS.isEnabled() || !online || enabling || resyncing) return;
         pulled = false; resyncing = true;
-        try { const raw = await CS.getUser(); load(); scan(); if (raw) merge(decodeShips(raw), decodeMeta(raw), 'newer'); }
+        let raw;
+        try { raw = await CS.getUser(); }
         catch (e) { showFail('⚠️ 連不上雲端，修改先存在這台裝置，會自動重試'); clearTimeout(retryT); retryT = setTimeout(resync, 15000); return; }
         finally { resyncing = false; }
+        try { load(); scan(); sawCloud(raw); if (raw) merge(decodeShips(raw), decodeMeta(raw), 'newer'); }
+        catch (e) { syncError(e); return; }
         pulled = true; beat = Date.now(); showOk(); push();
     }
     window.addEventListener('online', () => { if (online) resync(); else if (localStorage.getItem('sub_cloud_enabled') === '1') enable(); });
@@ -16005,12 +16055,14 @@ window.toggleUploadZone = function(btn) {
     function askChoice(lCount, rCount) {
         return new Promise(resolve => {
             const ov = document.getElementById('syncChoiceOverlay');
-            document.getElementById('syncChoiceDesc').textContent = `雲端有 ${rCount} 艘船，這台裝置有 ${lCount} 艘船。要怎麼處理？`;
+            document.getElementById('syncChoiceDesc').textContent = `雲端有 ${rCount} 艘船${cloudAt ? `（最後更新 ${cloudAtText()}）` : ''}，這台裝置有 ${lCount} 艘船。要怎麼處理？`;
+            document.getElementById('updateNoticeOverlay')?.classList.remove('visible');   // 更新公告會蓋住這個視窗，先收起來，下次開啟再顯示
+            if (window.KIND_EMBED) { try { window.parent.__syncOther?.(KIND.label); } catch (e) {} }   // 這一頁在背景：請外層提醒使用者切過來選
             const btns = [...ov.querySelectorAll('[data-choice]')];
             // 對話框本身會擋掉往外冒泡的點擊，所以直接綁在每個按鈕上
             const onBtn = e => done(e.currentTarget.dataset.choice || null);
             const onOv = e => { if (e.target === ov) done(null); };
-            const done = v => { ov.classList.remove('visible'); btns.forEach(b => b.removeEventListener('click', onBtn)); ov.removeEventListener('click', onOv); resolve(v); };
+            const done = v => { if (window.KIND_EMBED) { try { window.parent.__syncOther?.(null); } catch (e) {} } ov.classList.remove('visible'); btns.forEach(b => b.removeEventListener('click', onBtn)); ov.removeEventListener('click', onOv); resolve(v); };
             btns.forEach(b => b.addEventListener('click', onBtn));
             ov.addEventListener('click', onOv);
             ov.classList.add('visible');
@@ -16033,6 +16085,7 @@ window.toggleUploadZone = function(btn) {
             let raw;
             try { raw = await CS.getUser(); }
             catch (e) { showFail('⚠️ 連不上雲端，修改先存在這台裝置，會自動重試'); clearTimeout(retryT); retryT = setTimeout(() => { enabling = false; enable(); }, 15000); return; }
+            sawCloud(raw);
             const remote = decodeShips(raw), rmeta = decodeMeta(raw);
             st.legacy = isLegacy(raw);
             let prefer = 'newer', first = st.base !== uuid;
@@ -16043,7 +16096,12 @@ window.toggleUploadZone = function(btn) {
                 let choice;
                 if (rIds.length && lIds.length && !identical) {
                     choice = await askChoice(lIds.length, rIds.length);
-                    if (!choice) { setStatus('尚未啟用', null); return; }
+                    if (!choice) {
+                        if (CS.isEnabled()) return;   // 原本就在同步，只是取消重新比對
+                        setStatus('尚未同步：還沒選要用哪一邊的資料', null);
+                        banner('choice', '這台裝置還沒有開始同步', '看到的可能是舊資料', '選擇要用的資料', () => enable());
+                        return;
+                    }
                 } else choice = rIds.length ? 'remote' : 'local';
                 if (choice === 'local') {
                     const now = Date.now();
@@ -16065,13 +16123,14 @@ window.toggleUploadZone = function(btn) {
             st.base = uuid; save();
             if (st.legacy) markAll();
             await push();
-            CS.listenUser(r => { if (!r) return; const lg = isLegacy(r); if (lg) st.legacy = true; merge(decodeShips(r), decodeMeta(r), 'newer'); pulled = true; beat = Date.now(); if (lg) markAll(); push(); });
+            CS.listenUser(r => { if (!r) return; sawCloud(r); try { const lg = isLegacy(r); if (lg) st.legacy = true; merge(decodeShips(r), decodeMeta(r), 'newer'); pulled = true; beat = Date.now(); if (lg) markAll(); push(); if (!Object.keys(st.dirty).length) showOk(); } catch (e) { syncError(e); } });
             // 房主：重新連線後把房間和自己的船隊對齊一次
             const own = window._ownedRoomId;
             if (own && window._fbGet) window._fbGet(own).then(r => { if (r) ownerRoomSync(own, r); }).catch(() => {});
             else if (pendingOwner) setTimeout(() => { if (pendingOwner) ownerRoomSync(...pendingOwner); }, 0);
             showOk();
             const w = document.getElementById('cloudEnableWrap'); if (w) w.style.display = 'none';
+        } catch (e) { syncError(e);
         } finally {
             enabling = false;
             if (pendingOwner && window.CloudSync?.isEnabled()) { const p = pendingOwner; setTimeout(() => ownerRoomSync(...p), 0); }
@@ -16168,12 +16227,33 @@ window.toggleUploadZone = function(btn) {
     }
 
     window.SubSync = {
-        enable,
+        enable, realign,
         changed() { if (document.readyState !== 'complete' || !savedTimers) return; scan(); push(); },
         resetBase() { load(); st.base = null; save(); },
         saveRoom, saveRoomMap, roomLoad, roomRestore, roomTimers, roomGroups, ownerRoomSync, decodeShips,
         _state: () => load()
     };
+    document.getElementById('cloudNowBtn')?.addEventListener('click', () => syncNow());
+    if (!window.KIND_EMBED) {
+        window.__syncOther = label => label ? banner('other', `${label}還沒有開始同步`, '雲端和這台裝置都有資料，需要選一次', `切到${label}`, () => window.switchShipKind(window.SHIP_KIND === 'air' ? 'sub' : 'air')) : banner('other');
+        // 同步元件載不下來（網路或擋廣告工具擋住）：原本完全沒有提示
+        window.addEventListener('load', () => setTimeout(() => {
+            if (!window.CloudSync && localStorage.getItem('sub_cloud_enabled') === '1') banner('lib', '雲端同步沒有啟動', '同步元件載不下來，看到的可能是舊資料', '重新整理', () => location.reload());
+        }, 8000));
+        // 分頁一直開著會停在舊版：網站有新版時提醒重新整理
+        let verLast = 0;
+        const verCheck = async () => {
+            if (document.hidden || banners.ver || Date.now() - verLast < 600000) return;
+            verLast = Date.now();
+            try {
+                const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }), now = Date.parse(r.headers.get('last-modified') || ''), mine = Date.parse(document.lastModified);
+                if (r.ok && now && mine && now - mine > 5000) banner('ver', '網站有新版本', '這個分頁還是舊版，重新整理後才會更新', '重新整理', () => location.reload());
+            } catch (e) {}
+        };
+        window.addEventListener('load', () => setTimeout(verCheck, 5000));
+        document.addEventListener('visibilitychange', verCheck);
+        setInterval(verCheck, 1800000);
+    }
 })();
 </script>
 
