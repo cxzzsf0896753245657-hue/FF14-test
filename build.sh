@@ -7,8 +7,8 @@ export JAVA_TOOL_OPTIONS=
 W=$(mktemp -d); mkdir -p "$W"/{assets/site,gen,cls,dex,res}
 cp -r "$P/src" "$W/src"; cp "$P/AndroidManifest.xml" "$W/"; DBG=
 # TEST=1：測試用的安裝檔（可檢查、背景同步改連電腦上的假資料庫，不碰真的）
-if [ "${TEST:-}" = 1 ]; then DBG=--debug-mode; sed -i 's/usesCleartextTraffic="false"/usesCleartextTraffic="true"/' "$W/AndroidManifest.xml"; sed -i 's#https://final-fantasy[^"]*#http://10.0.2.2:9099/#' "$W/src/tw/ff14/submarine/SyncJob.java"
-  sed -i 's#^        // 手機把 App 凍結前.*#        h = h.replace("https://final-fantasy-xiv-watre-default-rtdb.asia-southeast1.firebasedatabase.app", "https://test.invalid");#' "$W/src/tw/ff14/submarine/Page.java"; grep -q test.invalid "$W/src/tw/ff14/submarine/Page.java"; grep -q 10.0.2.2 "$W/src/tw/ff14/submarine/SyncJob.java"; fi
+if [ "${TEST:-}" = 1 ]; then DBG=--debug-mode; sed -i 's/usesCleartextTraffic="false"/usesCleartextTraffic="true"/' "$W/AndroidManifest.xml"; sed -i 's#https://final-fantasy[^"]*#http://localhost:9099/#' "$W/src/tw/ff14/submarine/SyncJob.java"
+  sed -i 's#^        // 手機把 App 凍結前.*#        h = h.replace("https://final-fantasy-xiv-watre-default-rtdb.asia-southeast1.firebasedatabase.app", "http://localhost:9099?ns=fake");#' "$W/src/tw/ff14/submarine/Page.java"; grep -q ns=fake "$W/src/tw/ff14/submarine/Page.java"; grep -q localhost:9099 "$W/src/tw/ff14/submarine/SyncJob.java"; fi
 cp -r "$P"/res/. "$W/res/"; mkdir -p "$W/res/drawable-xxxhdpi" "$W/res/drawable-nodpi"
 python3 -I "$P/icons.py" "$SITE/index.html" "$W/res"
 cp "$SITE/index.html" "$W/assets/site/"; cp -r "$SITE/data" "$W/assets/site/"; cp "$P/web/app.js" "$W/assets/"
