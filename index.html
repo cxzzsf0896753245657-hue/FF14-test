@@ -2522,10 +2522,10 @@ window.UI_ACTIONS = {
         body.light-mode .dur-broken { --dur-tx: #a3211a; }
         .dur-alert.dur-will, .dur-alert.dur-broken, small.dur-will, small.dur-broken, span.dur-will, span.dur-broken { color: var(--dur-tx); font-weight: 700; }
         /* 原本的底色（卡片色、條列底、隔行深淺）完整保留，上面只疊一層半透明色 --film；疊層在文字和按鈕下面 */
-        .timer-card.dur-will { --film: rgba(255,128,20,.1); }
-        .timer-card.dur-broken { --film: rgba(255,64,64,.1); }
-        body.light-mode .timer-card.dur-will { --film: rgba(255,120,0,.1); }
-        body.light-mode .timer-card.dur-broken { --film: rgba(255,32,32,.07); }
+        .timer-card.dur-will { --film: rgba(255,114,8,.145); }
+        .timer-card.dur-broken { --film: rgba(255,52,52,.13); }
+        body.light-mode .timer-card.dur-will { --film: rgba(255,120,0,.135); }
+        body.light-mode .timer-card.dur-broken { --film: rgba(255,32,32,.095); }
         .timer-list:not(.list-mode) > .timer-card:is(.dur-will, .dur-broken) { background-image: linear-gradient(var(--film), var(--film)); }
         #timerList.list-mode .timer-card:is(.dur-will, .dur-broken):not(#_) { background: linear-gradient(var(--film), var(--film)) transparent; }
         #timerList.list-mode .timer-card:is(.dur-will, .dur-broken):not(#_):nth-child(even) { background-color: color-mix(in srgb, var(--text-color) 2.5%, transparent); }
