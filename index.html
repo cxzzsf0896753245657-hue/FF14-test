@@ -2521,22 +2521,19 @@ window.UI_ACTIONS = {
         body.light-mode .dur-will { --dur-tx: #8f4700; }
         body.light-mode .dur-broken { --dur-tx: #a3211a; }
         .dur-alert.dur-will, .dur-alert.dur-broken, small.dur-will, small.dur-broken, span.dur-will, span.dur-broken { color: var(--dur-tx); font-weight: 700; }
-        /* 底色是單一的半透明淡色，透出卡片／列原本的底；--st＝狀態色，--sa＝濃度 */
-        .timer-card { --sa: .13; --lift: linear-gradient(transparent, transparent); }
-        body.light-mode .timer-card { --lift: linear-gradient(rgba(255,255,255,.6), rgba(255,255,255,.6)); }
-        .timer-card.dur-will { --st: 255,152,46; }
-        .timer-card.dur-broken { --st: 255,72,78; }
-        body.light-mode .timer-card.dur-will { --st: 255,160,50; --sa: .15; }
-        body.light-mode .timer-card.dur-will, body.light-mode .timer-card.dur-broken { --text-muted: #4d575c; --text-faint: #4d575c; --hl-start: #2f5080; --hl-name: #2f5080; --hl-return: #74500f; --hl-level: #74500f; --hl-count: #96401d; }
-        body:not(.light-mode) .timer-card.dur-will, body:not(.light-mode) .timer-card.dur-broken { --text-muted: #c4c4c4; --text-faint: #bdbdbd; --hl-name: #9dbdff; }
+        /* 底色和「已回港」的淺綠同一個做法、同樣濃度；--dmg 疊在底色上後，明暗與濃淡和那個綠相同（橘稍亮，才不會變成米色） */
+        .timer-card.dur-will { --dmg: #e58a1c; }
+        .timer-card.dur-broken { --dmg: #e96763; }
+        body.light-mode .timer-card.dur-will { --dmg: #f68a2c; }
+        body.light-mode .timer-card.dur-broken { --dmg: #ee5a4c; }
+        .timer-list:not(.list-mode) > .timer-card:is(.dur-will, .dur-broken) { background-color: color-mix(in srgb, var(--dmg) 20%, var(--card-color)); }
+        #timerList.list-mode .timer-card:is(.dur-will, .dur-broken):not(#_) { background: color-mix(in srgb, var(--dmg) 20%, transparent); }
+        #timerList.list-mode .timer-card:is(.dur-will, .dur-broken):not(#_):is(.expanded, :hover, :focus-within) { background: color-mix(in srgb, var(--dmg) 26%, transparent); }
+        .timer-card:is(.dur-will, .dur-broken) { --text-muted: color-mix(in srgb, var(--text-color) 86%, transparent); --text-faint: var(--text-muted); }
+        .timer-card:is(.dur-will, .dur-broken) .timer-name { color: color-mix(in srgb, var(--hl-name) 72%, var(--text-strong)); }
+        .timer-card:is(.dur-will, .dur-broken) .timer-level { color: color-mix(in srgb, var(--hl-level) 56%, var(--text-strong)); }
         .timer-card.dur-broken:has(.progress-bar-bg.finished) .timer-countdown { color: var(--text-strong); }
-        .timer-card.dur-broken .dur-short { background: #c93a3a; color: #fff; }
-        .timer-list:not(.list-mode) > .timer-card.dur-will, .timer-list:not(.list-mode) > .timer-card.dur-broken { background-image: linear-gradient(rgba(var(--st), var(--sa)), rgba(var(--st), var(--sa))); border-color: rgba(var(--st), .5); }
-        /* 條列：損壞和已回港用同一套透明底＋左側細色條 */
-        #timerList.list-mode .timer-card:has(.progress-bar-bg.finished):not(.dur-broken) { --st: 46,190,122; --sa: .1; }
-        #timerList.list-mode .timer-card:is(.dur-will, .dur-broken, :has(.progress-bar-bg.finished)):not(#_) { background: linear-gradient(rgba(var(--st), var(--sa)), rgba(var(--st), var(--sa))), var(--lift); box-shadow: inset 3px 0 0 rgba(var(--st), .85); }
-        #timerList.list-mode .timer-card:is(.dur-will, .dur-broken, :has(.progress-bar-bg.finished)):not(#_):is(:hover, :focus-within) { --sa: .18; box-shadow: inset 5px 0 0 rgb(var(--st)); }
-        #timerList.list-mode .timer-card.dur-will:hover .timer-name, #timerList.list-mode .timer-card.dur-broken:hover .timer-name { color: var(--text-strong); }
+        .timer-card.dur-broken .dur-short { background: #c0453f; color: #fff; }
         /* 性能欄位：wrap 排列，樣式與 edit-input 統一，移除 spinner */
         .sub-stat-grid { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
         .sub-stat-updated { font-size:11px; color:var(--text-muted); margin-top:8px; text-align:right; }
