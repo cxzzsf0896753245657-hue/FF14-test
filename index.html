@@ -2521,21 +2521,21 @@ window.UI_ACTIONS = {
         body.light-mode .dur-will { --dur-tx: #8f4700; }
         body.light-mode .dur-broken { --dur-tx: #a3211a; }
         .dur-alert.dur-will, .dur-alert.dur-broken, small.dur-will, small.dur-broken, span.dur-will, span.dur-broken { color: var(--dur-tx); font-weight: 700; }
-        /* 底色是半透明的漸層，透出卡片／列原本的底；--st＝狀態色，--a1→--a2＝濃到淡 */
-        .timer-card { --a1: .25; --a2: .07; --lift: linear-gradient(transparent, transparent); }
-        body.light-mode .timer-card { --a1: .27; --a2: .07; --lift: linear-gradient(90deg, rgba(255,255,255,.8), rgba(255,255,255,.45)); }
+        /* 底色是單一的半透明淡色，透出卡片／列原本的底；--st＝狀態色，--sa＝濃度 */
+        .timer-card { --sa: .13; --lift: linear-gradient(transparent, transparent); }
+        body.light-mode .timer-card { --lift: linear-gradient(rgba(255,255,255,.6), rgba(255,255,255,.6)); }
         .timer-card.dur-will { --st: 255,152,46; }
         .timer-card.dur-broken { --st: 255,72,78; }
-        body.light-mode .timer-card.dur-will { --st: 255,160,50; --a1: .25; --a2: .08; }
+        body.light-mode .timer-card.dur-will { --st: 255,160,50; --sa: .15; }
         body.light-mode .timer-card.dur-will, body.light-mode .timer-card.dur-broken { --text-muted: #4d575c; --text-faint: #4d575c; --hl-start: #2f5080; --hl-name: #2f5080; --hl-return: #74500f; --hl-level: #74500f; --hl-count: #96401d; }
         body:not(.light-mode) .timer-card.dur-will, body:not(.light-mode) .timer-card.dur-broken { --text-muted: #c4c4c4; --text-faint: #bdbdbd; --hl-name: #9dbdff; }
         .timer-card.dur-broken:has(.progress-bar-bg.finished) .timer-countdown { color: var(--text-strong); }
         .timer-card.dur-broken .dur-short { background: #c93a3a; color: #fff; }
-        .timer-list:not(.list-mode) > .timer-card.dur-will, .timer-list:not(.list-mode) > .timer-card.dur-broken { background-image: linear-gradient(135deg, rgba(var(--st), var(--a1)), rgba(var(--st), var(--a2)) 85%); border-color: rgba(var(--st), .5); }
+        .timer-list:not(.list-mode) > .timer-card.dur-will, .timer-list:not(.list-mode) > .timer-card.dur-broken { background-image: linear-gradient(rgba(var(--st), var(--sa)), rgba(var(--st), var(--sa))); border-color: rgba(var(--st), .5); }
         /* 條列：損壞和已回港用同一套透明底＋左側細色條 */
-        #timerList.list-mode .timer-card:has(.progress-bar-bg.finished):not(.dur-broken) { --st: 46,190,122; --a1: .17; --a2: .05; }
-        #timerList.list-mode .timer-card:is(.dur-will, .dur-broken, :has(.progress-bar-bg.finished)):not(#_) { background: linear-gradient(90deg, rgba(var(--st), var(--a1)), rgba(var(--st), var(--a2)) 75%), var(--lift); box-shadow: inset 3px 0 0 rgba(var(--st), .85); }
-        #timerList.list-mode .timer-card:is(.dur-will, .dur-broken, :has(.progress-bar-bg.finished)):not(#_):is(:hover, :focus-within) { background: linear-gradient(90deg, rgba(var(--st), calc(var(--a1) + .1)), rgba(var(--st), calc(var(--a2) + .1))), var(--lift); box-shadow: inset 5px 0 0 rgb(var(--st)); }
+        #timerList.list-mode .timer-card:has(.progress-bar-bg.finished):not(.dur-broken) { --st: 46,190,122; --sa: .1; }
+        #timerList.list-mode .timer-card:is(.dur-will, .dur-broken, :has(.progress-bar-bg.finished)):not(#_) { background: linear-gradient(rgba(var(--st), var(--sa)), rgba(var(--st), var(--sa))), var(--lift); box-shadow: inset 3px 0 0 rgba(var(--st), .85); }
+        #timerList.list-mode .timer-card:is(.dur-will, .dur-broken, :has(.progress-bar-bg.finished)):not(#_):is(:hover, :focus-within) { --sa: .18; box-shadow: inset 5px 0 0 rgb(var(--st)); }
         #timerList.list-mode .timer-card.dur-will:hover .timer-name, #timerList.list-mode .timer-card.dur-broken:hover .timer-name { color: var(--text-strong); }
         /* 性能欄位：wrap 排列，樣式與 edit-input 統一，移除 spinner */
         .sub-stat-grid { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
