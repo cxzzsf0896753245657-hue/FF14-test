@@ -2521,14 +2521,14 @@ window.UI_ACTIONS = {
         body.light-mode .dur-will { --dur-tx: #8f4700; }
         body.light-mode .dur-broken { --dur-tx: #a3211a; }
         .dur-alert.dur-will, .dur-alert.dur-broken, small.dur-will, small.dur-broken, span.dur-will, span.dur-broken { color: var(--dur-tx); font-weight: 700; }
-        /* 底色和「已回港」的淺綠同一個做法、同樣濃度；--dmg 疊在底色上後，明暗與濃淡和那個綠相同（橘稍亮，才不會變成米色） */
-        .timer-card.dur-will { --dmg: #e58a1c; }
-        .timer-card.dur-broken { --dmg: #e96763; }
-        body.light-mode .timer-card.dur-will { --dmg: #f68a2c; }
-        body.light-mode .timer-card.dur-broken { --dmg: #ee5a4c; }
-        .timer-list:not(.list-mode) > .timer-card:is(.dur-will, .dur-broken) { background-color: color-mix(in srgb, var(--dmg) 20%, var(--card-color)); }
-        #timerList.list-mode .timer-card:is(.dur-will, .dur-broken):not(#_) { background: color-mix(in srgb, var(--dmg) 20%, transparent); }
-        #timerList.list-mode .timer-card:is(.dur-will, .dur-broken):not(#_):is(.expanded, :hover, :focus-within) { background: color-mix(in srgb, var(--dmg) 26%, transparent); }
+        /* 底色做法和「已回港」的淺綠相同（半透明單色）；深色、淺色背景各用自己的色相、彩度和濃度：--dmg＝顏色，--mix＝條列濃度，--cmix＝卡片濃度 */
+        .timer-card.dur-will { --dmg: #ff8f0a; --mix: 22%; --cmix: 18%; }
+        .timer-card.dur-broken { --dmg: #ff4458; --mix: 21%; --cmix: 18%; }
+        body.light-mode .timer-card.dur-will { --dmg: #ffa552; --mix: 30%; --cmix: 30%; }
+        body.light-mode .timer-card.dur-broken { --dmg: #ff7378; --mix: 26%; --cmix: 26%; }
+        .timer-list:not(.list-mode) > .timer-card:is(.dur-will, .dur-broken) { background-color: color-mix(in srgb, var(--dmg) var(--cmix), var(--card-color)); }
+        #timerList.list-mode .timer-card:is(.dur-will, .dur-broken):not(#_) { background: color-mix(in srgb, var(--dmg) var(--mix), transparent); }
+        #timerList.list-mode .timer-card:is(.dur-will, .dur-broken):not(#_):is(.expanded, :hover, :focus-within) { background: color-mix(in srgb, var(--dmg) calc(var(--mix) + 6%), transparent); }
         .timer-card:is(.dur-will, .dur-broken) { --text-muted: color-mix(in srgb, var(--text-color) 86%, transparent); --text-faint: var(--text-muted); }
         .timer-card:is(.dur-will, .dur-broken) .timer-name { color: color-mix(in srgb, var(--hl-name) 72%, var(--text-strong)); }
         .timer-card:is(.dur-will, .dur-broken) .timer-level { color: color-mix(in srgb, var(--hl-level) 56%, var(--text-strong)); }
