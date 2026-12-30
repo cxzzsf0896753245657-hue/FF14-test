@@ -1372,9 +1372,9 @@ window.UI_ACTIONS = {
         .list-dur-mark { display: none; }
         #timerList.list-mode .list-dur-mark:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-left: 6px; border-radius: 50%; vertical-align: middle; flex-shrink: 0; cursor: help; }
         #timerList.list-mode .list-dur-mark svg.ic { width: 13px; height: 13px; color: inherit !important; stroke-width: 2.4; }
-        #timerList.list-mode .list-dur-mark.dur-broken { color: var(--warning-color, #e07b7b); background: color-mix(in srgb, var(--warning-color, #e07b7b) 16%, transparent); }
-        #timerList.list-mode .list-dur-mark.dur-broken.short { color: #fff; background: var(--warning-color, #e07b7b); }
-        #timerList.list-mode .list-dur-mark.dur-low { color: var(--attn-color); background: color-mix(in srgb, var(--attn-color) 16%, transparent); }
+        #timerList.list-mode .list-dur-mark.dur-broken { color: var(--dur-tx); background: color-mix(in srgb, var(--dur-tx) 16%, transparent); }
+        #timerList.list-mode .list-dur-mark.dur-broken.short { color: #fff; background: #c0392f; }
+        #timerList.list-mode .list-dur-mark.dur-will { color: var(--dur-tx); background: color-mix(in srgb, var(--dur-tx) 16%, transparent); }
         .dur-short { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 6px; font-size: 12px; background: rgba(224,123,123,.16); color: var(--warning-color, #e07b7b); }
         .dur-alert svg.ic { color: inherit !important; flex-shrink: 0; }
 
@@ -1993,7 +1993,7 @@ window.UI_ACTIONS = {
         .repair-row:last-child { border-bottom: 0; }
         .repair-row.off { opacity: .45; cursor: default; }
         .repair-row small { font-size: 11px; opacity: .7; margin-left: 4px; }
-        .repair-row small.dur-low, .repair-row small.dur-broken { opacity: 1; }
+        .repair-row small.dur-will, .repair-row small.dur-broken { opacity: 1; }
         .repair-row span:last-child { font-variant-numeric: tabular-nums; opacity: .75; font-size: 12px; }
         .repair-sum { margin-top: 8px; font-size: 12.5px; text-align: right; }
         .repair-sum.warn { color: var(--warning-color, #e07b7b); }
@@ -2513,12 +2513,28 @@ window.UI_ACTIONS = {
         .cfg-dur input:focus { border-color: var(--accent-color); }
         .cfg-dur input::-webkit-inner-spin-button, .cfg-dur input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         .cfg-dur input { -moz-appearance: textfield; }
-        .cfg-dur input.low { border-color: var(--attn-color); color: var(--attn-color); }
         .cfg-dur input.broken { border-color: var(--warning-color, #e07b7b); color: var(--warning-color, #e07b7b); }
         .cfg-dur > span { font-size: 12px; opacity: .6; }
-        .dur-low { color: var(--attn-color); font-weight: 700; }
-        .dur-broken { color: var(--warning-color, #e07b7b); font-weight: 700; }
-        body.light-mode .dur-low { color: var(--attn-color); }
+        /* 損壞只有兩種：航行中、這趟回港後會損壞＝淡橘底；回港後已損壞＝紅底 */
+        .dur-will { --dur-tx: #ffc894; }
+        .dur-broken { --dur-tx: #ffb4ae; }
+        body.light-mode .dur-will { --dur-tx: #8f4700; }
+        body.light-mode .dur-broken { --dur-tx: #a3211a; }
+        .dur-alert.dur-will, .dur-alert.dur-broken, small.dur-will, small.dur-broken, span.dur-will, span.dur-broken { color: var(--dur-tx); font-weight: 700; }
+        .timer-card.dur-will { --dur-bg: color-mix(in srgb, #ff8a1f 34%, var(--card-color)); --dur-bd: color-mix(in srgb, #ff8a1f 60%, var(--card-color)); --dur-bg2: color-mix(in srgb, #ff8a1f 40%, var(--card-color)); }
+        .timer-card.dur-broken { --dur-bg: color-mix(in srgb, #d8342a 40%, var(--card-color)); --dur-bd: color-mix(in srgb, #d8342a 70%, var(--card-color)); --dur-bg2: color-mix(in srgb, #d8342a 46%, var(--card-color)); }
+        body.light-mode .timer-card.dur-will { --dur-bg: color-mix(in srgb, #ff9838 24%, var(--card-color)); --dur-bg2: color-mix(in srgb, #ff9838 30%, var(--card-color)); }
+        body.light-mode .timer-card.dur-broken { --dur-bg: color-mix(in srgb, #e5342a 27%, var(--card-color)); --dur-bg2: color-mix(in srgb, #e5342a 33%, var(--card-color)); --dur-bd: color-mix(in srgb, #e5342a 50%, var(--card-color)); }
+        /* 有底色時，文字加深（淺色模式）或調亮，才看得清楚 */
+        .timer-card.dur-will, .timer-card.dur-broken { --text-muted: #d6d6d6; --text-faint: #d0d0d0; --hl-name: #adc8ff; --hl-level: #ffd98f; }
+        body.light-mode .timer-card.dur-will, body.light-mode .timer-card.dur-broken { --text-muted: #434c50; --text-faint: #434c50; --hl-start: #26456f; --hl-name: #26456f; --hl-return: #664409; --hl-level: #664409; --hl-count: #8a3616; }
+        body .timer-card.dur-will .card-detail-btn, body .timer-card.dur-broken .card-detail-btn { color: var(--text-color); }
+        #timerList.list-mode .timer-card.dur-will:hover .timer-name, #timerList.list-mode .timer-card.dur-broken:hover .timer-name { color: var(--text-strong); }
+        .timer-card.dur-broken:has(.progress-bar-bg.finished) .timer-countdown { color: var(--text-strong); }
+        .timer-card.dur-broken .dur-short { background: #b5342b; color: #fff; }
+        body .timer-card.dur-will, body .timer-card.dur-broken { background-color: var(--dur-bg); border-color: var(--dur-bd); }
+        #timerList.list-mode .timer-card.dur-will.dur-will.dur-will, #timerList.list-mode .timer-card.dur-broken.dur-broken.dur-broken { background: var(--dur-bg); border-color: var(--edit-border); }
+        #timerList.list-mode .timer-card.dur-will.dur-will.dur-will:hover, #timerList.list-mode .timer-card.dur-broken.dur-broken.dur-broken:hover { background: var(--dur-bg2); }
         /* 性能欄位：wrap 排列，樣式與 edit-input 統一，移除 spinner */
         .sub-stat-grid { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
         .sub-stat-updated { font-size:11px; color:var(--text-muted); margin-top:8px; text-align:right; }
@@ -5276,6 +5292,8 @@ window.icHtml = function (t) {
                         <li>攻略改寫得更精簡，改良版面設計，資料來源集中在最後一章</li>
                         <li>攻略也有自己的網址，可以直接分享</li>
                         <li>分享網站連結時，會顯示簡介和預覽圖</li>
+                        <li>損壞顯示只留兩種：派出後這趟回港會損壞的船是淡橘色底，回港後已損壞的船是紅色底</li>
+                        <li>拿掉耐久低於 30%、剩一趟、約可再出幾趟的提醒</li>
                     </ul>
                    <div class="u39" style="color: var(--accent-color);"><svg class="ic ic-calendar-days" aria-hidden="true"><use href="#i-calendar-days"/></svg> 2026/12/20　v2.6.4</div>
                     <ul class="u40">
@@ -8640,7 +8658,7 @@ window.showConfirm = showConfirm;
         document.getElementById('cfg-endtime').value = toDatetimeLocalString(new Date(t.endTime));
         DTPicker.refreshDisplay('cfg-endtime');
         PART_KEYS.forEach(key => { document.getElementById(`cfg-part-${key}`).value = parts[key] || ""; });
-        PART_KEYS.forEach(key => { const el = document.getElementById(`cfg-dur-${key}`); const dn = shipDurNow(t), v = dn ? dn[key] : null; el.value = v == null ? '' : durPct(v); el.classList.toggle('low', v != null && v > 0 && v < DUR_LOW); el.classList.toggle('broken', v != null && v <= 0); });
+        PART_KEYS.forEach(key => { const el = document.getElementById(`cfg-dur-${key}`); const dn = shipDurNow(t), v = dn ? dn[key] : null; el.value = v == null ? '' : durPct(v); el.classList.toggle('broken', v != null && v <= 0); });
         refreshComputedStats();
         const lr = t.lastRoute;
         cfgRt = lr && lr.secIds && lr.secIds.length
@@ -8833,7 +8851,6 @@ window.showConfirm = showConfirm;
     }
 
     // 配件耐久：t.dur = { hull: 85.5, ... }（百分比，沒填的部位不記）
-    const DUR_LOW = 30;
     const PART_NAME_ZH = KIND.partLabels;
     // 遊戲裡耐久是「回港時」才扣：送出時把這趟的消耗記在 t.durPend（耐久單位，30000＝100%），回港後才算進去。
     // t.dur＝遊戲裡現在看到的耐久（航行中＝還沒扣這趟）
@@ -8874,27 +8891,14 @@ window.showConfirm = showConfirm;
         });
         return out;
     }
-    // 下一趟的路線：自動導航規劃的，沒有就用上一趟
-    function nextRouteOf(t) {
-        let r = t.lastRoute;
-        try { const plan = subPlanRedepart(t); if (plan && !plan.pending && !plan.err && plan.r) r = plan.r; } catch (e) {}
-        return r;
+    // 損壞顯示只有兩種狀態：'will'＝航行中、這趟回港後會損壞；'broken'＝已回港、已損壞；其他都是 null（不提醒）
+    function shipDamage(t) {
+        if (!t || !t.dur) return null;
+        const sailing = Date.now() < (t.endTime || 0), d = durAfterPend(t);
+        const parts = PART_KEYS.filter(k => d[k] != null && durUnits(d[k]) <= 0);
+        return parts.length ? { state: sailing ? 'will' : 'broken', parts } : null;
     }
-    // 照下一趟路線，還能出港幾趟（任一部件到 0 就不能出港）
-    // 「還能出幾趟」的說明文字；0＝這趟回港後就會損壞（遊戲回港時才扣，所以航行中還不算損壞）
-    function durLeftTxt(left) { return left == null ? '' : left === 0 ? '・這趟回港後會損壞' : `・約可再出 ${left} 趟`; }
-    function shipVoyagesLeft(t) {
-        if (!t.dur) return null;
-        const loss = routeDurLoss(t, nextRouteOf(t)), after = durAfterPend(t);
-        let left = null;
-        PART_KEYS.forEach(k => {
-            const v = after[k]; if (v == null) return;
-            const units = Math.round(v * 300);
-            const n = units <= 0 ? 0 : loss[k] ? Math.ceil(units / loss[k]) : null;
-            if (n != null && (left == null || n < left)) left = n;
-        });
-        return left;
-    }
+    const damageNames = dmg => dmg.parts.map(k => PART_NAME_ZH[k] || '').join('、');
     // 送出時記下這趟的耐久消耗（回港時才扣，和遊戲一樣），回傳日誌用的文字
     function shipDurApplyVoyage(t) {
         shipDurSettle(t);
@@ -8949,7 +8953,7 @@ window.showConfirm = showConfirm;
         });
         return ch;
     }
-    document.addEventListener('input', e => { const el = e.target; if (el.id && el.id.startsWith('cfg-dur-')) { const v = el.value.trim(), n = Number(v); el.classList.toggle('low', v !== '' && n > 0 && n < DUR_LOW); el.classList.toggle('broken', v !== '' && n <= 0); } });
+    document.addEventListener('input', e => { const el = e.target; if (el.id && el.id.startsWith('cfg-dur-')) { const v = el.value.trim(); el.classList.toggle('broken', v !== '' && Number(v) <= 0); } });
 
     function formatConfigSummary(t, opts) {
         const parts = t.parts || createEmptyParts();
@@ -8960,11 +8964,8 @@ window.showConfirm = showConfirm;
         const dm = shipDurMin(t);
         let durTxt = '';
         if (dm != null && !opts?.noDurAlert) {
-            const left = shipVoyagesLeft(t), broken = dm.u <= 0, low = !broken && (dm.v < DUR_LOW || (left != null && left <= 1));
-            const leftTxt = left == null ? '' : left === 0 ? (dm.u > 0 ? '・這趟回港後會損壞' : '・已損壞，要修理') : `・約可再出 ${left} 趟`;
-            const cls = broken ? 'dur-broken' : low ? 'dur-low' : '';
-            const tip = broken ? `${PART_NAME_ZH[dm.k] || ''}已損壞，修理後才能出港` : left === 0 ? `${PART_NAME_ZH[dm.k] || ''}這趟回港後會損壞（遊戲裡回港時才扣耐久）` : `${PART_NAME_ZH[dm.k] || ''}耐久偏低，記得修理`;
-            durTxt = `耐久 ${cls ? `<span class="${cls}" title="${escAttr(tip)}">最低 ${dm.v}%${leftTxt}</span>` : `最低 ${dm.v}%${leftTxt}`}`;
+            const dmg = shipDamage(t);
+            durTxt = `耐久 ${dmg ? `<span class="dur-${dmg.state}">最低 ${dm.v}%・${damageNames(dmg)}${dmg.state === 'will' ? '這趟回港後會損壞' : '已損壞'}</span>` : `最低 ${dm.v}%`}`;
         }
         if (partStr && t.showParts !== false) lines.push(`配件：${partStr}${durTxt ? '・' + durTxt : ''}`);
         else if (durTxt) lines.push(durTxt);
@@ -8981,39 +8982,33 @@ window.showConfirm = showConfirm;
         if (!el) return;
         const t = getActiveTimers().find(x => x.id === id);
         if (!t) return;
-        const dmA = shipDurMin(t), leftA = dmA ? shipVoyagesLeft(t) : null;
-        const alertOn = !!(dmA && (dmA.u <= 0 || leftA === 0 || dmA.v < DUR_LOW || (leftA != null && leftA <= 1)));
-        const summary = formatConfigSummary(t, { noDurAlert: alertOn && !document.getElementById('timerList')?.classList.contains('list-mode') });
+        const dmg = shipDamage(t), st = dmg && dmg.state;
+        const card = document.getElementById(`card-${id}`);
+        if (card) { card.classList.toggle('dur-will', st === 'will'); card.classList.toggle('dur-broken', st === 'broken'); }
+        const summary = formatConfigSummary(t, { noDurAlert: !!dmg && !document.getElementById('timerList')?.classList.contains('list-mode') });
         el.innerHTML = summary;
         el.style.display = summary ? 'block' : 'none';
         // 條列用的配件代碼
         const parts = t.parts || {};
         const code = PART_KEYS.some(k => parts[k]) ? PART_KEYS.map(k => parts[k] || '-').join('') : '';
+        const need = st === 'broken' ? shipRepairNeed(t) : null, sh = need ? repairStockShort(t) : null;
         const da = document.getElementById(`dur-alert-${id}`);
         if (da) {
-            const dm = shipDurMin(t), left = dm ? shipVoyagesLeft(t) : null;
-            const broken = dm && dm.u <= 0, low = dm && !broken && (dm.v < DUR_LOW || (left != null && left <= 1));
-            da.hidden = !(broken || low);
-            if (broken || low) {
-                const need = shipRepairNeed(t), sh = repairStockShort(t);
-                da.className = 'dur-alert ' + (broken ? 'dur-broken' : 'dur-low');
-                da.innerHTML = broken && need
-                    ? `${IC('triangle-alert')} <span>${need.parts.map(k => PART_NAME_ZH[k]).join('、')}已損壞・再出發時自動扣除材料（修理材料 ${need.cost} 個）${sh ? `<b class="dur-short">修理材料不足：需 ${sh.need}，剩 ${sh.have}</b>` : ''}</span>`
-                    : `${IC('triangle-alert')} ${broken ? `${PART_NAME_ZH[dm.k] || ''}已損壞，修理後才能出港` : `耐久最低 ${dm.v}%（${PART_NAME_ZH[dm.k] || ''}）${durLeftTxt(left)}`}`;
+            da.hidden = !dmg;
+            if (dmg) {
+                da.className = 'dur-alert dur-' + st;
+                da.innerHTML = `${IC('triangle-alert')} <span>${damageNames(dmg)}` + (st === 'will' ? '這趟回港後會損壞'
+                    : `已損壞・再出發時自動扣除材料${need ? `（修理材料 ${need.cost} 個）` : ''}${sh ? `<b class="dur-short">修理材料不足：需 ${sh.need}，剩 ${sh.have}</b>` : ''}`) + '</span>';
             }
         }
         const ldm = document.getElementById(`ldur-${id}`);
         if (ldm) {
-            const dm = shipDurMin(t), left = dm ? shipVoyagesLeft(t) : null;
-            const broken = dm && dm.u <= 0, low = dm && !broken && (dm.v < DUR_LOW || (left != null && left <= 1));
-            ldm.hidden = !(broken || low);
-            if (broken || low) {
-                const need = shipRepairNeed(t), sh = broken ? repairStockShort(t) : null;
-                const tip = broken
-                    ? `${need ? need.parts.map(k => PART_NAME_ZH[k]).join('、') : (PART_NAME_ZH[dm.k] || '')}已損壞・再出發時自動扣除材料${need ? `（修理材料 ${need.cost} 個）` : ''}${sh ? `・修理材料不足：需 ${sh.need}，剩 ${sh.have}` : ''}`
-                    : `耐久最低 ${dm.v}%（${PART_NAME_ZH[dm.k] || ''}）${durLeftTxt(left)}`;
-                ldm.className = 'list-dur-mark ' + (broken ? (sh ? 'dur-broken short' : 'dur-broken') : 'dur-low');
-                ldm.innerHTML = IC(broken ? 'wrench' : 'triangle-alert');
+            ldm.hidden = !dmg;
+            if (dmg) {
+                const tip = damageNames(dmg) + (st === 'will' ? '這趟回港後會損壞'
+                    : `已損壞・再出發時自動扣除材料${need ? `（修理材料 ${need.cost} 個）` : ''}${sh ? `・修理材料不足：需 ${sh.need}，剩 ${sh.have}` : ''}`);
+                ldm.className = `list-dur-mark dur-${st}${sh ? ' short' : ''}`;
+                ldm.innerHTML = IC(st === 'broken' ? 'wrench' : 'triangle-alert');
                 ldm.title = tip; ldm.setAttribute('role', 'img'); ldm.setAttribute('aria-label', tip);
             }
         }
@@ -9688,8 +9683,8 @@ window.showConfirm = showConfirm;
         let html = '';
         // 損壞待修（不分有沒有追蹤庫存）
         const scope = activeGroup === GROUP_ALL ? savedTimers : savedTimers.filter(t => groupOf(t) === activeGroup);
-        const broken = scope.filter(t => shipRepairNeed(t)), brokeShort = broken.filter(t => repairStockShort(t));
-        const fixHtml = broken.length ? `<span class="ginv-item ${brokeShort.length ? 'bad' : 'warn'}" title="${escAttr(broken.map(t => t.name).join('、'))}">待修理 <b>${broken.length}</b> 艘${brokeShort.length ? `・修理材料不足 <b>${escapeHtml(brokeShort.map(t => t.name).join('、'))}</b>` : '・再出發時自動扣除材料'}</span>` : '';
+        const broken = scope.filter(t => shipDamage(t)?.state === 'broken'), brokeShort = broken.filter(t => repairStockShort(t));
+        const fixHtml = broken.length ? `<span class="ginv-item bad" title="${escAttr(broken.map(t => t.name).join('、'))}">待修理 <b>${broken.length}</b> 艘${brokeShort.length ? `・修理材料不足 <b>${escapeHtml(brokeShort.map(t => t.name).join('、'))}</b>` : '・再出發時自動扣除材料'}</span>` : '';
         if (activeGroup === GROUP_ALL) {
             const gs = allGroupNames().filter(g => groupInv[g]);
             if (gs.length || fixHtml) {
@@ -9773,8 +9768,8 @@ window.showConfirm = showConfirm;
         document.getElementById('repairList').innerHTML = ships.length ? ships.map(t => {
             const c = shipRepairCost(t);
             const dm = shipDurMin(t);
-            const left = shipVoyagesLeft(t);
-            const durTxt = dm == null ? '' : `<small class="${dm.u <= 0 ? 'dur-broken' : dm.v < DUR_LOW || (left != null && left <= 1) ? 'dur-low' : ''}">耐久最低 ${dm.v}%${dm.u <= 0 ? '・已損壞' : left == null ? '' : left === 0 ? '・回港後會損壞' : `・可再出 ${left} 趟`}</small>`;
+            const dmg = shipDamage(t);
+            const durTxt = dm == null ? '' : `<small${dmg ? ` class="dur-${dmg.state}"` : ''}>耐久最低 ${dm.v}%${!dmg ? '' : dmg.state === 'will' ? '・這趟回港後會損壞' : '・已損壞'}</small>`;
             return `<label class="repair-row${c ? '' : ' off'}"><input type="checkbox" value="${escAttr(t.id)}"${c ? '' : ' disabled'}><span>${escapeHtml(t.name)} ${durTxt}</span><span>${c ? c + ' 個' : '未設定配件'}</span></label>`;
         }).join('') : '<div class="repair-row off">這個群組沒有船</div>';
         repairUpdateSum();
@@ -10075,7 +10070,7 @@ window.showConfirm = showConfirm;
         h += alerts.length ? alerts.join('') : `<div class="ss-ok">${IC('check')} ${tracked ? '庫存都夠用' : '還沒有記錄庫存，先在左邊填數量'}</div>`;
         h += '</section>';
         // 待修理
-        const broken = savedTimers.filter(t => shipRepairNeed(t));
+        const broken = savedTimers.filter(t => shipDamage(t)?.state === 'broken');
         h += `<section class="ss-card"><h3>待修理<span class="ss-count">${broken.length}</span></h3>`;
         h += broken.length ? '<ul class="ss-list">' + broken.map(t => {
             const need = shipRepairNeed(t), sh = repairStockShort(t);
