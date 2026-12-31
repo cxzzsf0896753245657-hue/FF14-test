@@ -1651,6 +1651,8 @@ window.UI_ACTIONS = {
             box-shadow: inset 5px 0 0 var(--accent-color); }
         #timerList.list-mode .timer-card:hover .timer-name { color: var(--accent-color); }
         /* ══ 卡片／條列切換轉場 ══ */
+        .fl-ghost { position: absolute !important; left: 0; top: 0; width: 0; height: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; overflow: visible !important; pointer-events: none; z-index: 5; display: block !important; }
+        .fl-ghost > .timer-card { position: absolute !important; margin: 0 !important; min-width: 0 !important; max-width: none !important; box-sizing: border-box; transition: none !important; }
         /* 中等寬度：拿掉標籤欄 */
         @container fleet (max-width: 1379px) {
             #timerListHead, #timerList.list-mode .timer-card {
@@ -9509,16 +9511,44 @@ window.showConfirm = showConfirm;
         });
         applyListOrder();
     })();
+    let _flEnd = null;
     window.setFleetLayout = function (m) {
-        const want = m === 'list' ? 'list' : 'card', list = document.getElementById('timerList');
+        const want = m === 'list' ? 'list' : 'card', list = document.getElementById('timerList'), head = document.getElementById('timerListHead');
         const cur = list && list.classList.contains('list-mode') ? 'list' : 'card';
         if (!list || cur === want) return;
-        try { localStorage.setItem('sub_fleet_layout', want); } catch (e) {}
-        list.querySelectorAll('.timer-card.expanded').forEach(c => c.classList.remove('expanded'));
-        applyFleetLayout();
-        // 整個清單只淡入一次（不逐張變形，船多時才不會卡）
+        const apply = () => {
+            try { localStorage.setItem('sub_fleet_layout', want); } catch (e) {}
+            list.querySelectorAll('.timer-card.expanded').forEach(c => c.classList.remove('expanded'));
+            applyFleetLayout();
+        };
         let reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-        if (!reduce && list.animate) { list._flAnim?.cancel(); list._flAnim = list.animate([{ opacity: .5 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' }); }
+        if (reduce || !list.animate) return apply();
+        // 每艘船從原本的位置滑到新位置，舊的樣子淡出、新的樣子淡入。
+        // 只處理畫面上看得到的船，而且只動位移和透明度（交給顯示卡），船多也不會卡
+        const vh = innerHeight, EASE = getComputedStyle(document.documentElement).getPropertyValue('--ease-smooth-out').trim() || 'ease-out', MOVE = { duration: 420, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'backwards' };
+        const see = () => { const o = []; for (const c of list.children) { if (!c.offsetParent) continue; const r = c.getBoundingClientRect(); if (r.bottom > -40 && r.top < vh + 40) o.push([c, r]); else if (r.top > vh + 40 && o.length) break; } return o; };
+        const before = new Map(see());
+        if (_flEnd) _flEnd();
+        const ghost = document.createElement('div');
+        ghost.id = 'timerList'; ghost.className = 'timer-list fl-ghost' + (cur === 'list' ? ' list-mode' : ''); ghost.inert = true; ghost.setAttribute('aria-hidden', 'true');
+        before.forEach((r, c) => { const g = c.cloneNode(true); g.style.setProperty('width', r.width + 'px', 'important'); g.style.setProperty('height', r.height + 'px', 'important'); const s = c.querySelectorAll('select'); g.querySelectorAll('select').forEach((e, i) => { e.selectedIndex = s[i].selectedIndex; }); before.get(c).g = g; ghost.appendChild(g); });
+        apply();
+        list.after(ghost);
+        const after = see(), seen = new Map(after), o = ghost.getBoundingClientRect(), anims = [];
+        before.forEach((a, c) => { if (!seen.has(c)) seen.set(c, c.getBoundingClientRect()); });
+        seen.forEach((b, c) => {
+            const a = before.get(c);
+            if (!a) { anims.push(c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: 80, easing: EASE, fill: 'backwards' })); return; }
+            const dx = a.left - b.left, dy = a.top - b.top;
+            anims.push(c.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }], MOVE), c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: 80, easing: EASE, fill: 'backwards' }));
+            if (a.g) {
+                a.g.style.left = (a.left - o.left) + 'px'; a.g.style.top = (a.top - o.top) + 'px';
+                anims.push(a.g.animate([{ translate: '0px 0px' }, { translate: `${-dx}px ${-dy}px` }], { ...MOVE, fill: 'both' }), a.g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: EASE, fill: 'both' }));
+            }
+        });
+        if (head && want === 'list') anims.push(head.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: EASE }));
+        const end = _flEnd = () => { if (_flEnd !== end) return; _flEnd = null; anims.forEach(x => x.cancel()); ghost.remove(); };
+        setTimeout(end, 440);
     };
     applyFleetLayout();
     // 工具列按鈕用滑鼠或手指按完就放掉焦點：之後按鍵盤（例如截圖快捷鍵）才不會冒出焦點框；用鍵盤操作時焦點框照常顯示
