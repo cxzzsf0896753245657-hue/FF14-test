@@ -745,14 +745,17 @@ window.UI_ACTIONS = {
                     const ps = document.getElementById('gpPresetSelect'), P = (window.SUB_DATA && SUB_DATA.GP_PRESETS) || {}, H = (window.SUB_DATA && SUB_DATA.GP_PRESET_HINTS) || {};
                     if (ps) {
                         ps.querySelectorAll('optgroup').forEach(g => g.remove());
-                        const g = document.createElement('optgroup'); g.label = '常用';
-                        Object.keys(P).forEach(key => {
-                            const o = document.createElement('option'); o.value = key;
-                            o.textContent = ['hull', 'stern', 'bow', 'bridge'].map(k => P[key][k] || '-').join('');
-                            if (H[key]) o.title = H[key];
-                            g.appendChild(o);
+                        const T = SUB_DATA.GP_PRESET_LABELS || {};
+                        Object.entries(SUB_DATA.GP_PRESET_GROUPS || { '常用': Object.keys(P) }).forEach(([label, keys]) => {
+                            const g = document.createElement('optgroup'); g.label = label;
+                            keys.filter(key => P[key]).forEach(key => {
+                                const o = document.createElement('option'); o.value = key;
+                                o.textContent = ['hull', 'stern', 'bow', 'bridge'].map(k => P[key][k] || '-').join('') + (T[key] ? `（${T[key]}）` : '');
+                                if (H[key]) o.title = H[key];
+                                g.appendChild(o);
+                            });
+                            ps.appendChild(g);
                         });
-                        ps.appendChild(g);
                     }
                     const note = document.querySelector('.cfg-rt-note'); if (note) { note.textContent = '依配件自動計算（飛空艇等級不加性能）'; note.title = '飛空艇的性能全部來自配件'; }
                 }
@@ -3597,6 +3600,15 @@ window.UI_ACTIONS = {
         .gp-stat-badge { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--edit-border); border-radius: 8px; padding: 4px 10px; font-size: 12px; background: rgba(255,255,255,0.03); }
         body.light-mode .gp-stat-badge { background: rgba(0,0,0,0.02); }
         .gp-stat-badge-label { color: var(--text-muted); font-size: 11px; }
+        /* 飛空艇：配件超過乘載力 */
+        .cap-over, .cap-over .gp-stat-badge-label, .cap-over .gp-stat-badge-val, #timerList.list-mode .list-parts-in.cap-over { color: #ffb4ae !important; }
+        body.light-mode .cap-over, body.light-mode .cap-over .gp-stat-badge-label, body.light-mode .cap-over .gp-stat-badge-val, body.light-mode #timerList.list-mode .list-parts-in.cap-over { color: #a3211a !important; }
+        .gp-stat-badge.cap-over { border-color: currentColor; }
+        .cap-over .ic { width: 12px; height: 12px; flex-shrink: 0; vertical-align: -2px; }
+        .cfg-cap { margin-top: 10px; font-size: 13px; color: var(--text-muted); }
+        .cfg-cap b { color: var(--text-color); font-variant-numeric: tabular-nums; }
+        .cfg-cap.cap-over { font-weight: 600; } .cfg-cap.cap-over b { color: inherit; }
+        html[data-kind="air"] .sm-sp-stats { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.35fr); }
         .gp-stat-badge-val { font-weight: 800; color: var(--accent-color); font-size: 13px; }
 
         /* 物品卡片 */
@@ -5319,6 +5331,8 @@ window.icHtml = function (t) {
                         <li>拿掉耐久低於 30%、剩一趟、約可再出幾趟的提醒</li>
                         <li>齒輪設定可以選再出發時有部件損壞要怎麼修：只修壞掉的部件（預設）、全部部件一起修、不修理</li>
                         <li>艦隊上方這排按鈕統一大小、框線和底色</li>
+                        <li>飛空艇的常用配件換成裝得上的組合，依練級、開圖、撈物品分類，並標出適用等級</li>
+                        <li>飛空艇加入乘載力判斷：配件超過該等級的上限時會變紅提醒，已存的船不會被改動</li>
                     </ul>
                    <div class="u39" style="color: var(--accent-color);"><svg class="ic ic-calendar-days" aria-hidden="true"><use href="#i-calendar-days"/></svg> 2026/12/20　v2.6.4</div>
                     <ul class="u40">
@@ -6203,6 +6217,7 @@ window.icHtml = function (t) {
             <div class="sub-part-item"><label for="cfg-part-bow">船首</label><select id="cfg-part-bow"></select><span class="cfg-dur"><input type="number" id="cfg-dur-bow" min="0" max="100" step="1" inputmode="numeric" placeholder="耐久" aria-label="船首耐久"><span>%</span></span></div>
             <div class="sub-part-item"><label for="cfg-part-bridge">艦橋</label><select id="cfg-part-bridge"></select><span class="cfg-dur"><input type="number" id="cfg-dur-bridge" min="0" max="100" step="1" inputmode="numeric" placeholder="耐久" aria-label="艦橋耐久"><span>%</span></span></div>
         </div>
+        <div class="cfg-cap" id="cfg-cap" aria-live="polite" hidden></div>
 
         <div class="sub-modal-section-title">性能<span class="cfg-rt-note" title="等級低於 51 時，等級基礎值視為 0，只計算配件加成">依等級＋配件自動計算・51 級以下只算配件</span></div>
         <div class="sub-stat-grid">
@@ -8473,6 +8488,22 @@ window.showConfirm = showConfirm;
 
     function createEmptyParts() { return { hull: "", stern: "", bow: "", bridge: "" }; }
 
+    // ── 飛空艇乘載力：四個部位的重量合計不能超過該等級的上限（遊戲裡超過就裝不上）──
+    // 只判斷和提醒，不改船的存檔；沒填等級時用最高等級的上限。潛水艇回傳 null
+    function partCapOf(k, code) { const row = code && (PARTS[k] || []).find(r => PART_CODE_TO_GRADE[r[0]] === code); return row ? row[7] || 0 : 0; }
+    function shipCap(level, parts) {
+        if (!SHIP_IS_AIR) return null;
+        const lv = parseInt(subClampLevel(String(level ?? '')), 10), known = SUB_CAP[lv] != null;
+        const max = known ? SUB_CAP[lv] : SUB_CAP[SUB_LV_MAX];
+        const used = PART_KEYS.reduce((n, k) => n + partCapOf(k, (parts || {})[k]), 0);
+        return { lv: known ? lv : SUB_LV_MAX, used, max, over: Math.max(0, used - max) };
+    }
+    const shipCapTip = c => c.over ? `超過乘載力 ${c.over}：${c.lv} 級上限 ${c.max}，這組配件 ${c.used}，遊戲裡裝不上` : `乘載力：這組配件 ${c.used}，${c.lv} 級上限 ${c.max}`;
+    function capBadgeHtml(level, parts, compact) {
+        const c = shipCap(level, parts); if (!c) return '';
+        return `<span class="gp-stat-badge${c.over ? ' cap-over' : ''}" title="${shipCapTip(c)}"><span class="gp-stat-badge-label">${compact ? '乘載' : '乘載力'}</span><span class="gp-stat-badge-val">${c.used}/${c.max}</span>${c.over && !compact ? `${IC('triangle-alert')}<span>超過 ${c.over}</span>` : ''}</span>`;
+    }
+
     // 新增船艇（手動新增／OCR 辨識新船）時，四個部位配件預設為等第 1
     function createDefaultNewShipParts() { return { hull: "1", stern: "1", bow: "1", bridge: "1" }; }
 
@@ -8483,6 +8514,14 @@ window.showConfirm = showConfirm;
         PART_KEYS.forEach(key => { parts[key] = document.getElementById(`cfg-part-${key}`).value; });
         const stats = computeStats(level, parts);
         STAT_KEYS.forEach(key => { document.getElementById(`cfg-stat-${key}`).innerText = stats[key]; });
+        const cap = shipCap(level, parts), capEl = document.getElementById('cfg-cap');
+        if (capEl) {
+            capEl.hidden = !cap;
+            if (cap) {
+                capEl.classList.toggle('cap-over', !!cap.over);
+                capEl.innerHTML = `${cap.over ? IC('triangle-alert') + ' ' : ''}乘載力 <b>${cap.used}/${cap.max}</b>${cap.over ? `・超過 ${cap.over}，${cap.lv} 級裝不上` : ''}`;
+            }
+        }
     }
 
     // 產生配件選項含性能懸浮提示
@@ -8557,8 +8596,8 @@ window.showConfirm = showConfirm;
                     const col = diff > 0 ? '#5dba8a' : '#f78c6c';
                     diffHtml = `<span style="color:${col};font-size:11px;font-weight:700;margin-left:2px;">(${diff>0?'+':''}${diff})</span>`;
                 }
-                return `<span class="gp-stat-badge"><span class="gp-stat-badge-label">${statLabels[k]}</span><span class="gp-stat-badge-val">${base}</span>${diffHtml}</span>`;
-            }).join('');
+                return `<span class="gp-stat-badge"><span class="gp-stat-badge-label">${panel === 'sm' && SHIP_IS_AIR ? STAT_LABELS[k] : statLabels[k]}</span><span class="gp-stat-badge-val">${base}</span>${diffHtml}</span>`;
+            }).join('') + capBadgeHtml(level, Object.assign({}, fullParts, { [partKey]: hoveredGrade }), panel === 'sm');
         }
 
         PART_GRADES.forEach(g => {
@@ -9004,7 +9043,7 @@ window.showConfirm = showConfirm;
             const dmg = shipDamage(t);
             durTxt = `耐久 ${dmg ? `<span class="dur-${dmg.state}">最低 ${dm.v}%・${dmg.state === 'will' ? damageWillText(t, dmg) : damageNames(dmg) + '已損壞'}</span>` : `最低 ${dm.v}%`}`;
         }
-        if (partStr && t.showParts !== false) lines.push(`配件：${partStr}${durTxt ? '・' + durTxt : ''}`);
+        if (partStr && t.showParts !== false) { const c = shipCap(subPlanLevel(t), parts); lines.push(`配件：${partStr}${c && c.over ? `・<span class="cap-over" title="${shipCapTip(c)}">超過乘載力 ${c.used}/${c.max}</span>` : ''}${durTxt ? '・' + durTxt : ''}`); }
         else if (durTxt) lines.push(durTxt);
         if (hasAnyPart || hasLevel) {
             const stats = computeStats(t.level, parts);
@@ -9050,7 +9089,7 @@ window.showConfirm = showConfirm;
             }
         }
         const lpi = document.getElementById(`lpartsin-${id}`);
-        if (lpi) { lpi.textContent = code; lpi.title = code ? `配件：${code}（${KIND.partNames.join('・')}）` : ''; }
+        if (lpi) { lpi.textContent = code; const c = code ? shipCap(subPlanLevel(t), parts) : null, over = !!(c && c.over); lpi.classList.toggle('cap-over', over); if (over) lpi.innerHTML = `${code} ${IC('triangle-alert')}`; lpi.title = code ? `配件：${code}（${KIND.partNames.join('・')}）${over ? '\n' + shipCapTip(c) : ''}` : ''; }
         applyNameDisplay(t);
     }
     // 船名旁的顯示設定：等級、配件、備註（每艘船各自設定）
@@ -11213,7 +11252,7 @@ window.showConfirm = showConfirm;
         if (badgeEl) {
             badgeEl.innerHTML = STAT_KEYS.map(k =>
                 `<span class="gp-stat-badge"><span class="gp-stat-badge-label">${statLabels[k]}</span><span class="gp-stat-badge-val">${stats[k]}</span></span>`
-            ).join('');
+            ).join('') + capBadgeHtml(document.getElementById('gpLevel').value, gpCurrentParts());
         }
 
         gpRenderDiff(stats);
@@ -12453,7 +12492,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         const lv = parseInt(t.level, 10) || '';
         const enter = _smPanelShip !== t.id; _smPanelShip = t.id;
         return `<div class="sm-ship-panel${enter ? ' sm-sp-enter' : ''}">
-            <div id="smStatBadges" class="sm-sp-stats">${smStatBadgesHtml(st)}</div>
+            <div id="smStatBadges" class="sm-sp-stats">${smStatBadgesHtml(st)}${capBadgeHtml(t.level, t.parts, true)}</div>
             <div class="rp-parts-grid">${PART_KEYS.map(k => `<div class="rp-field"><label>${PART_LABELS[k]}</label><div class="part-sel-wrap" id="sm-part-${k}-wrap" data-partkey="${k}" data-panel="sm"></div></div>`).join('')}</div>
             <div class="sm-sp-top">
                 <div class="sm-sp-lv"><label for="smLevel">等級</label><div class="num-spinner"><input type="text" inputmode="numeric" id="smLevel" value="${lv}" placeholder="1-${SUB_LV_MAX}"><div class="num-spinner-btns"><button type="button" data-lv="1" title="增加" aria-label="增加">▲</button><button type="button" data-lv="-1" title="減少" aria-label="減少">▼</button></div></div></div>
@@ -12506,7 +12545,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             PART_KEYS.forEach(k => { parts[k] = getPartVal(k, 'sm'); });
             const cur = Object.assign(createEmptyParts(), t.parts || {});
             if (PART_KEYS.some(k => (cur[k] || '') !== parts[k])) smShipApply(t, null, parts);
-            else { const el = document.getElementById('smStatBadges'); if (el) el.innerHTML = smStatBadgesHtml(computeStats(t.level, cur)); }
+            else { const el = document.getElementById('smStatBadges'); if (el) el.innerHTML = smStatBadgesHtml(computeStats(t.level, cur)) + capBadgeHtml(t.level, cur, true); }
         });
         PART_KEYS.forEach(k => setPartVal(k, 'sm', (t.parts || {})[k] || ''));
         const pw = document.getElementById('smPresetWrap');
@@ -12516,7 +12555,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             const badges = parts => {
                 const el = document.getElementById('smStatBadges'); if (!el) return;
                 const a = computeStats(t.level, cur), b = parts ? computeStats(t.level, parts) : a;
-                el.innerHTML = STAT_KEYS.map((k, i) => { const d = b[k] - a[k]; return `<span class="gp-stat-badge"><span class="gp-stat-badge-label">${STAT_LABELS_ARR[i]}</span><span class="gp-stat-badge-val">${a[k]}</span>${d ? `<span style="color:${d > 0 ? '#5dba8a' : '#f78c6c'};font-size:11px;font-weight:700;margin-left:2px;">(${d > 0 ? '+' : ''}${d})</span>` : ''}</span>`; }).join('');
+                el.innerHTML = STAT_KEYS.map((k, i) => { const d = b[k] - a[k]; return `<span class="gp-stat-badge"><span class="gp-stat-badge-label">${SHIP_IS_AIR ? STAT_LABELS[k] : STAT_LABELS_ARR[i]}</span><span class="gp-stat-badge-val">${a[k]}</span>${d ? `<span style="color:${d > 0 ? '#5dba8a' : '#f78c6c'};font-size:11px;font-weight:700;margin-left:2px;">(${d > 0 ? '+' : ''}${d})</span>` : ''}</span>`; }).join('') + capBadgeHtml(t.level, parts || cur, true);
             };
             const partsOf = v => { const pr = gpPresetParts(v); if (!pr) return null; const o = createEmptyParts(); PART_KEYS.forEach(k => { o[k] = pr[k] || ''; }); return o; };
             let kb = -1;
@@ -12526,7 +12565,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
                 if (!on) { opts.forEach(o => o.classList.remove('kb-active')); badges(null); }
                 else { kb = Math.max(0, opts.findIndex(o => o.classList.contains('selected'))); }
             };
-            const pick = o => { const parts = partsOf(o.dataset.val); setOpen(false); if (!parts) return; smShipApply(t, null, parts); showToast(`已套用 ${gpPartsCode(parts)}`); };
+            const pick = o => { const parts = partsOf(o.dataset.val); setOpen(false); if (!parts) return; smShipApply(t, null, parts); const c = shipCap(t.level, parts); showToast(`已套用 ${gpPartsCode(parts)}${c && c.over ? `，但${shipCapTip(c)}` : ''}`); };
             const mark = () => { opts.forEach((o, i) => o.classList.toggle('kb-active', i === kb)); const o = opts[kb]; if (o) { o.scrollIntoView({ block: 'nearest' }); badges(partsOf(o.dataset.val)); } };
             trig.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); setOpen(!pw.classList.contains('open')); });
             opts.forEach((o, i) => {
@@ -13324,7 +13363,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
             const statLabels = { explore: '探索性能', gather: '收集性能', speed: '巡航速度', range: '航行距離', favor: '恩惠' };
             badgeEl.innerHTML = STAT_KEYS.map(k =>
                 `<span class="gp-stat-badge"><span class="gp-stat-badge-label">${statLabels[k]}</span><span class="gp-stat-badge-val">${stats[k]}</span></span>`
-            ).join('');
+            ).join('') + capBadgeHtml(document.getElementById('rpLevel').value, Object.fromEntries(PART_KEYS.map(k => [k, getPartVal(k, 'rp')])));
         }
     }
 
@@ -13723,6 +13762,7 @@ const CRAFT_BASE = SUB_DATA.CRAFT_BASE;
         const rec = (i, acc) => {
             if (i === 4) {
                 if (acc[0] < needExp) return;
+                if (SHIP_IS_AIR) { const p = Object.fromEntries(PART_KEYS.map((k, j) => [k, combo[j]])); if (shipCap(Lp, p).over || PART_KEYS.some(k => partRankOf(k, p[k]) > Lp)) return; }
                 let ch = 0, cost = 0; PART_KEYS.forEach((k, j) => { if (combo[j] !== parts[k]) { ch++; cost += grades.indexOf(combo[j]); } });
                 const c = { combo: combo.slice(), s: { explore: acc[0], gather: acc[1], speed: acc[2], range: acc[3], favor: acc[4] }, ch, cost };
                 if (!best || c.ch < best.ch || (c.ch === best.ch && (c.s.range > best.s.range || (c.s.range === best.s.range && c.cost < best.cost)))) best = c;
