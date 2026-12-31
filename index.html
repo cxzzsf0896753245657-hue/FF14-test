@@ -1651,17 +1651,6 @@ window.UI_ACTIONS = {
             box-shadow: inset 5px 0 0 var(--accent-color); }
         #timerList.list-mode .timer-card:hover .timer-name { color: var(--accent-color); }
         /* ══ 卡片／條列切換轉場 ══ */
-        html.fl-vt::view-transition-group(*) { animation-duration: .42s; animation-timing-function: cubic-bezier(.22,.8,.24,1); }
-        html.fl-vt::view-transition-old(*), html.fl-vt::view-transition-new(*) { animation-duration: .3s; }
-        html.fl-vt::view-transition-group(.fl-card) { overflow: clip; border-radius: 8px; }
-        html.fl-vt::view-transition-old(.fl-card), html.fl-vt::view-transition-new(.fl-card) { height: auto; width: auto; object-fit: none; object-position: left top; }
-        html.fl-vt::view-transition-old(.fl-card) { animation: flOut var(--fl-out, var(--duration-quick)) var(--ease-smooth-out) both; }
-        html.fl-vt::view-transition-new(.fl-card) { animation: flNew var(--fl-in, var(--duration-fast)) var(--ease-smooth-out) var(--fl-in-delay, var(--duration-micro)) both; }
-        @keyframes flOut { from { opacity: 1; } to { opacity: 0; } }
-        @keyframes flNew { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes flIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-        #timerList.fl-anim > .timer-card, #timerListHead.fl-anim { animation: flIn var(--duration-fast) var(--ease-smooth-out) both; }
-        @media (prefers-reduced-motion: reduce) { #timerList.fl-anim > .timer-card, #timerListHead.fl-anim { animation: none; } }
         /* 中等寬度：拿掉標籤欄 */
         @container fleet (max-width: 1379px) {
             #timerListHead, #timerList.list-mode .timer-card {
@@ -2465,6 +2454,8 @@ window.UI_ACTIONS = {
         .fleet-toolbar-right > .grp-redepart-btn.is-empty { color: var(--text-muted); }
         .fleet-toolbar-right > .grp-redepart-btn.is-empty .grp-rd-count { background: color-mix(in srgb, var(--text-color) 14%, transparent); color: inherit; }
         .fleet-toolbar-right > .fleet-layout-toggle button { height: 100%; padding: 0 12px; gap: 6px; font: inherit; color: var(--text-muted); opacity: 1; }
+        .fleet-toolbar-right > .fleet-layout-toggle button + button { border-left: 0; }
+        .fleet-toolbar-right > .fleet-layout-toggle button:focus-visible { outline-offset: -2px; border-radius: 7px; }
         .fleet-toolbar-right > .fleet-layout-toggle button:hover { color: var(--accent-color); }
         .fleet-toolbar-right > .fleet-layout-toggle button[aria-pressed="true"] { font-weight: inherit; color: var(--accent-color); }
         .fleet-toolbar-right > .fleet-sort-wrap #sortSelect:not(#_) { height: 100%; background: transparent; color: inherit; font: inherit; }
@@ -9521,43 +9512,17 @@ window.showConfirm = showConfirm;
     window.setFleetLayout = function (m) {
         const want = m === 'list' ? 'list' : 'card', list = document.getElementById('timerList');
         const cur = list && list.classList.contains('list-mode') ? 'list' : 'card';
-        const apply = () => {
-            try { localStorage.setItem('sub_fleet_layout', want); } catch (e) {}
-            document.querySelectorAll('#timerList .timer-card.expanded').forEach(c => c.classList.remove('expanded'));
-            applyFleetLayout();
-        };
+        if (!list || cur === want) return;
+        try { localStorage.setItem('sub_fleet_layout', want); } catch (e) {}
+        list.querySelectorAll('.timer-card.expanded').forEach(c => c.classList.remove('expanded'));
+        applyFleetLayout();
+        // 整個清單只淡入一次（不逐張變形，船多時才不會卡）
         let reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-        if (!list || cur === want || reduce) return apply();
-        if (document.startViewTransition) {
-            // 畫面上看得到的船：從卡片位置變形到條列位置（或反過來）
-            const vh = innerHeight, picked = [];
-            for (const c of list.querySelectorAll('.timer-card')) {
-                if (picked.length >= 48) break;
-                if (!c.offsetParent) continue;
-                const r = c.getBoundingClientRect();
-                if (r.bottom < -40 || r.top > vh + 40) continue;
-                picked.push(c);
-            }
-            picked.forEach((c, i) => { c.style.viewTransitionName = 'flc' + i; c.style.viewTransitionClass = 'fl-card'; });
-            document.documentElement.classList.add('fl-vt');
-            const done = () => {
-                picked.forEach(c => { c.style.viewTransitionName = ''; c.style.viewTransitionClass = ''; });
-                document.documentElement.classList.remove('fl-vt');
-            };
-            let t = null;
-            try { t = document.startViewTransition(apply); } catch (e) { apply(); }
-            if (t && t.finished) t.finished.then(done, done); else done();
-            return;
-        }
-        // 不支援的瀏覽器：淡入
-        apply();
-        [list, document.getElementById('timerListHead')].forEach(el => {
-            if (!el) return;
-            el.classList.remove('fl-anim'); void el.offsetWidth; el.classList.add('fl-anim');
-            setTimeout(() => el.classList.remove('fl-anim'), 450);
-        });
+        if (!reduce && list.animate) { list._flAnim?.cancel(); list._flAnim = list.animate([{ opacity: .5 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' }); }
     };
     applyFleetLayout();
+    // 工具列按鈕用滑鼠或手指按完就放掉焦點：之後按鍵盤（例如截圖快捷鍵）才不會冒出焦點框；用鍵盤操作時焦點框照常顯示
+    document.querySelector('.fleet-toolbar-right')?.addEventListener('click', e => { if (e.detail > 0) e.target.closest('button')?.blur(); });
     // 條列（窄畫面）：點一下整列展開／收合
     document.getElementById('timerList')?.addEventListener('click', e => {
         const list = e.currentTarget;
