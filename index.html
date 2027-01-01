@@ -171,7 +171,8 @@
         b.id = 'testEnvBadge';
         // 手機打開「更多」時收起，才不會蓋住裡面的按鈕
         { const st = document.createElement('style'); st.textContent = 'body:has(#mobMoreSheet:not([hidden])) #testEnvBadge { display: none !important; }'; document.head.appendChild(st); }
-        b.innerHTML = '<b>測試環境</b><span>資料和正式環境分開</span><button type="button" data-t="gen">建立測試資料</button><button type="button" data-t="copy">複製正式船隊</button>';
+        b.innerHTML = '<b>測試環境</b><span>資料和正式環境分開</span><button type="button" data-t="gen">建立測試資料</button><button type="button" data-t="copy">複製正式船隊</button><button type="button" data-t="ny">重看煙火</button>';
+        b.querySelector('[data-t=ny]').addEventListener('click', e => { e.currentTarget.blur(); window.playNewYear(); });
         b.querySelector('[data-t=gen]').addEventListener('click', async () => {
             const ok = await showConfirm('建立一組測試資料？\n13 個群組、約 50 艘船，包含練等、挖寶、開圖、撈金、固定時間、已回港、航行中、未設定資料等情況，也有配件耐久、群組庫存和船艇日誌。\n測試環境目前的船隊、群組、海圖、我的配置、庫存、日誌會被覆蓋。', '建立', 'primary').then(() => true, () => false);
             if (!ok) return;
@@ -228,7 +229,7 @@
         #testEnvBadge span { opacity: .85; }
         #testEnvBadge button { border: 0; border-radius: 999px; padding: 5px 12px; background: rgba(255,255,255,.2); color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer; }
         #testEnvBadge button:hover { background: rgba(255,255,255,.32); }
-        @media (max-width: 640px) { #testEnvBadge { bottom: 70px; } #testEnvBadge span { display: none; } }
+        @media (max-width: 640px) { #testEnvBadge { bottom: 70px; flex-wrap: wrap; justify-content: center; width: max-content; max-width: 250px; } #testEnvBadge button { white-space: nowrap; } #testEnvBadge span { display: none; } }
     </style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script>
@@ -5337,6 +5338,7 @@ window.icHtml = function (t) {
                         <li>艦隊上方這排按鈕統一大小、框線和底色</li>
                         <li>飛空艇的常用配件換成玩家攻略推薦、乘載力內裝得上的組合，並標出幾級可以裝</li>
                         <li>飛空艇加入乘載力判斷：配件超過該等級的上限時會變紅提醒，已存的船不會被改動</li>
+                        <li>新年煙火：打開網站時背景會放一次煙火，祝大家 2027 新年快樂</li>
                     </ul>
                    <div class="u39" style="color: var(--accent-color);"><svg class="ic ic-calendar-days" aria-hidden="true"><use href="#i-calendar-days"/></svg> 2026/12/20　v2.6.4</div>
                     <ul class="u40">
@@ -16424,6 +16426,32 @@ window.toggleUploadZone = function(btn) {
         new MutationObserver(upd).observe(badge, { childList: true, characterData: true, subtree: true }); upd();
     }
     window.DeskDrawer = { open: view => open(rail.querySelector(`[data-view="${view}"]`)), close };
+})();
+</script>
+<script>
+/* 2027 新年煙火：每個瀏覽器只自動播一次，2027/1/16 起不再播。網址加 ?ny=1 可以重看。
+ * 要拿掉：刪掉這一段和 data/ny2027.js。 */
+(function () {
+    if (window.KIND_EMBED) return;                     // 另一種船的內嵌頁不播，才不會播兩次
+    const KEY = 'sub_ny2027', FROM = new Date(2026, 11, 31), UNTIL = new Date(2027, 0, 16), replay = /[?&]ny=1\b/.test(location.search);
+    const load = go => {
+        if (window.NY2027) { go(); return; }
+        const s = document.createElement('script'); s.src = 'data/ny2027.js?v=1'; s.onload = go; document.head.appendChild(s);
+    };
+    window.playNewYear = () => load(() => NY2027.play());
+    if (!replay) {
+        const now = new Date(); if (now < FROM || now >= UNTIL) return;
+        try { if (localStorage.getItem(KEY) || matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) { return; }
+    }
+    const t0 = Date.now();
+    // 等背景的另一頁載好（才不會卡）、分頁看得到、沒有說明或視窗開著，再開始
+    const wait = () => {
+        const e = document.activeElement, typing = e && /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName);
+        if (document.hidden || typing || document.documentElement.classList.contains('kind-frame-on') || NY2027.blocked() || (!window.__kindFrameReady && Date.now() - t0 < 9000)) { setTimeout(wait, 700); return; }
+        try { localStorage.setItem(KEY, '1'); } catch (e) { if (!replay) return; }
+        setTimeout(NY2027.play, 400);
+    };
+    window.addEventListener('load', () => setTimeout(() => load(wait), 1200));
 })();
 </script>
 </body>
