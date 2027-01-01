@@ -2461,16 +2461,27 @@ window.UI_ACTIONS = {
         .fleet-toolbar-right > .fleet-layout-toggle button:hover { color: var(--accent-color); }
         .fleet-toolbar-right > .fleet-layout-toggle button[aria-pressed="true"] { font-weight: inherit; color: var(--accent-color); }
         .fleet-toolbar-right > .fleet-sort-wrap #sortSelect:not(#_) { height: 100%; background: transparent; color: inherit; font: inherit; }
-        .dsort-list, .dsort-dir { display: grid; gap: 6px; }
-        .dsort-h { margin: 18px 0 8px; padding-top: 16px; border-top: 1px solid var(--edit-border); font-size: 14px; font-weight: 700; color: var(--text-strong); }
-        .dsort-h.first { margin-top: 0; padding-top: 0; border-top: 0; }
-        .dsort-list { grid-template-columns: 1fr 1fr; }
-        #repairModeList { grid-template-columns: 1fr; }
-        .dsort-dir { grid-template-columns: 1fr 1fr; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--edit-border); }
-        .dsort-list label, .dsort-dir label { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--edit-border); border-radius: 9px; font-size: 13.5px; cursor: pointer; }
-        .dsort-list label:has(input:checked), .dsort-dir label:has(input:checked) { border-color: var(--accent-color); background: rgba(var(--accent-rgb), .1); }
-        .dsort-list input, .dsort-dir input { accent-color: var(--accent-color); margin: 0; }
-        .dsort-note { margin: 10px 0 0; font-size: 12px; color: var(--attn-color); }
+        /* 艦隊設定視窗：一列一個設定，選項併成一條 */
+        #doneSortModal .sub-modal-box { width: 420px; outline: none; }
+        .fs-sec + .fs-sec { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--edit-border); }
+        .fs-h { display: flex; align-items: center; gap: 4px; margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--text-strong); }
+        .fs-i { display: inline-grid; place-items: center; width: 26px; height: 26px; margin: -5px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-muted); cursor: pointer; }
+        .fs-i svg.ic { width: 15px; height: 15px; }
+        .fs-i:hover, .fs-i[aria-expanded="true"] { color: var(--accent-color); }
+        .fs-hint, .fs-note { margin: 0 0 10px; font-size: 12px; line-height: 1.6; color: var(--text-muted); }
+        .fs-hint[hidden], .fs-note[hidden] { display: none; }
+        .fs-note { margin: 8px 0 0 52px; color: var(--attn-color); }
+        .fs-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 12px; }
+        .fs-row + .fs-row { margin-top: 8px; }
+        .fs-k { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+        .fs-seg { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--edit-border); border-radius: 8px; background: var(--edit-bg); }
+        .fs-seg label { position: relative; flex: 1 1 auto; display: grid; place-items: center; min-height: 32px; padding: 0 6px; border-radius: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--text-muted); cursor: pointer; transition: background var(--duration-quick) var(--ease-smooth-out), color var(--duration-quick) var(--ease-smooth-out); }
+        .fs-seg.even label { flex: 1 1 0; }
+        .fs-seg label:hover { color: var(--accent-color); }
+        .fs-seg label:has(input:checked) { background: var(--accent-color); color: #fff; }
+        .fs-seg label:has(input:focus-visible) { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+        .fs-seg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+        @media (max-width: 640px) { .fs-seg label { min-height: 38px; } }
         .fleet-sort-icon { font-size: 13px; color: var(--text-muted); flex-shrink: 0; }
         .fleet-sort-wrap select {
             background: var(--edit-bg); border: none; color: var(--text-color);
@@ -6332,30 +6343,38 @@ window.icHtml = function (t) {
     <button type="button" class="cmp-del" id="cardMoreDelete" role="menuitem"><svg class="ic ic-trash-2" aria-hidden="true"><use href="#i-trash-2"/></svg> 刪除這艘船</button>
 </div>
 <div id="doneSortModal" role="dialog" aria-modal="true" aria-labelledby="doneSortTitle" class="sub-modal-overlay">
-    <div class="sub-modal-box" style="width:360px;" data-stop-click>
+    <div class="sub-modal-box" tabindex="-1" data-stop-click>
         <div class="sub-modal-title">
             <span id="doneSortTitle">艦隊設定</span>
             <button type="button" class="sub-modal-close" id="doneSortClose" aria-label="關閉"><svg class="ic ic-x" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
-        <h3 class="dsort-h first">已回港的排序</h3>
-        <p class="ginv-hint" style="margin:0 0 10px;">「回港時間 近→遠」排序時，已回港的船會排在最前面，這裡決定它們彼此的順序。</p>
-        <div class="dsort-list" role="radiogroup" aria-label="排序依據" id="doneSortField">
-            <label><input type="radio" name="dsortF" value="name"><span>船艇名稱</span></label>
-            <label><input type="radio" name="dsortF" value="end"><span>回港時間</span></label>
-            <label><input type="radio" name="dsortF" value="level"><span>等級</span></label>
-            <label><input type="radio" name="dsortF" value="start"><span>出航時間</span></label>
-        </div>
-        <div class="dsort-dir" role="radiogroup" aria-label="順序" id="doneSortDir">
-            <label><input type="radio" name="dsortD" value="asc"><span id="dsortAsc"></span></label>
-            <label><input type="radio" name="dsortD" value="desc"><span id="dsortDesc"></span></label>
-        </div>
-        <p class="dsort-note" id="doneSortNote" hidden></p>
-        <h3 class="dsort-h" id="repairModeTitle">再出發時，有部件損壞</h3>
-        <div class="dsort-list" role="radiogroup" aria-labelledby="repairModeTitle" id="repairModeList">
-            <label><input type="radio" name="repairMode" value="broken"><span>只修壞掉的部件</span></label>
-            <label><input type="radio" name="repairMode" value="all"><span>全部部件一起修</span></label>
-            <label><input type="radio" name="repairMode" value="none"><span>不修理</span></label>
-        </div>
+        <section class="fs-sec">
+            <h3 class="fs-h">已回港的船<button type="button" class="fs-i" aria-label="說明" aria-expanded="false" aria-controls="fsHintSort"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button></h3>
+            <p class="fs-hint" id="fsHintSort" hidden>用「回港時間 近→遠」排序時，已回港的船排在最前面，這裡決定它們之間的順序。</p>
+            <div class="fs-row"><span class="fs-k" id="fsK1">排序</span>
+                <div class="fs-seg" role="radiogroup" aria-labelledby="fsK1" id="doneSortField">
+                    <label><input type="radio" name="dsortF" value="name"><span>船名</span></label>
+                    <label><input type="radio" name="dsortF" value="end"><span>回港時間</span></label>
+                    <label><input type="radio" name="dsortF" value="level"><span>等級</span></label>
+                    <label><input type="radio" name="dsortF" value="start"><span>出航時間</span></label>
+                </div></div>
+            <div class="fs-row"><span class="fs-k" id="fsK2">順序</span>
+                <div class="fs-seg even" role="radiogroup" aria-labelledby="fsK2" id="doneSortDir">
+                    <label><input type="radio" name="dsortD" value="asc"><span id="dsortAsc"></span></label>
+                    <label><input type="radio" name="dsortD" value="desc"><span id="dsortDesc"></span></label>
+                </div></div>
+            <p class="fs-note" id="doneSortNote" hidden></p>
+        </section>
+        <section class="fs-sec">
+            <h3 class="fs-h">再出發時部件損壞<button type="button" class="fs-i" aria-label="說明" aria-expanded="false" aria-controls="fsHintRepair"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button></h3>
+            <p class="fs-hint" id="fsHintRepair" hidden>只修壞的：只修耐久歸零的部件。<br>全部一起修：有部件歸零時，其他沒滿的也一起修。<br>不修理：不扣材料，耐久留在 0。</p>
+            <div class="fs-row"><span class="fs-k" id="fsK3">修理</span>
+                <div class="fs-seg even" role="radiogroup" aria-labelledby="fsK3" id="repairModeList">
+                    <label><input type="radio" name="repairMode" value="broken"><span>只修壞的</span></label>
+                    <label><input type="radio" name="repairMode" value="all"><span>全部一起修</span></label>
+                    <label><input type="radio" name="repairMode" value="none"><span>不修理</span></label>
+                </div></div>
+        </section>
         <div class="sub-modal-actions">
             <button type="button" class="btn-top" id="doneSortOk" style="background:var(--accent-color); color:#fff; border-color:var(--accent-color);">完成</button>
         </div>
@@ -7080,7 +7099,7 @@ window.showConfirm = showConfirm;
         { d: '#tabStock', m: ['#mobNavStock', '#mobNavMore'], t: '庫存管理', x: '每個群組的青磷水、修理材料都在這裡管理。補貨後在這裡加數量，出發會自動扣。', mx: '每個群組的青磷水、修理材料都在這裡管理。手機版在下方「更多」→「庫存」。補貨後在這裡加數量，出發會自動扣。' },
         { d: '#groupInvBar', m: '#groupInvBar', fleet: true, t: '艦隊提醒', x: '今天青磷水不足、修理材料不足、建議補貨、待修理的船，都會顯示在這一列。' },
         { d: '#timerList .timer-card .btn-config', m: ['#timerList .timer-card .btn-config', '#timerList .timer-card .card-more-btn'], fleet: true, t: '配件耐久', x: '在船卡的「船艇設定」裡，可以填四個部位目前的耐久。之後每趟回港會自動扣，壞掉時再出發會自動扣修理材料。' },
-        { d: '#doneSortBtn', m: '#doneSortBtn', fleet: true, t: '已回港排序', x: '點這裡可以另外設定已回港的船怎麼排：船艇名稱、最早回港、等級或出航時間。' },
+        { d: '#doneSortBtn', m: '#doneSortBtn', fleet: true, t: '艦隊設定', x: '設定已回港的船怎麼排，以及再出發時損壞的部件怎麼修。' },
         { d: '.rail-btn[data-view="content_log"]', m: ['#mobNavTools', '#mobNavMore'], t: '船艇日誌', x: '出發、升級、換配件、補貨、修理都會自動記錄。', mx: '出發、升級、換配件、補貨、修理都會自動記錄。手機版在「工具」→「船艇日誌」（工具在下方「更多」裡）。' },
         { d: '#deskRail', m: '#mobileBottomNav', t: '自己排順序', x: '按住拖曳就能調整按鈕順序。桌機左側工具列還可以加自訂分隔線。' }
     ];
@@ -10487,15 +10506,24 @@ window.showConfirm = showConfirm;
         document.getElementById('dsortDesc').textContent = DONE_SORT_LABEL[v.f][1];
         const note = document.getElementById('doneSortNote'), cur = document.getElementById('sortSelect').value;
         note.hidden = cur === 'time_asc';
-        if (cur !== 'time_asc') note.textContent = `目前的排序是「${document.getElementById('sortSelect').selectedOptions[0].textContent}」，已回港的船不會分開排，切到「回港時間 近→遠」才會套用。`;
+        if (cur !== 'time_asc') note.textContent = '艦隊要用「回港時間 近→遠」排序才會套用';
     }
-    function doneSortOpen() { doneSortRenderModal(); document.getElementById('doneSortModal').style.display = 'flex'; document.querySelector('input[name="dsortF"]:checked')?.focus(); }
+    function doneSortOpen(e) {
+        doneSortRenderModal();
+        const m = document.getElementById('doneSortModal'); m.style.display = 'flex';
+        m.querySelectorAll('.fs-i').forEach(b => { b.setAttribute('aria-expanded', 'false'); document.getElementById(b.getAttribute('aria-controls')).hidden = true; });
+        // 用滑鼠或手指打開時不在選項上顯示焦點框
+        (e && e.detail > 0 ? m.querySelector('.sub-modal-box') : m.querySelector('input[name="dsortF"]:checked'))?.focus();
+    }
     function doneSortClose(e) { document.getElementById('doneSortModal').style.display = 'none'; if (!(e && e.detail > 0)) document.getElementById('doneSortBtn')?.focus(); }
     document.addEventListener('DOMContentLoaded', () => {
         const m = document.getElementById('doneSortModal'); if (!m) return;
         document.getElementById('doneSortBtn').addEventListener('click', doneSortOpen);
         ['doneSortClose', 'doneSortOk'].forEach(id => document.getElementById(id).addEventListener('click', doneSortClose));
         m.addEventListener('click', e => { if (e.target === m) doneSortClose(e); });
+        m.querySelectorAll('.fs-i').forEach(b => b.addEventListener('click', () => {
+            const h = document.getElementById(b.getAttribute('aria-controls')); h.hidden = !h.hidden; b.setAttribute('aria-expanded', String(!h.hidden));
+        }));
         m.addEventListener('keydown', e => { if (e.key === 'Escape') doneSortClose(); });
         m.addEventListener('change', e => {
             if (e.target.name === 'repairMode') { repairModeSave(e.target.value); return; }
